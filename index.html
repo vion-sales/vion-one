@@ -1490,6 +1490,7 @@ function scData(x){
   monT:mons.map(i=>sum(x.L.map(d=>d.m[i]))),monB:mons.map(i=>coded.filter(d=>d.m[i]>0).length),labs:mons.map(i=>D.months[i])};
 }
 function scoreHTML(x){
+ if(x.hist)return '';/* executive scorecard is current-month only; closed months use the month strip + ASM rings */
  const z=scData(x),m=z.m,ms=esc(mName(cur)),sc=esc(nmScope());
  const pp=z.pace,ar=z.T>0?z.A/z.T:0,fr=z.T>0?m.end/z.T:0,w=v=>Math.max(0,Math.min(100,v*100)).toFixed(1)+'%';
  const g3=z.gaps.slice(0,3);
@@ -2931,8 +2932,8 @@ function gauges(){
  try{
   const sec=document.getElementById('s-rvscore');if(!sec||sec.querySelector('.rvg')||!window.__rv)return;
   const {stats,PR,pcol,lakh}=window.__rv,S=stats(),f=PR(),showP=!S.hist&&per==='T';
-  const cards=S.rows.map(r=>{const p=showP&&r.T>0?r.ach/(r.T*f):0,share=0,c=showP?pcol(p):ASMC[r.a];
-   return `<div><div class="ring" style="--p:${showP?Math.min(100,p*100):0};--c:${c}"><b>${showP?Math.round(p*100)+'%':'–'}</b></div><div class="t"><strong>${esc(r.a)}</strong><span>${tt('NSV ex-GST','NSV (GST के बिना)')} ₹${lakh(r.nsv)} L</span><span>${showP?tt('Pro-rata target','प्रो-राटा लक्ष्य')+' ₹'+lakh(r.T*f)+' L':tt('Pick the current month to see pro-rata','प्रो-राटा के लिए चालू माह चुनें')}</span></div></div>`}).join('');
+  const tn=sum(S.rows.map(r=>r.nsv))||1;const cards=S.rows.map(r=>{const p=showP&&r.T>0?r.ach/(r.T*f):0,share=r.nsv/tn,c=showP?pcol(p):ASMC[r.a];
+   return `<div><div class="ring" style="--p:${showP?Math.min(100,p*100):share*100};--c:${c}"><b>${showP?Math.round(p*100)+'%':Math.round(share*100)+'%'}</b></div><div class="t"><strong>${esc(r.a)}</strong><span>${tt('NSV ex-GST','NSV (GST के बिना)')} ₹${lakh(r.nsv)} L</span><span>${showP?tt('Pro-rata target','प्रो-राटा लक्ष्य')+' ₹'+lakh(r.T*f)+' L':tt('Share of team NSV','टीम NSV में हिस्सा')}</span></div></div>`}).join('');
   sec.insertAdjacentHTML('beforeend','<div class="rvg">'+cards+'</div>');
  }catch(e){console.error('glass gauges',e)}
 }
@@ -3040,7 +3041,14 @@ const mon=i=>D.months[i]||'';
 const f=()=>(typeof elapsed==='number'&&typeof dim==='number'&&elapsed>0&&dim>0)?Math.min(1,elW/dimW):1;
 
 /* ---------- plan vs achievement strip ---------- */
-function stripBody(){
+function stripHist(){
+ const L=NT(),all=per==='ALL',i=all?-1:+per,V=(d,k)=>+((d.m||[])[k]||0),val=d=>all?sum(d.m||[]):V(d,i),bill=sum(L.map(val)),A=L.filter(d=>d.code),bn=A.filter(d=>val(d)>0).length;
+ if(all){const tots=D.months.map((_,k)=>sum(L.map(d=>V(d,k)))),act=tots.filter(v=>v>0).length||1,bi=tots.indexOf(Math.max(...tots));
+  return `<div class="rvk">${tile(tt('All months billed','सभी महीनों का बिल'),'₹'+lakh(bill)+' L',tt('NSV ex-GST · ','NSV (GST के बिना) · ')+D.months[0]+' – '+D.months[D.months.length-1],C.blue)}${tile(tt('Monthly average','मासिक औसत'),'₹'+lakh(bill/act)+' L',act+tt(' months with billing',' माह में बिलिंग'),C.purple)}${tile(tt('Best month','सबसे अच्छा माह'),mon(bi),'₹'+lakh(tots[bi])+' L',C.green)}${tile(tt('Billing distributors','बिल करने वाले'),bn+' / '+A.length,tt('with sales in any month','किसी भी माह में बिक्री'),C.orange)}</div>`}
+ const prev=i>0?sum(L.map(d=>V(d,i-1))):null,chg=prev>0?bill/prev-1:null;
+ return `<div class="rvk">${tile(i>0?mon(i-1)+tt(' actual',' वास्तविक'):tt('Previous month','पिछला माह'),prev===null?'–':'₹'+lakh(prev)+' L',tt('NSV ex-GST','NSV (GST के बिना)'),C.blue)}${tile(mon(i)+tt(' billed',' बिल'),'₹'+lakh(bill)+' L',tt('NSV ex-GST · full month','NSV (GST के बिना) · पूरा माह'),C.purple)}${tile(tt('Change vs previous month','पिछले माह से बदलाव'),chg===null?'–':(chg>=0?'+':'')+Math.round(chg*100)+'%',chg===null?'':(chg>=0?'₹'+lakh(bill-prev)+' L '+tt('more','अधिक'):'₹'+lakh(prev-bill)+' L '+tt('less','कम')),chg===null?C.blue:(chg>=0?C.green:C.red))}${tile(tt('Billing distributors','बिल करने वाले'),bn+' / '+A.length,tt('with sales in the month','माह में बिक्री'),C.orange)}</div>`}
+function stripBody(){if(per!=='T')return stripHist();return stripNow()}
+function stripNow(){
  const L=NT(),plan=sum(L.map(tgtEx)),bill=sum(L.map(nsvNow)),prev=sum(L.map(nsvPrev)),gap=Math.max(0,plan-bill),left=Math.max(1,dim-elapsed);
  const p=plan>0?bill/plan:0,pr=plan>0?bill/(plan*f()):0;
  return `<div class="rvk">${tile(mon(cur-1)+tt(' actual',' वास्तविक'),'₹'+lakh(prev)+' L',tt('NSV ex-GST','NSV (GST के बिना)'),C.blue)}${tile(mon(cur)+tt(' plan',' प्लान'),'₹'+lakh(plan)+' L',tt('NSV ex-GST · deck commitment','NSV (GST के बिना) · डेक प्रतिबद्धता'),C.purple)}${tile(mon(cur)+tt(' billed so far',' अब तक बिल'),'₹'+lakh(bill)+' L',`${Math.round(p*100)}% ${tt('of plan','प्लान का')} · ${tt('data to','डेटा तक')} ${fmtD(D.asof,{day:'2-digit',month:'short'})}`,pcol(pr))}${tile(tt('Gap to plan','प्लान से अंतर'),'₹'+lakh(gap)+' L',tt('growth needed vs ','चाहिए वृद्धि बनाम ')+mon(cur-1)+': '+(prev>0?'+'+Math.round((plan/prev-1)*100)+'%':'–'),C.orange)}${tile(tt('Required per day','प्रति दिन चाहिए'),'₹'+lakh(gap/left)+' L',left+tt(' days left in month',' दिन बाकी'),C.red)}</div>`;
@@ -3108,7 +3116,7 @@ function build(){
   main.querySelectorAll('.p18').forEach(e=>e.remove());
   put('plan',shell('plan',mon(cur)+' '+tt('Plan Tracker',' प्लान ट्रैकर'),tt('Plan vs achievement, existing vs new towns, dormant revival, appointments','प्लान बनाम उपलब्धि, मौजूदा बनाम नए शहर, निष्क्रिय रिवाइवल, नियुक्ति'),planBody()));
   put('d360',shell('d360',tt('Distributor 360','डिस्ट्रीब्यूटर 360'),tt('One page per distributor: plan, billing, trend, products, invoices','हर डिस्ट्रीब्यूटर का एक पेज: प्लान, बिलिंग, ट्रेंड, प्रोडक्ट, इनवॉइस'),d360Body()));
-  put('score',shell('score',mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'),tt('Where the month stands against the ₹107.25 L plan','₹107.25 L प्लान के मुकाबले माह की स्थिति'),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
+  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?tt('Where the month stands against the ₹107.25 L plan','₹107.25 L प्लान के मुकाबले माह की स्थिति'):tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
   groupTabs();if(typeof applyPage==='function')applyPage();
  }catch(e){console.error('p18',e)}
 }
@@ -3330,6 +3338,7 @@ function tiles(){
  const frac=(typeof elapsed==='number'&&typeof dim==='number'&&elapsed>0&&dim>0)?Math.min(1,elW/dimW):1;
  main.querySelectorAll('.rvk>div').forEach(t=>{
   if(t.offsetWidth<175&&t.offsetWidth>0)return;
+  if(per!=='T'&&t.closest('#s-p18strip'))return;
   const k=t.querySelector('.k');if(!k)return;const kind=kindOf(k.textContent.trim().toLowerCase());if(!kind)return;
   const a=series(kind);if(!a||a.length<3||a.every(v=>!v))return;
   const cu=a[a.length-1],pv=a[a.length-2],pace=kind==='cust'||kind==='cnt'?cu:cu/frac;
