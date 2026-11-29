@@ -3116,7 +3116,7 @@ function build(){
   main.querySelectorAll('.p18').forEach(e=>e.remove());
   put('plan',shell('plan',mon(cur)+' '+tt('Plan Tracker',' प्लान ट्रैकर'),tt('Plan vs achievement, existing vs new towns, dormant revival, appointments','प्लान बनाम उपलब्धि, मौजूदा बनाम नए शहर, निष्क्रिय रिवाइवल, नियुक्ति'),planBody()));
   put('d360',shell('d360',tt('Distributor 360','डिस्ट्रीब्यूटर 360'),tt('One page per distributor: plan, billing, trend, products, invoices','हर डिस्ट्रीब्यूटर का एक पेज: प्लान, बिलिंग, ट्रेंड, प्रोडक्ट, इनवॉइस'),d360Body()));
-  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?tt('Where the month stands against the ₹107.25 L plan','₹107.25 L प्लान के मुकाबले माह की स्थिति'):tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
+  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?(()=>{const pl='₹'+lakh(sum(NT().map(tgtEx)))+' L';return tt('Where the month stands against the '+pl+' plan',pl+' प्लान के मुकाबले माह की स्थिति')})():tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
   groupTabs();if(typeof applyPage==='function')applyPage();
  }catch(e){console.error('p18',e)}
 }
