@@ -4035,6 +4035,13 @@ if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,a
 /* p33: no CONTROLS heading and no Quick actions group (Full view / Search / Reset); Ctrl+K search still works */
 (function(){const st=document.createElement('style');st.textContent=`body #hctl.hctl::before{display:none!important;content:none!important}#hctl #bFull,#hctl #bSrch,#hctl #bReset,#hctl .cg[data-k="quick"]{display:none!important}`;document.head.appendChild(st)})();
 
+/* p34: Districts now lives under India Map (command map + district billing shown on the India Map page) */
+(function(){try{Object.assign(PGOF,{'s-map':'indmap','s-dists':'indmap'});
+ for(let i=PAGES.length-1;i>=0;i--)if(PAGES[i][0]==='dists')PAGES.splice(i,1);
+ GROUPS.forEach(g=>{const i=g[3].indexOf('dists');if(i>=0)g[3].splice(i,1)});
+ const _sp=setPage;setPage=function(p){return _sp.apply(this,[p==='dists'?'indmap':p].concat([].slice.call(arguments,1)))};
+ }catch(e){console.error('p34',e)}})();
+
 /* p32: invoice numbers in Documents shown in dark green */
 (function(){const st=document.createElement('style');st.textContent=`
 .lnd tr.dr td.t{color:#0B5D2E;font-weight:700;font-variant-numeric:tabular-nums}
