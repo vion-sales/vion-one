@@ -870,7 +870,7 @@ const PAGES=[['score','Scorecard','स्कोरकार्ड','score'],['ps
 const PGOF={'s-deck':'mission','s-ans':'mission','s-gap':'mission','s-kpi':'mission','s-cockpit':'mission','s-chg':'mission','s-rev':'rev','s-cal':'rev','s-fc':'rev','s-bench':'rev','s-th':'rev','s-team':'team','s-heat':'team','s-slab':'team','s-twin':'team','s-ex':'team','s-map':'dists','s-risk':'risk','s-anom':'risk','s-opp':'risk','s-act':'act','s-qa':'qa'};
 function renderHeader(x){
  const mons=D.mkeys.map((k,i)=>i).filter(i=>i>=first);
- $('hctl').innerHTML=`${AUR()==='asm'?`<label class="sel"><span>${tt('Territory','क्षेत्र')}</span><b class="terrb">${esc(ASMS[0]||'')}</b></label>`:`<label class="sel"><span>ASM</span><select id="selAsm" aria-label="ASM">${['All',...ASMS].map(s=>`<option value="${esc(s)}"${s===scope?' selected':''}>${s==='All'?tt('All ASMs','सभी ASM'):esc(s)}</option>`).join('')}</select></label>`}<label class="sel"><span>${tt('Month','महीना')}</span><select id="selPer" aria-label="${tt('Month','महीना')}">${mons.map(i=>{const v=i===cur?'T':String(i);return `<option value="${v}"${v===per?' selected':''}>${D.months[i]}${i===cur?tt(' (to date)',' (अब तक)'):''}</option>`}).join('')}<option value="ALL"${per==='ALL'?' selected':''}>${tt('All months','सभी महीने')}</option></select></label>${AUR()==='admin'?`<button class="hb" id="bUpload" title="${tt('Upload a newer Excel workbook: every tab updates','नई Excel वर्कबुक अपलोड करें: सभी टैब अपडेट होंगे')}">${ic('upload')}<span>${tt('Upload Excel','Excel अपलोड')}</span></button>`:''}<button class="hb hide-s" id="bPresent" title="${tt('Boardroom slideshow','बोर्डरूम स्लाइड शो')}">${ic('present')}<span>${tt('Present','प्रस्तुति')}</span></button>${AUR()==='admin'?`<button class="hb" id="bUsers" title="${tt('Reset passwords, add or remove ASM logins','पासवर्ड रीसेट, ASM लॉगिन जोड़ें या हटाएँ')}"><span>${tt('Team logins','टीम लॉगिन')}</span></button>`:''}<button class="hb hide-s" id="bOut" title="${tt('Signed in as','साइन इन')} ${esc(AUI())}"><span>${esc(AUI())} · ${tt('Log out','लॉग आउट')}</span></button><button class="hb ic" id="bTheme" title="${theme==='dark'?tt('Light theme','लाइट थीम'):tt('Dark theme','डार्क थीम')}" aria-label="${theme==='dark'?tt('Switch to light theme','लाइट थीम पर जाएं'):tt('Switch to dark theme','डार्क थीम पर जाएं')}">${ic(theme==='dark'?'sun':'moon')}</button><button class="hb ic" id="bMore" aria-haspopup="menu" aria-expanded="false" aria-label="${tt('More options','और विकल्प')}">${ic('more')}</button>`;
+ $('hctl').innerHTML=`${AUR()==='asm'?`<label class="sel"><span>${tt('Territory','क्षेत्र')}</span><b class="terrb">${esc(ASMS[0]||'')}</b></label>`:`<label class="sel"><span>ASM</span><select id="selAsm" aria-label="ASM">${['All',...ASMS].map(s=>`<option value="${esc(s)}"${s===scope?' selected':''}>${s==='All'?tt('All ASMs','सभी ASM'):esc(s)}</option>`).join('')}</select></label>`}<label class="sel"><span>${tt('Month','महीना')}</span><select id="selPer" aria-label="${tt('Month','महीना')}">${mons.map(i=>{const v=i===cur?'T':String(i);return `<option value="${v}"${v===per?' selected':''}>${D.months[i]}${i===cur?tt(' (to date)',' (अब तक)'):''}</option>`}).join('')}<option value="ALL"${per==='ALL'?' selected':''}>${tt('All months','सभी महीने')}</option></select></label>${AUR()==='admin'?`<button class="hb" id="bUpload" title="${tt('Upload a newer Excel workbook: every tab updates','नई Excel वर्कबुक अपलोड करें: सभी टैब अपडेट होंगे')}">${ic('upload')}<span>${tt('Upload Excel','Excel अपलोड')}</span></button>`:''}<button class="hb hide-s" id="bPresent" title="${tt('Boardroom slideshow','बोर्डरूम स्लाइड शो')}">${ic('present')}<span>${tt('Present','प्रस्तुति')}</span></button>${AUR()==='admin'?`<button class="hb" id="bUsers" title="${tt('Reset passwords, add or remove ASM logins','पासवर्ड रीसेट, ASM लॉगिन जोड़ें या हटाएँ')}"><span>${tt('Team logins','टीम लॉगिन')}</span></button>`:''}<button class="hb hide-s" id="bOut" title="${tt('Signed in as','साइन इन')} ${esc(AUI())}"><span>${esc(AUI())} · ${tt('Log out','लॉग आउट')}</span></button><button class="hb ic" id="bTheme" title="${theme==='dark'?tt('Light theme','लाइट थीम'):tt('Dark theme','डार्क थीम')}" aria-label="${theme==='dark'?tt('Switch to light theme','लाइट थीम पर जाएं'):tt('Switch to dark theme','डार्क थीम पर जाएं')}">${ic(theme==='dark'?'sun':'moon')}</button><button class="hb" id="bBrief" type="button">${tt('Daily brief','दैनिक ब्रीफ')}</button><button class="hb" id="bLang" type="button">${lang==='hi'?'English':'हिन्दी'}</button><button class="hb" id="bSnap" type="button">${mode==='snap'?tt('Exit snapshot','स्नैपशॉट बंद करें'):tt('Snapshot view','स्नैपशॉट व्यू')}</button><button class="hb" id="bPin" type="button">${LS.get('vion-pin','')===scope?tt('Unpin this ASM view','यह ASM व्यू अनपिन करें'):tt('Pin this ASM view','यह ASM व्यू पिन करें')}</button>`;
  $('bstat').innerHTML=`<i class="dot ${age>7?'bad':age>3?'warn':''}"></i>${tt('Data to','डेटा')} ${fmtD(D.asof,{day:'2-digit',month:'short',year:'numeric'})} · ${age===0?tt('today','आज'):age===1?tt('1 day old','1 दिन पुराना'):tt(age+' days old',age+' दिन पुराना')}`;
 }
 function renderNav(x){
@@ -1339,6 +1339,10 @@ function wire(){
  const bu=$('bUpload');if(bu)bu.onclick=()=>$('fileIn').click();const bj=$('bJarvis');if(bj)bj.onclick=openJ;
  const bt=$('bTheme');if(bt)bt.onclick=()=>{theme=theme==='dark'?'light':'dark';LS.set('vion-theme',theme);document.documentElement.setAttribute('data-theme',theme);render();const n=$('bTheme');if(n)n.focus()};
  const bm=$('bMore');if(bm)bm.onclick=e=>{e.stopPropagation();$('menu').hidden?menuOpen():menuClose()};
+ const bb=$('bBrief');if(bb)bb.onclick=()=>openBrief();
+ const bl=$('bLang');if(bl)bl.onclick=()=>{lang=lang==='hi'?'en':'hi';LS.set('vion-lang',lang);render()};
+ const bs=$('bSnap');if(bs)bs.onclick=()=>{mode=mode==='snap'?'normal':'snap';setMode()};
+ const bpn=$('bPin');if(bpn)bpn.onclick=()=>{LS.set('vion-pin',LS.get('vion-pin','')===scope?'':scope);toast(LS.get('vion-pin','')?tt('This ASM view opens by default now.','अब यही ASM व्यू पहले खुलेगा।'):tt('Pin removed.','पिन हटाया।'));render()};
  const q=$('exq');if(q)q.oninput=()=>explorer(q.value);
  bindNav();
  const gx=$('guideX');if(gx)gx.onclick=()=>{LS.set('vion-guide',1);const g=$('guide');if(g)g.remove()};
@@ -3970,7 +3974,7 @@ const _r=render;render=function(){_r.apply(this,arguments);build()};
 
 /* p30: sidebar group headings are bold and collapsible (+ / -) */
 (function(){
-const LK='vion-grp';let col=new Set(),last=null;
+const LK='vion-grp';try{localStorage.removeItem(LK)}catch(e){}let col=new Set(),last=null;
 try{col=new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LK,JSON.stringify([...col]))}catch(e){}};
 const st=document.createElement('style');st.textContent=`
@@ -4002,10 +4006,10 @@ watch();
 
 /* p31: Controls panel grouped under bold, collapsible (+ / -) headings */
 (function(){
-const LK='vion-cgrp';let col=new Set();
+const LK='vion-cgrp';try{localStorage.removeItem(LK)}catch(e){}let col=new Set();
 try{col=new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LK,JSON.stringify([...col]))}catch(e){}};
-const G=[['quick','Quick actions','क्विक एक्शन',['#bFull','#bSrch','#bReset']],['view','View & Filters','व्यू और फ़िल्टर',['#vwSel','label.sel']],['data','Data & Team','डेटा और टीम',['#bUpload','#bPresent','#bUsers']],['look','Appearance','दिखावट',['#tsb','#bTheme','#bMore','#bLite']],['acc','Account','अकाउंट',['#bOut']]];
+const G=[['quick','Quick actions','क्विक एक्शन',['#bFull','#bSrch','#bReset']],['view','View & Filters','व्यू और फ़िल्टर',['#vwSel','label.sel']],['data','Data & Team','डेटा और टीम',['#bUpload','#bPresent','#bUsers']],['look','Appearance','दिखावट',['#tsb','#bTheme','#bLite','#bBrief','#bLang','#bSnap','#bPin']],['acc','Account','अकाउंट',['#bOut']]];
 const st=document.createElement('style');st.textContent=`
 #hctl .cg{grid-column:1/-1;flex:0 0 auto;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;padding:7px 8px 7px 12px;margin:8px 0 2px;border-radius:8px;background:linear-gradient(135deg,#17458F,#2A6FD1);box-shadow:0 2px 8px rgba(23,69,143,.35)}
 #hctl .cg:hover{filter:brightness(1.12)}
@@ -4765,4 +4769,7 @@ setTimeout(apply,0);
 })();
 
 </script>
+<style id="p35css">#tabs{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#hctl{border-top:1px solid rgba(255,255,255,.10);margin-top:4px}
+#hctl .cg,#tabs .tg{pointer-events:none}#hctl .cg .cgx,#tabs .tg .tgx{display:none!important}</style>
 </body></html>
