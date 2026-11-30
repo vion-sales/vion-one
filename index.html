@@ -2653,7 +2653,7 @@ function stats(){
 function empBody(S){
  const R=S.rows,tot={T:sum(R.map(r=>r.T)),nsv:sum(R.map(r=>r.nsv)),gross:sum(R.map(r=>r.gross)),ach:sum(R.map(r=>r.ach)),units:sum(R.map(r=>r.units)),billed:sum(R.map(r=>r.billed)),codes:sum(R.map(r=>r.codes))};
  const segs=[...new Set(S.lns.map(l=>l.s))].filter(Boolean).sort(),segTot=s=>sum(R.map(r=>r.segs[s]||0)),mx=Math.max(1,...R.flatMap(r=>segs.map(s=>r.segs[s]||0)));
- const showP=!S.hist&&per==='T',f=PR();
+ const showP=false,f=PR();
  const th=`<tr><th>${tt('Employee (ASM)','कर्मचारी (ASM)')}</th>${showP?`<th>${tt('Month target ₹ L','माह लक्ष्य ₹ L')}</th><th>${tt('Pro-rata target ₹ L','प्रो-राटा लक्ष्य ₹ L')}</th>`:''}<th>${tt('NSV ex-GST ₹ L','NSV (GST के बिना) ₹ L')}</th>${showP?`<th>${tt('Ach % vs pro-rata','उपलब्धि % (प्रो-राटा)')}</th>`:''}<th>${tt('Billed DT','बिल DT')}</th>${segs.map(s=>`<th>${esc(s)}</th>`).join('')}<th>${tt('Units','यूनिट')}</th></tr>`;
  const body=R.map(r=>{const p=r.T>0?r.ach/(r.T*f):0;return `<tr><td class="l"><span class="rvd"><i style="background:${ASMC[r.a]}"></i><b>${esc(r.a)}</b></span></td>${showP?`<td>${lakh(r.T)}</td><td>${lakh(r.T*f)}</td>`:''}<td><b class="big">${lakh(r.nsv)}</b></td>${showP?`<td><span class="rvring" style="--p:${Math.min(100,p*100)};--c:${pcol(p)}"></span>${pill(p)}</td>`:''}<td>${r.billed} / ${r.codes}</td>${segs.map(s=>`<td><span class="rvseg" style="--w:${(r.segs[s]||0)/mx}">${f0(r.segs[s]||0)}</span></td>`).join('')}<td><b>${f0(r.units)}</b></td></tr>`}).join('');
  const tp=tot.T>0?tot.ach/(tot.T*f):0;
@@ -2662,7 +2662,7 @@ function empBody(S){
  const cards=R.map(r=>{const p=r.T>0?r.ach/(r.T*f):0,c=showP?pcol(p):ASMC[r.a],share=tot.nsv>0?r.nsv/tot.nsv:0;
   return `<div style="--c:${c}"><b>${esc(r.a)}<em>${showP?Math.round(p*100)+'% '+tt('achieved','हासिल'):'₹'+lakh(r.nsv)+' L'}</em></b><p>${tt(`NSV ex-GST ₹${lakh(r.nsv)} L · ${Math.round(share*100)}% of the team · ${r.billed} of ${r.codes} distributors billed · ${f0(r.units)} units.`,`NSV (GST के बिना) ₹${lakh(r.nsv)} L · टीम का ${Math.round(share*100)}% · ${r.codes} में से ${r.billed} डिस्ट्रीब्यूटर बिल · ${f0(r.units)} यूनिट।`)}</p></div>`}).join('');
  const k=`<div class="rvk">${tile(tt('Team NSV ex-GST','टीम NSV (GST के बिना)'),'₹'+lakh(tot.nsv)+' L',perLbl(),C.cyan)}${tile(tt('Bill value incl. GST','कुल बिल (GST सहित)'),'₹'+lakh(tot.gross)+' L',tt('invoice value','इनवॉइस मूल्य'),C.blue)}${showP?tile(tt('Pro-rata target','प्रो-राटा लक्ष्य'),'₹'+lakh(tot.T*f)+' L',pct(tp)+tt(' achieved · ',' हासिल · ')+Math.round(f*100)+tt('% of month gone','% माह बीता'),pcol(tp)):tile(tt('Employees','कर्मचारी'),R.length,'ASM',C.purple)}${tile(tt('Units','यूनिट'),f0(tot.units),tt(`${tot.billed} distributors billed`,`${tot.billed} डिस्ट्रीब्यूटर बिल`),C.orange)}</div>`;
- return k+`<div class="rvt"><table>${th}${body}${trow}</table></div><div class="rvc">${cards}</div><div class="rvn">${tt('NSV = net sales value excluding GST (from invoice lines). Pro-rata target = month target × working days gone (up to yesterday, Sundays excluded) ÷ working days in month; Ach % = invoice value ÷ pro-rata target, on the same basis as the rest of this dashboard.','NSV = GST के बिना नेट सेल्स वैल्यू (इनवॉइस लाइन से)। प्रो-राटा लक्ष्य = माह लक्ष्य × बीते दिन ÷ माह के दिन; Ach % = इनवॉइस मूल्य ÷ प्रो-राटा लक्ष्य।')}</div>`;
+ return `<div class="rvt"><table>${th}${body}${trow}</table></div><div class="rvc">${cards}</div><div class="rvn">${tt('NSV = net sales value excluding GST (from invoice lines). Targets and achievement % are on the Scorecard and Plan Tracker.','NSV = GST के बिना नेट सेल्स वैल्यू (इनवॉइस लाइन से)। प्रो-राटा लक्ष्य = माह लक्ष्य × बीते दिन ÷ माह के दिन; Ach % = इनवॉइस मूल्य ÷ प्रो-राटा लक्ष्य।')}</div>`;
 }
 
 /* ---- distributor wise (Primary Sales) ---- */
@@ -2826,6 +2826,7 @@ function apply(x){
    else if(pg==='cat')mk(pg,shell(pg,'s-cat',tt('Product catalogue','प्रोडक्ट कैटलॉग'),tt('Photos, specifications, dealer price and MRP','फ़ोटो, स्पेसिफिकेशन, डीलर प्राइस और MRP'),catBody(S)));
    else if(pg==='bkt')mk(pg,shell(pg,'s-bkt',tt('Distributor buckets','डिस्ट्रीब्यूटर बकेट'),tt('Month-wise count by billing band','बिलिंग बैंड के अनुसार मासिक गिनती'),bktBody(S)));
    else if(pg==='jcp')mk(pg,shell(pg,'s-jcp',tt('JCP','JCP'),jLbl(),jcpBody(S)));
+   else if(pg==='prods'||pg==='mnre'){}
    else mk(pg,strip(pg,x,S));
   });
   applyPage();
