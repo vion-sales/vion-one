@@ -4034,7 +4034,7 @@ if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,a
 })();
 
 /* p33: no CONTROLS heading and no Quick actions group (Full view / Search / Reset); Ctrl+K search still works */
-(function(){const st=document.createElement('style');st.textContent=`body #hctl.hctl::before{display:none!important;content:none!important}#hctl #bFull,#hctl #bSrch,#hctl #bReset,#hctl .cg[data-k="quick"]{display:none!important}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`body #hctl.hctl::before{display:none!important;content:none!important}#hctl #bFull{display:none!important}`;document.head.appendChild(st)})();
 
 /* p34: Districts now lives under India Map (command map + district billing shown on the India Map page) */
 (function(){try{Object.assign(PGOF,{'s-map':'indmap','s-dists':'indmap'});
