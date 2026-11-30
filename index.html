@@ -3003,7 +3003,7 @@ try{
 }catch(e){console.error('p18 reg',e)}
 
 /* ---------- sidebar groups ---------- */
-const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','team']],['prod','Products','प्रोडक्ट',['prods','cat']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['subs','mnre']]];
+const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','team']],['sch','Schemes','स्कीम',['scheme','schemeerk']],['prod','Products','प्रोडक्ट',['prods','cat']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['subs','mnre']]];
 (function reorder(){const rank=id=>{for(let i=0;i<GROUPS.length;i++){const j=GROUPS[i][3].indexOf(id);if(j>=0)return i*100+j}return 900};PAGES.sort((a,b)=>rank(a[0])-rank(b[0]))})();
 function groupTabs(){
  const t=document.getElementById('tabs');if(!t)return;
@@ -3128,7 +3128,7 @@ if(typeof renderNav==='function'){const _n=renderNav;renderNav=function(){_n.app
 })();
 
 try{if(!PAGES.some(z=>z[0]==='scheme')){const i=PAGES.findIndex(z=>z[0]==='team');PAGES.splice(i>=0?i+1:PAGES.length,0,['scheme',"Scheme Tracker (Power Drive Jul'26–Dec'26)","स्कीम ट्रैकर (पावर ड्राइव जुल'26–दिस'26)",'scheme'],['schemeerk',"Scheme Tracker (ERK Nov'26–Mar'27)","स्कीम ट्रैकर (ERK नव'26–मार्च'27)",'schemeerk']);Object.assign(PGOF,{'s-scheme':'scheme','s-schemeerk':'schemeerk'});IC.schemeerk='<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>';IC.scheme='<path d="M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z"/>'}}catch(e){console.error('scheme reg',e)}
-try{const g=GROUPS.find(z=>z[0]==='perf');if(g&&g[3].indexOf('scheme')<0){const i=g[3].indexOf('team');g[3].splice(i>=0?i+1:g[3].length,0,'scheme')};if(g&&g[3].indexOf('schemeerk')<0){const i=g[3].indexOf('scheme');g[3].splice(i>=0?i+1:g[3].length,0,'schemeerk')}}catch(e){console.error('scheme grp',e)}
+
 
 /* p19 Glass Ultra: spatial glass (Vision Pro) + hairline precision (Stripe/Linear) + terminal numerals (Bloomberg) + executive tiles (Fabric) + command-center restraint (Tesla) */
 (function(){
@@ -3838,15 +3838,15 @@ function sel(){
  if(page==='acbal'){const p=window.__abper||'ALL';if(p==='ALL')all=true;else key=p;sub=tt('Account balance · by document date','खाता शेष · दस्तावेज़ तिथि अनुसार')}
  else if(page==='jcp'){const e=document.getElementById('jcpMon');const v=e?e.value:null;if(v==='ALL')all=true;else if(v!==null&&K[+v])key=K[+v];else key=cm;sub=tt('JCP visits','JCP विज़िट')}
  else{if(per==='ALL')all=true;else if(per==='T')key=cm;else key=K[+per]||cm}
- if(page==='schemeerk'){const ei=K.indexOf('2026-11');if(!all&&ei>=0&&K.indexOf(key)<ei){all=true;key=''}sub=tt('ERK scheme · from Nov\'26','ERK स्कीम · नव\'26 से')}
+ if(page==='schemeerk'||page==='scheme'){const ei=K.indexOf(page==='scheme'?'2026-07':'2026-11');if(!all&&ei>=0&&K.indexOf(key)<ei){all=true;key=''}sub=page==='scheme'?tt('Power Drive scheme · Jul\'26 – Dec\'26','पावर ड्राइव स्कीम · जुल\'26 – दिस\'26'):tt('ERK scheme · Nov\'26 – Mar\'27','ERK स्कीम · नव\'26 – मार्च\'27')}
  return {key,all,sub,cur:key===cm}}
 function paint(){const el=document.getElementById('pbar');if(!el||!D||!D.mkeys)return;
  const r=sel(),K=D.mkeys;let h='';
  const lab=k=>String(D.months[K.indexOf(k)]||MS[+k.slice(5,7)-1]).split("'")[0]+"'"+k.slice(2,4);
- let chips='';const st0=page==='schemeerk'?Math.max(first,K.indexOf('2026-11')):first;K.forEach((k,i)=>{if(i<st0)return;const on=!r.all&&r.key===k;chips+=`<button class="chip" type="button" data-pb="${k}" aria-pressed="${on}">${esc(lab(k))}</button>`});
+ let chips='';const st0=page==='schemeerk'?Math.max(first,K.indexOf('2026-11')):page==='scheme'?Math.max(first,K.indexOf('2026-07')):first;K.forEach((k,i)=>{if(i<st0)return;const on=!r.all&&r.key===k;chips+=`<button class="chip" type="button" data-pb="${k}" aria-pressed="${on}">${esc(lab(k))}</button>`});
  chips+=`<button class="chip" type="button" data-pb="ALL" aria-pressed="${r.all}">${tt('All months','सभी महीने')}</button>`;
  let info='';
- if(r.all){const d1=new Date(K[st0]+'-01T00:00:00'),b=K[K.length-1],d2=new Date(+b.slice(0,4),+b.slice(5,7),0);info=`${f2(d1)} – ${f2(d2)}`}
+ if(r.all){const d1=new Date(K[st0]+'-01T00:00:00'),b=K[K.length-1];let d2=new Date(+b.slice(0,4),+b.slice(5,7),0);if(page==='scheme')d2=new Date(2026,12,0);else if(page==='schemeerk')d2=new Date(2027,3,0);info=`${f2(d1)} – ${f2(d2)}`}
  else{const y=+r.key.slice(0,4),m=+r.key.slice(5,7),d1=new Date(y,m-1,1),d2=new Date(y,m,0);info=`${tt('Business period','व्यावसायिक अवधि')} ${f2(d1)} – ${f2(d2)}`;
   if(r.cur&&D.asof){const a=new Date(D.asof+'T00:00:00');if(a<d2)info+=` · ${tt('sales data up to ','बिक्री डेटा ')}${f2(a)}`}}
  h=`<b>${tt('PERIOD','अवधि')}</b><span class="pc">${chips}</span><span class="pd">${esc(info)}</span>${r.sub?`<span class="pn">· ${r.sub}</span>`:''}`;
