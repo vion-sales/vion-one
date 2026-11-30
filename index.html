@@ -4044,7 +4044,6 @@ if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,a
 /* p34: Districts now lives under India Map (command map + district billing shown on the India Map page) */
 (function(){try{Object.assign(PGOF,{'s-map':'indmap','s-dists':'indmap'});
  for(let i=PAGES.length-1;i>=0;i--)if(PAGES[i][0]==='dists')PAGES.splice(i,1);
- GROUPS.forEach(g=>{const i=g[3].indexOf('dists');if(i>=0)g[3].splice(i,1)});
  const _sp=setPage;setPage=function(p){return _sp.apply(this,[p==='dists'?'indmap':p].concat([].slice.call(arguments,1)))};
  }catch(e){console.error('p34',e)}})();
 
@@ -4772,5 +4771,5 @@ setTimeout(apply,0);
 </script>
 <style id="p35css">#tabs{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
 #hctl{border-top:1px solid rgba(255,255,255,.10);margin-top:4px}
-#hctl .cg,#tabs .tg{pointer-events:none}#hctl .cg .cgx,#tabs .tg .tgx{display:none!important}#hctl #bSrch{display:none!important}</style>
+#hctl .cg,#tabs .tg{pointer-events:none}#hctl .cg .cgx,#tabs .tg .tgx{display:none!important}</style>
 </body></html>
