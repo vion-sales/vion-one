@@ -4032,6 +4032,9 @@ watch();
 if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,arguments);apply()}}
 })();
 
+/* p33: no CONTROLS heading and no Quick actions group (Full view / Search / Reset); Ctrl+K search still works */
+(function(){const st=document.createElement('style');st.textContent=`body #hctl.hctl::before{display:none!important;content:none!important}#hctl #bFull,#hctl #bSrch,#hctl #bReset,#hctl .cg[data-k="quick"]{display:none!important}`;document.head.appendChild(st)})();
+
 /* p32: invoice numbers in Documents shown in dark green */
 (function(){const st=document.createElement('style');st.textContent=`
 .lnd tr.dr td.t{color:#0B5D2E;font-weight:700;font-variant-numeric:tabular-nums}
