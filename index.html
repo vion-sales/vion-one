@@ -866,7 +866,7 @@ function counter(el,to,fmt){if(!el)return;el.textContent=fmt(to);if(matchMedia('
 function destroy(){charts.forEach(c=>c.destroy());charts=[]}
 const perLabel=()=>per==='T'?D.months[cur]+tt(' (to date)',' (अब तक)'):per==='ALL'?tt('All months','सभी महीने'):D.months[+per];
 /* ===== header, tabs, menu ===== */
-const PAGES=[['score','Scorecard','स्कोरकार्ड','score'],['psales','Primary Sales','प्राइमरी सेल्स','psales'],['team','Team','टीम','team'],['risk','Risk & Opportunity','जोखिम और अवसर','risk'],['act','Actions','कार्रवाई','act'],['qa','Data QA','डेटा QA','qa'],['all','All','सभी','all']];
+const PAGES=[['score','Scorecard','स्कोरकार्ड','score'],['psales','Primary Sales','प्राइमरी सेल्स','psales'],['team','Team','टीम','team'],['qa','Data QA','डेटा QA','qa'],['all','All','सभी','all']];
 const PGOF={'s-deck':'mission','s-ans':'mission','s-gap':'mission','s-kpi':'mission','s-cockpit':'mission','s-chg':'mission','s-rev':'rev','s-cal':'rev','s-fc':'rev','s-bench':'rev','s-th':'rev','s-team':'team','s-heat':'team','s-slab':'team','s-twin':'team','s-ex':'team','s-map':'dists','s-risk':'risk','s-anom':'risk','s-opp':'risk','s-act':'act','s-qa':'qa'};
 function renderHeader(x){
  const mons=D.mkeys.map((k,i)=>i).filter(i=>i>=first);
@@ -876,7 +876,7 @@ function renderHeader(x){
 function renderNav(x){
  const open=x.acts.filter(a=>stOf(a)!=='done').length,qn=x.qa.warn+x.qa.bad,bd={risk:[x.crit,C.red],act:[open,C.blue],qa:[qn,x.qa.bad?C.red:C.orange]};
  $('tabs').innerHTML=PAGES.map((p,i)=>`<button data-pg="${p[0]}" title="${tt('Key','कुंजी')} ${i+1}" class="${p[0]===page?'on':''}">${ic(p[3])}${tt(p[1],p[2])}${bd[p[0]]&&bd[p[0]][0]?`<span class="bd2" style="--c:${bd[p[0]][1]}">${bd[p[0]][0]}</span>`:''}</button>`).join('');
- $('bnav').innerHTML=[['score','score',tt('Scorecard','स्कोरकार्ड')],['team','team',tt('Team','टीम')],['risk','risk',tt('Risks','जोखिम')],['act','act',tt('Actions','कार्रवाई')]].map(p=>`<button data-pg="${p[0]}" class="${p[0]===page?'on':''}">${ic(p[1])}<span>${p[2]}</span></button>`).join('');
+ $('bnav').innerHTML=[['score','score',tt('Scorecard','स्कोरकार्ड')],['team','team',tt('Team','टीम')]].map(p=>`<button data-pg="${p[0]}" class="${p[0]===page?'on':''}">${ic(p[1])}<span>${p[2]}</span></button>`).join('');
 }
 function menuHTML(){
  const it=(id,icn,l,k='')=>`<button role="menuitem" id="${id}">${ic(icn)}<span>${l}</span>${k?`<small>${k}</small>`:''}</button>`;
@@ -2815,7 +2815,7 @@ function apply(x){
   const main=document.getElementById('main');if(!main||!D||!D.tx)return;
   main.querySelectorAll('.rvs').forEach(e=>e.remove());
   const S=stats(),mk=(pg,html)=>{if(!html)return;const t=document.createElement('div');t.innerHTML=html;const n=t.firstElementChild;const f=main.querySelector(':scope > section[data-pg="'+pg+'"],:scope > div[data-pg="'+pg+'"]');n.classList.add('pgx');if(pg==='psales'){const al=main.querySelectorAll(':scope > [data-pg="psales"]');const lf=al.length?al[al.length-1]:null;if(lf)lf.after(n);else main.appendChild(n)}else if(f)main.insertBefore(n,f);else main.appendChild(n)};
-  const pages=['score','psales','bkt','team','prods','cat','jcp','docs','dists','custs','risk','act','qa','mnre','subs'];
+  const pages=['score','psales','bkt','team','prods','cat','jcp','docs','dists','custs','qa','mnre','subs'];
   pages.forEach(pg=>{
    if(pg==='psales')mk(pg,shell(pg,'s-rvdist',tt('Distributor wise performance','डिस्ट्रीब्यूटर-वार परफ़ॉर्मेंस'),tt('Total bill value incl. GST · ','कुल बिल मूल्य (GST सहित) · ')+perLbl(),distBody(S)));
    else if(pg==='team')mk(pg,shell(pg,'s-rvemp',tt('Employee wise performance','कर्मचारी-वार परफ़ॉर्मेंस'),tt('NSV ex-GST · ','NSV (GST के बिना) · ')+perLbl(),empBody(S)));
@@ -3003,7 +3003,7 @@ try{
 }catch(e){console.error('p18 reg',e)}
 
 /* ---------- sidebar groups ---------- */
-const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','team']],['prod','Products','प्रोडक्ट',['prods','cat']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['subs','mnre']],['act','Actions','कार्रवाई',['risk','act']]];
+const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','team']],['prod','Products','प्रोडक्ट',['prods','cat']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['subs','mnre']]];
 (function reorder(){const rank=id=>{for(let i=0;i<GROUPS.length;i++){const j=GROUPS[i][3].indexOf(id);if(j>=0)return i*100+j}return 900};PAGES.sort((a,b)=>rank(a[0])-rank(b[0]))})();
 function groupTabs(){
  const t=document.getElementById('tabs');if(!t)return;
@@ -3127,8 +3127,8 @@ const _r=render;render=function(){_r.apply(this,arguments);build()};
 if(typeof renderNav==='function'){const _n=renderNav;renderNav=function(){_n.apply(this,arguments);groupTabs()}}
 })();
 
-try{if(!PAGES.some(z=>z[0]==='scheme')){const i=PAGES.findIndex(z=>z[0]==='team');PAGES.splice(i>=0?i+1:PAGES.length,0,['scheme','Scheme Tracker','स्कीम ट्रैकर','scheme']);Object.assign(PGOF,{'s-scheme':'scheme'});IC.scheme='<path d="M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z"/>'}}catch(e){console.error('scheme reg',e)}
-try{const g=GROUPS.find(z=>z[0]==='perf');if(g&&g[3].indexOf('scheme')<0){const i=g[3].indexOf('team');g[3].splice(i>=0?i+1:g[3].length,0,'scheme')}}catch(e){console.error('scheme grp',e)}
+try{if(!PAGES.some(z=>z[0]==='scheme')){const i=PAGES.findIndex(z=>z[0]==='team');PAGES.splice(i>=0?i+1:PAGES.length,0,['scheme',"Scheme Tracker (Jul'26–Dec'26)","स्कीम ट्रैकर (जुल'26–दिस'26)",'scheme'],['schemeerk',"Scheme Tracker (ERK Nov'26–Mar'27)","स्कीम ट्रैकर (ERK नव'26–मार्च'27)",'schemeerk']);Object.assign(PGOF,{'s-scheme':'scheme','s-schemeerk':'schemeerk'});IC.schemeerk='<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>';IC.scheme='<path d="M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.5 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z"/>'}}catch(e){console.error('scheme reg',e)}
+try{const g=GROUPS.find(z=>z[0]==='perf');if(g&&g[3].indexOf('scheme')<0){const i=g[3].indexOf('team');g[3].splice(i>=0?i+1:g[3].length,0,'scheme')};if(g&&g[3].indexOf('schemeerk')<0){const i=g[3].indexOf('scheme');g[3].splice(i>=0?i+1:g[3].length,0,'schemeerk')}}catch(e){console.error('scheme grp',e)}
 
 /* p19 Glass Ultra: spatial glass (Vision Pro) + hairline precision (Stripe/Linear) + terminal numerals (Bloomberg) + executive tiles (Fabric) + command-center restraint (Tesla) */
 (function(){
@@ -4408,6 +4408,97 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='scPick'){S.pi
 try{const _r35=render;render=function(){const v=_r35.apply(this,arguments);apply35();return v}}catch(e){console.error('scheme wrap',e)}
 try{const _sp=setPage;setPage=function(){const v=_sp.apply(this,arguments);if(!document.getElementById('s-scheme'))apply35();return v}}catch(e){}
 setTimeout(apply35,0);
+})();
+
+/* ===== Scheme Tracker (ERK Nov'26-Mar'27): battery count only, chargers not counted ===== */
+(function(){
+const st=document.createElement('style');st.id='scECss';st.textContent=`
+.sce .scb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 18px 8px}
+.sce .scb button,.sce .scb select{font:inherit;font-size:12.5px;color:var(--txt2);background:var(--card2,var(--card));border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+.sce .scn{padding:0 18px 12px;font-size:12px;color:var(--mut);line-height:1.55}
+.sce .lad{margin:0 18px 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sce .lad table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.sce .lad th,.sce .lad td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.sce .lad th:first-child,.sce .lad td:first-child{text-align:left}
+.sce .lad th{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);font-weight:600}
+.sce .lad tr:last-child td{border-bottom:0}
+.sce .scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;padding:6px 18px 18px}
+.sce .scc{border:1px solid var(--line);border-radius:14px;background:var(--card2,var(--card));overflow:hidden;display:flex;flex-direction:column}
+.sce .scc .t{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sce .scc .t b{display:block;font-size:15px}
+.sce .scc .t span{font-size:12px;color:var(--mut)}
+.sce .scc .r{display:flex;justify-content:space-between;gap:10px;padding:6px 14px;font-size:13px;font-variant-numeric:tabular-nums}
+.sce .scc .r span{color:var(--mut)}
+.sce .scc .r b{text-align:right}
+.sce .scc .m{padding:8px 0;border-bottom:1px solid var(--line)}
+.sce .scc .bar{height:6px;border-radius:4px;background:var(--line);margin:4px 14px 2px;overflow:hidden}
+.sce .scc .bar i{display:block;height:100%;border-radius:4px;background:var(--c,var(--orange))}
+.sce .scc .a{padding:10px 14px 13px;font-size:12.5px;line-height:1.5;color:var(--txt2);flex:1}
+.sce .scc .a em{display:block;font-style:normal;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.sce .scc .pl{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:#06121c;background:var(--c)}
+.sce .scv{padding:0 18px 16px;font-size:12.5px;color:var(--txt2)}
+.sce .scv summary{cursor:pointer;color:var(--mut);font-size:12px}
+.sce .scv li{margin:5px 0;line-height:1.5}
+`;document.head.appendChild(st);
+const SL=[50,100,150,300],PAY=[40000,100000,210000,540000],PER=[800,1000,1400,1800],START='2026-11-01',LAST='2027-03-31',END=Date.UTC(2027,2,31);
+const ST={g:['🟢','Ready to Qualify','#46d39a'],y:['🟡','Closing Opportunity','#f2c94c'],o:['🟠','Push Required','#f08a3c'],r:['🔴','Critical Attention','#ef5b5b']};
+const S={pick:''};
+const IN=n=>Math.round(n).toLocaleString('en-IN'),RS=n=>'₹'+IN(n),LK=n=>n>=1e5?'₹'+(n/1e5).toFixed(n%1e5?2:0).replace(/\.?0+$/,'')+' L':RS(n);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function calc(){
+ const asof=D.asof,by={};
+ (D.ln||[]).forEach(l=>{if(l.d<START||l.d>LAST||l.s!=='ERK')return;const q=+l.q;if(!(q>0))return;const b=by[l.c]||(by[l.c]={u:0,last:''});b.u+=q;if(l.d>b.last)b.last=l.d});
+ const left=Math.max(0,Math.round((END-Date.parse(asof))/864e5)),el=Math.max(1,Math.round((Date.parse(asof)-Date.parse(START))/864e5)+1);
+ const rows=(D.dist||[]).filter(x=>by[x.code]).map(x=>{const b=by[x.code];let ci=-1;SL.forEach((s,i)=>{if(b.u>=s)ci=i});
+  const next=SL[ci+1]||0,bal=next?next-b.u:0,ach=next?b.u/next*100:100,pace=b.u/el,proj=Math.round(b.u+pace*left),status=ach>=90?'g':ach>=75?'y':ach>=50?'o':'r';
+  return {code:x.code,name:x.name,asm:x.asm,u:b.u,last:b.last,ci,next,bal,ach,pace,proj,status,earned:ci>=0?PAY[ci]:0,per:ci>=0?PER[ci]:0,nextPay:next?PAY[ci+1]:0,need:left?bal/left:bal}});
+ return {asof,left,el,rows};
+}
+function card(x,left){
+ const c=ST[x.status][2];
+ const act=x.next?tt(`Needs ${IN(x.bal)} more batteries by 31 Mar: ${x.need.toFixed(2)} per day against ${x.pace.toFixed(2)}/day so far. `+(x.proj>=x.next?'On pace to qualify.':`At this pace it closes near ${IN(x.proj)}, ${IN(x.next-x.proj)} short.`),`31 मार्च तक ${IN(x.bal)} बैटरी और चाहिए: ${x.need.toFixed(2)} प्रति दिन, अब तक ${x.pace.toFixed(2)}/दिन।`):tt('Top slab reached. Keep billing to protect the payout.','टॉप स्लैब मिल गया। पेआउट के लिए बिलिंग जारी रखें।');
+ return `<div class="scc"><div class="t"><b>${esc(x.name)}</b><span>${tt('ASM','ASM')}: ${esc(x.asm)}</span></div>
+ <div class="m"><div class="r"><span>${tt('ERK batteries (Nov to MTD)','ERK बैटरी (नव से MTD तक)')}</span><b>${IN(x.u)}</b></div><div class="r"><span>${x.next?tt('Next slab','अगला स्लैब'):tt('Top slab','टॉप स्लैब')}</span><b>${x.next?IN(x.next)+'+':'—'}</b></div><div class="r"><span>${tt('Balance Required','बैलेंस चाहिए')}</span><b>${IN(x.bal)} ${tt('batteries','बैटरी')}</b></div>
+ <div class="r"><span>${tt('Achievement %','अचीवमेंट %')}</span><b>${x.ach.toFixed(0)}%</b></div><div class="bar" style="--c:${c}"><i style="width:${Math.min(100,x.ach)}%"></i></div>
+ <div class="r"><span>${tt('Payout earned now','अभी तक का पेआउट')}</span><b>${RS(x.earned)}${x.per?' · ₹'+IN(x.per)+'/bat':''}</b></div>
+ <div class="r"><span>${tt('Next slab payout','अगले स्लैब का पेआउट')}</span><b>${x.nextPay?RS(x.nextPay):'—'}</b></div></div>
+ <div class="a"><em>${tt('Action Required','आवश्यक कार्रवाई')}</em>${esc(act)}<br><span class="pl" style="--c:${c}">${ST[x.status][0]} ${ST[x.status][1]}</span></div></div>`;
+}
+function build(){
+ const C=calc(),left=C.left,all=C.rows;let rows=all;if(S.pick)rows=rows.filter(x=>x.code===S.pick);
+ rows=rows.slice().sort((a,b)=>a.bal-b.bal||b.u-a.u);
+ const sum=k=>rows.reduce((s,x)=>s+x[k],0),q=rows.filter(x=>x.ci>=0).length;
+ const k=(l,v,s,c)=>`<div style="--c:${c||'var(--cyan)'}"><div class="k">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+ const tiles=k(tt('Distributors billing ERK','ERK बिलिंग डिस्ट्रीब्यूटर'),IN(rows.length),tt("since 1 Nov'26",'1 नव. 2026 से'))+k(tt('ERK batteries billed','ERK बैटरी बिल'),IN(sum('u')),tt("Nov'26 to MTD, chargers not counted",'नव. से MTD, चार्जर नहीं'),'var(--orange)')+k(tt('Qualified','क्वालीफाइड'),IN(q),tt('at 50 batteries or more','50+ बैटरी'),'#46d39a')+k(tt('Payout earned so far','अब तक का पेआउट'),LK(sum('earned')),tt('at current slabs','मौजूदा स्लैब पर'),'#46d39a')+k(tt('Potential payout','संभावित पेआउट'),LK(rows.reduce((s,x)=>s+(x.nextPay||x.earned),0)),tt('if every distributor hits the next slab','अगला स्लैब मिलने पर'),'var(--orange)')+k(tt('Scheme days left','स्कीम के दिन बाकी'),IN(left),tt('to 31 Mar 2027','31 मार्च 2027 तक'));
+ const cnt=i=>all.filter(x=>x.ci===i).length;
+ const lad=`<div class="lad"><table><thead><tr><th>${tt('Slab (batteries)','स्लैब (बैटरी)')}</th><th>${tt('Total payout (₹)','कुल पेआउट (₹)')}</th><th>${tt('Per battery (₹)','प्रति बैटरी (₹)')}</th><th>${tt('Distributors at slab','इस स्लैब पर')}</th></tr></thead><tbody>${SL.map((s,i)=>`<tr><td>${s}+</td><td>${IN(PAY[i])}</td><td>${IN(PER[i])}</td><td>${cnt(i)}</td></tr>`).join('')}</tbody></table></div>`;
+ const ctl=`<div class="scb"><select id="sceePick" aria-label="Distributor"><option value="">${tt('All distributors','सभी डिस्ट्रीब्यूटर')}</option>${[...all].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.code)}"${S.pick===x.code?' selected':''}>${esc(x.name)}</option>`).join('')}</select><button type="button" data-sce="1">${tt('Export CSV','CSV एक्सपोर्ट')}</button></div>`;
+ const note=`<div class="scn">${tt("ERK scheme, Nov'26 to Mar'27: battery count only; chargers are not counted. Payout is on the total batteries booked in the period, at the highest slab reached (not a sum of slabs). Credit-note quantity is not counted.","ERK स्कीम, नव'26 से मार्च'27: केवल बैटरी गिनी जाती है; चार्जर नहीं। पेआउट अवधि की कुल बैटरी पर सबसे ऊँचे स्लैब का है। क्रेडिट नोट नहीं गिने जाते।")}</div>`;
+ const val=`<details class="scv"><summary>${tt('Notes and data basis','नोट्स और डेटा आधार')}</summary><ul><li>${tt(`Invoice data through ${C.asof}. Projection = batteries to date plus the average daily pace since 1 Nov for ${left} days.`,`इनवॉइस डेटा ${C.asof} तक। प्रोजेक्शन = अब तक की बैटरी + 1 नव. से औसत गति × ${left} दिन।`)}</li><li>${tt('Counted: ERK batteries (EK 51105, EK 64105 and other ERK-segment packs), one battery per unit billed. ERK chargers are excluded.','गिनी गई: ERK बैटरी (EK 51105, EK 64105 आदि), प्रति यूनिट एक बैटरी। ERK चार्जर शामिल नहीं।')}</li><li>${tt('Cancelled, FOC and warranty invoices cannot be identified in the billing data.','कैंसल/FOC/वारंटी इनवॉइस डेटा में पहचाने नहीं जा सकते।')}</li></ul></details>`;
+ const body=rows.length?`<div class="scg">${rows.map(x=>card(x,left)).join('')}</div>`:`<div class="scn">${tt("No ERK batteries billed yet in the scheme period.",'स्कीम अवधि में अभी तक कोई ERK बैटरी बिल नहीं हुई।')}</div>`;
+ return `<section class="sec rvs sce" id="s-schemeerk" data-pg="schemeerk"><div class="rvh"><span class="n"></span><h3>${tt("Scheme Tracker (ERK)",'स्कीम ट्रैकर (ERK)')}<small>${tt("ERK Scheme · Nov'26–Mar'27 · 50 / 100 / 150 / 300+ batteries pay ₹40,000 / ₹1,00,000 / ₹2,10,000 / ₹5,40,000","ERK स्कीम · नव'26–मार्च'27 · 50 / 100 / 150 / 300+ बैटरी = ₹40,000 / ₹1,00,000 / ₹2,10,000 / ₹5,40,000")}</small></h3></div><div class="rvk">${tiles}</div>${note}${lad}${ctl}${body}${val}</section>`;
+}
+function apply(){
+ try{const main=document.getElementById('main');if(!main||!D||!D.ln)return;
+  main.querySelectorAll('.sce').forEach(e=>e.remove());
+  const t=document.createElement('div');t.innerHTML=build();const n=t.firstElementChild;n.classList.add('pgx');main.appendChild(n);
+  try{applyPage()}catch(_){}
+ }catch(e){console.error('scheme erk',e)}
+}
+function exportCsv(){
+ const C=calc();let rows=C.rows.slice();if(S.pick)rows=rows.filter(x=>x.code===S.pick);rows.sort((a,b)=>a.bal-b.bal||b.u-a.u);
+ const qq=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const H=['ASM','Distributor','ERK Batteries (Nov to MTD)','Current Slab','Payout Earned (Rs)','Next Slab (Batteries)','Balance Required (Batteries)','Achievement %','Next Slab Payout (Rs)','Status'];
+ const out=rows.map(x=>[x.asm,x.name,x.u,x.ci>=0?SL[x.ci]+'+':'Not yet',x.earned,x.next||'',x.bal,Math.round(x.ach)+'%',x.nextPay||'',ST[x.status][1]]);
+ const text='﻿'+[H].concat(out).map(r=>r.map(qq).join(',')).join('\r\n');
+ const b=new Blob([text],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),l=document.createElement('a');
+ l.href=u;l.download='VION_ERK_Scheme_Tracker_'+C.asof+'.csv';document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},500);
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-sce]'))exportCsv()});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='sceePick'){S.pick=e.target.value;apply()}});
+try{const _r=render;render=function(){const v=_r.apply(this,arguments);apply();return v}}catch(e){console.error('erk wrap',e)}
+try{const _sp=setPage;setPage=function(){const v=_sp.apply(this,arguments);if(!document.getElementById('s-schemeerk'))apply();return v}}catch(e){}
+setTimeout(apply,0);
 })();
 
 
