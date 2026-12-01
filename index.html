@@ -481,6 +481,14 @@ body.board #boardv{display:flex;flex-direction:column;position:fixed;inset:0;z-i
 .psb{background:#C9CED6;color:#1E2633;border:0;border-radius:6px;padding:12px 8px;font:600 14px var(--body);cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .15s}
 .psb:hover{transform:translateY(-1px)}.psb.on{background:#F5B800;color:#1E2633}
 .psbig{font:700 30px var(--disp);color:#fff;margin:2px 0 8px}
+.psd{background:#fff;max-height:340px;overflow:auto;margin-top:8px;border:1px solid rgba(0,0,0,.12);border-radius:10px}
+.psd table{width:100%;border-collapse:collapse;font:13px var(--body,system-ui);font-variant-numeric:tabular-nums;color:#1f2937}
+.psd th,.psd td{padding:7px 12px;text-align:right;border-bottom:1px solid rgba(0,0,0,.08);white-space:nowrap}
+.psd th:first-child,.psd td:first-child{text-align:left}
+.psd th{position:sticky;top:0;background:#e8ebf4;font-size:11px;letter-spacing:.5px;text-transform:uppercase;font-weight:700}
+.psd tr.tt td{font-weight:700;background:#f2f4fa}
+.psd td.z{opacity:.35}
+
 .psc p{margin:0;font-size:13px;line-height:1.5;color:#fff}
 .pscv{position:relative;height:220px}.pscv.tall{height:330px}
 .psn{margin:8px 0 0!important;font-size:12.5px!important;text-align:center;color:rgba(255,255,255,.9)!important}.psn.dk{color:#1E2633!important;margin:-4px 0 10px!important}
@@ -1608,6 +1616,23 @@ function psData(x){
  const rows=coded.filter(d=>d.tgt>0||d.ach>0).map(d=>({d,r:d.tgt>0?d.ach/d.tgt:null})).sort((p,q)=>q.d.ach-p.d.ach||q.d.tgt-p.d.tgt);
  return {m,coded,pace,asms,mons,mon,pk,towns,notB,silent,skus,skuTot,rows,billed:coded.filter(d=>d.ach>0)};
 }
+function psDays(){
+ const K=D.mkeys,key=per==='ALL'?'':per==='T'?K[cur]:(K[+per]||K[cur]),cm={};D.dist.forEach(d=>{cm[d.code]=d.asm});
+ const A=scope==='All'?ASMS:[scope],map={};
+ (D.ln||[]).forEach(l=>{if(key&&l.d.slice(0,7)!==key)return;const a=cm[l.c]||l.a;if(A.indexOf(a)<0)return;const o=map[l.d]||(map[l.d]={});o[a]=(o[a]||0)+(+l.n||0)});
+ const days=Object.keys(map).sort().reverse(),tot={};A.forEach(a=>{tot[a]=0});
+ days.forEach(d=>A.forEach(a=>{tot[a]+=map[d][a]||0}));
+ return {A,days,map,tot};
+}
+function psDaysCard(){
+ const z=psDays(),ms=per==='ALL'?tt('All months','सभी महीने'):D.months[per==='T'?cur:(D.months[+per]!==undefined?+per:cur)],c=v=>v?f2(v/1e5):'·',nm=a=>esc(a.split(' ')[0]);
+ const g=A=>A.reduce((s,a)=>s+(z.tot[a]||0),0);
+ if(!z.days.length)return `<div class="psc lt ch2 hz"><h3>${tt(`ASM-wise daily primary NSV · ${ms}`,`ASM-वार दैनिक प्राइमरी NSV · ${ms}`)}</h3><p class="psn dk">${tt('No billing in this month yet.','इस महीने अभी कोई बिलिंग नहीं।')}</p></div>`;
+ const rows=z.days.map(d=>{const dt=new Date(d+'T00:00:00'),lb=dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:per==='ALL'?'2-digit':undefined,weekday:'short'}),t=z.A.reduce((s,a)=>s+(z.map[d][a]||0),0);
+  return `<tr><td>${lb}</td>${z.A.map(a=>`<td class="${z.map[d][a]?'':'z'}">${c(z.map[d][a])}</td>`).join('')}<td><b>${c(t)}</b></td></tr>`}).join('');
+ return `<div class="psc lt ch2 hz"><h3>${tt(`ASM-wise daily primary NSV · ${ms}`,`ASM-वार दैनिक प्राइमरी NSV · ${ms}`)}</h3><p class="psn dk">${tt('NSV ex-GST, ₹ lakh, by billing date. Follows the selected month.','NSV GST के बिना, ₹ लाख, बिलिंग तारीख के अनुसार। चुना हुआ महीना दिखता है।')}</p>
+ <div class="psd"><table><thead><tr><th>${tt('Day','दिन')}</th>${z.A.map(a=>`<th>${nm(a)}</th>`).join('')}<th>${tt('Total','कुल')}</th></tr></thead><tbody><tr class="tt"><td>${tt('Month','माह')}</td>${z.A.map(a=>`<td>${c(z.tot[a])}</td>`).join('')}<td>${c(g(z.A))}</td></tr>${rows}</tbody></table></div></div>`;
+}
 function psalesHTML(x){
  const z=psData(x),m=z.m,ar=m.T>0?m.A/m.T:0,mn=esc(mName(cur)),ms=D.months[cur];
  const st=!(m.T>0)?[tt('NO TARGET','लक्ष्य नहीं'),'#64748B']:m.A>=m.T?[tt('ACHIEVED','हासिल'),'#16A34A']:ar/Math.max(z.pace,.01)>=1?[tt('ON TRACK','सही रफ़्तार'),'#16A34A']:[tt('BEHIND','पीछे'),'#C8102E'];
@@ -1637,6 +1662,7 @@ function psalesHTML(x){
   <div class="psc lt"><h3>${tt('Target vs Billed by ASM (₹ L)','ASM-वार लक्ष्य बनाम बिल (₹ L)')}</h3><div class="psleg"><span><i style="--c:${PSC.pink}"></i>${tt('Target','लक्ष्य')}</span><span><i style="--c:${PSC.maroon}"></i>${tt('Billed','बिल')}</span></div>
    <div class="psab">${z.asms.map(a=>{const mx=Math.max(.01,...z.asms.map(q=>Math.max(q.t,q.b)));return `<div class="psa"><div class="psan"><b>${esc(a.a)}</b> · ${a.t>0?pct(a.r)+' '+tt('of target','लक्ष्य का'):tt('no target','लक्ष्य नहीं')}</div>
     <div class="psbar"><i style="--w:${(a.t/mx*100).toFixed(1)}%;--c:${PSC.pink}"></i><em>${f1(a.t)}</em></div><div class="psbar"><i style="--w:${(Math.max(0,a.b)/mx*100).toFixed(1)}%;--c:${PSC.maroon}"></i><em>${f1(a.b)}</em></div></div>`}).join('')}</div></div>
+    ${psDaysCard()}
     <div class="psc lt ch2 hz"><h3>${tt(`Distributor Billing · ${ms} MTD`,`डिस्ट्रीब्यूटर बिलिंग · ${ms} MTD`)}</h3><p class="psn dk">${tt(`Green ≥100% · Amber 90–99% · Red <90% · Grey = no ${ms} target`,`हरा ≥100% · पीला 90–99% · लाल <90% · ग्रे = ${ms} लक्ष्य नहीं`)}</p><div class="psls">${list||`<p class="psn dk">${tt('No distributors in this view.','इस दृश्य में डिस्ट्रीब्यूटर नहीं।')}</p>`}</div></div>
  </div>
  <div class="ps-ft"><span>${tt('Source: VION ASM Wise Dashboard (Target vs Achievement, Monthly Business, SKU Summary).','स्रोत: VION ASM वाइज़ डैशबोर्ड।')}</span><span>${tt('Achievement uses billing incl GST against target incl GST, as in the workbook.','उपलब्धि: GST सहित बिल बनाम GST सहित लक्ष्य, वर्कबुक की तरह।')}</span></div>
@@ -4347,11 +4373,18 @@ const st=document.createElement('style');st.id='scCss';st.textContent=`
 .scx .scc .a{padding:10px 14px 13px;font-size:12.5px;line-height:1.5;color:var(--txt2);flex:1}
 .scx .scc .a em{display:block;font-style:normal;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
 .scx .scc .pl{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:#06121c;background:var(--c)}
+.scx .scc .mv,.sce .scc .mv{padding:8px 14px 10px;border-bottom:1px solid var(--line);font-size:12px}
+.scx .scc .mv em,.sce .scc .mv em{display:block;font-style:normal;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.scx .scc .mv .gr,.sce .scc .mv .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px;margin-bottom:7px}
+.scx .scc .mv .gr div,.sce .scc .mv .gr div{background:rgba(127,127,127,.12);border-radius:7px;padding:4px 3px;text-align:center;font-variant-numeric:tabular-nums}
+.scx .scc .mv .gr small,.sce .scc .mv .gr small{display:block;font-size:10px;color:var(--mut)}
+.scx .scc .mv .gr b,.sce .scc .mv .gr b{font-size:13px}
+.scx .scc .mv .gr .z b,.sce .scc .mv .gr .z b{opacity:.35;font-weight:500}
 .scx .scv{padding:0 18px 16px;font-size:12.5px;color:var(--txt2)}
 .scx .scv summary{cursor:pointer;color:var(--mut);font-size:12px}
 .scx .scv li{margin:5px 0;line-height:1.5}
 `;document.head.appendChild(st);
-const SL=[300,500,700],PAY=[100000,200000,300000],END=Date.UTC(2026,11,31),MN=['Jul','Aug','Sep','Oct','Nov'];
+const SL=[300,500,700],PAY=[100000,200000,300000],END=Date.UTC(2026,11,31),MN=['Jul','Aug','Sep','Oct','Nov','Dec'];
 const ST={g:['🟢','Ready to Qualify','#46d39a'],y:['🟡','Closing Opportunity','#f2c94c'],o:['🟠','Push Required','#f08a3c'],r:['🔴','Critical Attention','#ef5b5b']};
 const S={basis:'L',pick:''};
 const IN0=0;const LK=n=>n>=1e5?'₹'+(n/1e5).toFixed(n%1e5?1:0)+' L':'₹'+IN(n);
@@ -4361,12 +4394,12 @@ function calc(){
  const ln=(D.ln||[]).filter(l=>l.d>='2026-07-01'),asof=D.asof;
  const ERK2=['VION LFP EK 51105','ERK 51.2V 105 AH L3 Battery'];
  const cut=new Date(Date.parse(asof)-60*864e5).toISOString().slice(0,10);
- const mk=()=>({gross:0,ret:0,net:0,m:[0,0,0,0,0],p60:0,cat:{RESS:0,ERK:0,'5kWh+':0,Integrated:0}});
+ const mk=()=>({gross:0,ret:0,net:0,m:[0,0,0,0,0,0],p60:0,cat:{RESS:0,ERK:0,'5kWh+':0,Integrated:0,'ERK Charger':0,'Package Product':0}});
  const by={};
  ln.forEach(l=>{const q=+l.q,b=by[l.c]||(by[l.c]={L:mk(),T:mk(),last:''});
   const chg=l.s==='ERK Charger'||l.s==='Package Product';
   const mL=chg?0:(ERK2.indexOf(l.m)>=0||l.m.indexOf('RESS 51V 100')===0?2:1),mT=(l.m==='VION Power Stack 1.0(W)'||ERK2.indexOf(l.m)>=0)?2:1;
-  [[b.L,mL],[b.T,mT]].forEach(([x,mu])=>{if(!mu)return;const u=q*mu;if(u<=0){x.ret+=u;return}x.gross+=u;x.net+=u;const mi=+l.d.slice(5,7)-7;if(mi>=0&&mi<5)x.m[mi]+=u;if(x.cat[l.s]!=null)x.cat[l.s]+=u;if(l.d>cut)x.p60+=u});
+  [[b.L,mL],[b.T,mT]].forEach(([x,mu])=>{if(!mu)return;const u=q*mu;if(u<=0){x.ret+=u;return}x.gross+=u;x.net+=u;const mi=+l.d.slice(5,7)-7;if(mi>=0&&mi<6)x.m[mi]+=u;if(x.cat[l.s]!=null)x.cat[l.s]+=u;if(l.d>cut)x.p60+=u});
   if(q>0&&!chg&&l.d>b.last)b.last=l.d});
  const left=Math.round((END-Date.parse(asof))/864e5);
  return {asof,left,rows:(D.dist||[]).filter(x=>by[x.code]||(+x.units>0)).map(x=>{const b=by[x.code]||{L:mk(),T:mk(),last:''};return {code:x.code,name:x.name,asm:x.asm,rec:+x.units||0,L:b.L,T:b.T,last:b.last}})};
@@ -4384,7 +4417,13 @@ function card(x,left){
  <div class="m"><div class="r"><span>${tt('YTD Units (Jul to MTD)','YTD यूनिट (जुलाई से MTD तक)')}</span><b>${IN(x.btd)}</b></div><div class="r"><span>${x.next?['1st','2nd','3rd'][x.ci+1]+' Slab':tt('Top slab','टॉप स्लैब')}</span><b>${x.next?IN(x.next):'—'}</b></div><div class="r"><span>${tt('Balance Required','बैलेंस चाहिए')}</span><b>${IN(x.bal)} ${tt('Units','यूनिट')}</b></div>
  <div class="r"><span>${tt('Achievement %','अचीवमेंट %')}</span><b>${x.ach.toFixed(0)}%</b></div><div class="bar" style="--c:${c}"><i style="width:${Math.min(100,x.ach)}%"></i></div>
  <div class="r"><span>${tt('Expected Payout','अपेक्षित पेआउट')}</span><b>${x.nextPay?RS(x.nextPay):RS(x.earned)}</b></div></div>
+ ${mvBlock(x)}
  <div class="a"><em>${tt('Action Required','आवश्यक कार्रवाई')}</em>${esc(act)}<br><span class="pl" style="--c:${c}">${ST[x.status][0]} ${tt(ST[x.status][1],ST[x.status][1])}</span></div></div>`;
+}
+function mvBlock(x){
+ const g=(l,v)=>`<div class="${v>0?'':'z'}"><small>${l}</small><b>${v>0?IN(v):'·'}</b></div>`;
+ const m=x.b.m,SG=[['RESS','RESS'],['ERK','ERK'],['5kWh+','5kWh+'],['Integrated','Integrated']].concat([['ERK Charger','Charger'],['Package Product','Pack']].filter(([k])=>(x.b.cat[k]||0)>0));
+ return `<div class="mv"><em>${tt('Month-wise volume (units)','महीनेवार वॉल्यूम (यूनिट)')}</em><div class="gr">${MN.map((n,i)=>g(n,m[i]||0)).join('')}</div><em>${tt('Segment-wise volume (units)','सेगमेंट-वार वॉल्यूम (यूनिट)')}</em><div class="gr">${SG.map(([k,l])=>g(l,x.b.cat[k]||0)).join('')}</div></div>`;
 }
 function build(){
  const C=calc(),left=C.left;let rows=C.rows.map(r=>view(r,left)).filter(x=>x.btd>0||x.b.gross>0);
@@ -4462,11 +4501,11 @@ const IN=n=>Math.round(n).toLocaleString('en-IN'),RS=n=>'₹'+IN(n),LK=n=>n>=1e5
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function calc(){
  const asof=D.asof,by={};
- (D.ln||[]).forEach(l=>{if(l.d<START||l.d>LAST||l.s!=='ERK')return;const q=+l.q;if(!(q>0))return;const b=by[l.c]||(by[l.c]={u:0,last:''});b.u+=q;if(l.d>b.last)b.last=l.d});
+ (D.ln||[]).forEach(l=>{if(l.d<START||l.d>LAST||l.s!=='ERK')return;const q=+l.q;if(!(q>0))return;const b=by[l.c]||(by[l.c]={u:0,last:'',m:[0,0,0,0,0],md:{}});b.u+=q;const mi=(+l.d.slice(0,4)-2026)*12+(+l.d.slice(5,7))-11;if(mi>=0&&mi<5)b.m[mi]+=q;const mn=String(l.m||'').replace(/^VION\s+/,'').replace(/^ERK\s+/,'ERK ');b.md[mn]=(b.md[mn]||0)+q;if(l.d>b.last)b.last=l.d});
  const left=Math.max(0,Math.round((END-Date.parse(asof))/864e5)),el=Math.max(1,Math.round((Date.parse(asof)-Date.parse(START))/864e5)+1);
  const rows=(D.dist||[]).filter(x=>by[x.code]).map(x=>{const b=by[x.code];let ci=-1;SL.forEach((s,i)=>{if(b.u>=s)ci=i});
   const next=SL[ci+1]||0,bal=next?next-b.u:0,ach=next?b.u/next*100:100,pace=b.u/el,proj=Math.round(b.u+pace*left),status=ach>=90?'g':ach>=75?'y':ach>=50?'o':'r';
-  return {code:x.code,name:x.name,asm:x.asm,u:b.u,last:b.last,ci,next,bal,ach,pace,proj,status,earned:ci>=0?PAY[ci]:0,per:ci>=0?PER[ci]:0,nextPay:next?PAY[ci+1]:0,need:left?bal/left:bal}});
+  return {code:x.code,name:x.name,asm:x.asm,u:b.u,m:b.m,md:b.md,last:b.last,ci,next,bal,ach,pace,proj,status,earned:ci>=0?PAY[ci]:0,per:ci>=0?PER[ci]:0,nextPay:next?PAY[ci+1]:0,need:left?bal/left:bal}});
  return {asof,left,el,rows};
 }
 function card(x,left){
@@ -4477,7 +4516,13 @@ function card(x,left){
  <div class="r"><span>${tt('Achievement %','अचीवमेंट %')}</span><b>${x.ach.toFixed(0)}%</b></div><div class="bar" style="--c:${c}"><i style="width:${Math.min(100,x.ach)}%"></i></div>
  <div class="r"><span>${tt('Payout earned now','अभी तक का पेआउट')}</span><b>${RS(x.earned)}${x.per?' · ₹'+IN(x.per)+'/bat':''}</b></div>
  <div class="r"><span>${tt('Next slab payout','अगले स्लैब का पेआउट')}</span><b>${x.nextPay?RS(x.nextPay):'—'}</b></div></div>
+ ${mvBlockE(x)}
  <div class="a"><em>${tt('Action Required','आवश्यक कार्रवाई')}</em>${esc(act)}<br><span class="pl" style="--c:${c}">${ST[x.status][0]} ${ST[x.status][1]}</span></div></div>`;
+}
+function mvBlockE(x){
+ const g=(l,v)=>`<div class="${v>0?'':'z'}"><small>${l}</small><b>${v>0?IN(v):'·'}</b></div>`;
+ const ML=['Nov','Dec','Jan','Feb','Mar'],md=Object.entries(x.md).sort((a,b)=>b[1]-a[1]);
+ return `<div class="mv"><em>${tt('Month-wise volume (batteries)','महीनेवार वॉल्यूम (बैटरी)')}</em><div class="gr">${ML.map((n,i)=>g(n,x.m[i]||0)).join('')}</div><em>${tt('Model-wise volume (batteries)','मॉडल-वार वॉल्यूम (बैटरी)')}</em><div class="gr" style="grid-template-columns:repeat(auto-fit,minmax(86px,1fr))">${md.map(([k,v])=>g(esc(k),v)).join('')}</div></div>`;
 }
 function build(){
  const C=calc(),left=C.left,all=C.rows;let rows=all;if(S.pick)rows=rows.filter(x=>x.code===S.pick);
