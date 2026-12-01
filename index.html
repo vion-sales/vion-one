@@ -4380,6 +4380,11 @@ const st=document.createElement('style');st.id='scCss';st.textContent=`
 .scx .scc .mv .gr small,.sce .scc .mv .gr small{display:block;font-size:10px;color:var(--mut)}
 .scx .scc .mv .gr b,.sce .scc .mv .gr b{font-size:13px}
 .scx .scc .mv .gr .z b,.sce .scc .mv .gr .z b{opacity:.35;font-weight:500}
+.scx .scc .mv.by ul{margin:0 0 6px;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.scx .scc .mv.by li{background:rgba(127,127,127,.12);border-radius:7px;padding:5px 8px;line-height:1.35}
+.scx .scc .mv.by li.d{background:rgba(70,211,154,.16);border:1px solid rgba(70,211,154,.35)}
+.scx .scc .mv.by li i{font-style:normal;color:var(--mut);font-size:11px;margin:0 3px}
+.scx .scc .mv.by .tn{font-size:11.5px;color:var(--txt2);line-height:1.4}
 .scx .scv{padding:0 18px 16px;font-size:12.5px;color:var(--txt2)}
 .scx .scv summary{cursor:pointer;color:var(--mut);font-size:12px}
 .scx .scv li{margin:5px 0;line-height:1.5}
@@ -4394,16 +4399,18 @@ function calc(){
  const ln=(D.ln||[]).filter(l=>l.d>='2026-07-01'),asof=D.asof;
  const ERK2=['VION LFP EK 51105','ERK 51.2V 105 AH L3 Battery'];
  const cut=new Date(Date.parse(asof)-60*864e5).toISOString().slice(0,10);
- const mk=()=>({gross:0,ret:0,net:0,m:[0,0,0,0,0,0],p60:0,cat:{RESS:0,ERK:0,'5kWh+':0,Integrated:0,'ERK Charger':0,'Package Product':0}});
+ const CATL={},mk=()=>({prod:{},gross:0,ret:0,net:0,m:[0,0,0,0,0,0],p60:0,cat:{RESS:0,ERK:0,'5kWh+':0,Integrated:0,'ERK Charger':0,'Package Product':0}});
  const by={};
  ln.forEach(l=>{const q=+l.q,b=by[l.c]||(by[l.c]={L:mk(),T:mk(),last:''});
-  const chg=l.s==='ERK Charger'||l.s==='Package Product';
+  const chg=l.s==='ERK Charger'||l.s==='Package Product'||l.s==='SPG';
   const mL=chg?0:(ERK2.indexOf(l.m)>=0||l.m.indexOf('RESS 51V 100')===0?2:1),mT=(l.m==='VION Power Stack 1.0(W)'||ERK2.indexOf(l.m)>=0)?2:1;
-  [[b.L,mL],[b.T,mT]].forEach(([x,mu])=>{if(!mu)return;const u=q*mu;if(u<=0){x.ret+=u;return}x.gross+=u;x.net+=u;const mi=+l.d.slice(5,7)-7;if(mi>=0&&mi<6)x.m[mi]+=u;if(x.cat[l.s]!=null)x.cat[l.s]+=u;if(l.d>cut)x.p60+=u});
+  if(!chg)CATL[l.m]={L:mL,T:mT};
+  [[b.L,mL],[b.T,mT]].forEach(([x,mu])=>{if(!mu)return;const u=q*mu;if(u<=0){x.ret+=u;return}x.gross+=u;x.net+=u;const pr=x.prod[l.m]||(x.prod[l.m]={q:0,p:0,mu});pr.q+=q;pr.p+=u;const mi=+l.d.slice(5,7)-7;if(mi>=0&&mi<6)x.m[mi]+=u;if(x.cat[l.s]!=null)x.cat[l.s]+=u;if(l.d>cut)x.p60+=u});
   if(q>0&&!chg&&l.d>b.last)b.last=l.d});
  const left=Math.round((END-Date.parse(asof))/864e5);
- return {asof,left,rows:(D.dist||[]).filter(x=>by[x.code]||(+x.units>0)).map(x=>{const b=by[x.code]||{L:mk(),T:mk(),last:''};return {code:x.code,name:x.name,asm:x.asm,rec:+x.units||0,L:b.L,T:b.T,last:b.last}})};
+ return {asof,left,CATL,rows:(D.dist||[]).filter(x=>by[x.code]||(+x.units>0)).map(x=>{const b=by[x.code]||{L:mk(),T:mk(),last:''};return {code:x.code,name:x.name,asm:x.asm,rec:+x.units||0,L:b.L,T:b.T,last:b.last}})};
 }
+let CATL={};
 function view(r,left){
  const b=S.basis==='L'?r.L:r.T,btd=S.basis==='R'?r.rec:b.net;let ci=-1;SL.forEach((s,i)=>{if(btd>=s)ci=i});
  const next=SL[ci+1]||0,bal=next?next-btd:0,ach=next?Math.max(0,btd)/next*100:100,pace=Math.max(0,b.p60/60),proj=Math.round(btd+pace*left);
@@ -4417,8 +4424,20 @@ function card(x,left){
  <div class="m"><div class="r"><span>${tt('YTD Units (Jul to MTD)','YTD यूनिट (जुलाई से MTD तक)')}</span><b>${IN(x.btd)}</b></div><div class="r"><span>${x.next?['1st','2nd','3rd'][x.ci+1]+' Slab':tt('Top slab','टॉप स्लैब')}</span><b>${x.next?IN(x.next):'—'}</b></div><div class="r"><span>${tt('Balance Required','बैलेंस चाहिए')}</span><b>${IN(x.bal)} ${tt('Units','यूनिट')}</b></div>
  <div class="r"><span>${tt('Achievement %','अचीवमेंट %')}</span><b>${x.ach.toFixed(0)}%</b></div><div class="bar" style="--c:${c}"><i style="width:${Math.min(100,x.ach)}%"></i></div>
  <div class="r"><span>${tt('Expected Payout','अपेक्षित पेआउट')}</span><b>${x.nextPay?RS(x.nextPay):RS(x.earned)}</b></div></div>
- ${mvBlock(x)}
+ ${mvBlock(x)}${buyBlock(x)}
  <div class="a"><em>${tt('Action Required','आवश्यक कार्रवाई')}</em>${esc(act)}<br><span class="pl" style="--c:${c}">${ST[x.status][0]} ${tt(ST[x.status][1],ST[x.status][1])}</span></div></div>`;
+}
+function buyBlock(x){
+ if(!x.next)return '';
+ const T=S.basis==='L'?'L':'T',bal=Math.max(1,x.bal),nm=m=>esc(String(m).replace(/^VION\s+/,'')),mu=m=>(CATL[m]||{})[T]||1;
+ const dbl=Object.keys(CATL).filter(m=>mu(m)>=2).sort(),ln=[];
+ if(dbl.length)ln.push(`<li class="d"><b>${dbl.map(nm).join(' · ')}</b> <i>${tt('count ×2 points each','प्रत्येक ×2 पॉइंट')}</i> → ${IN(Math.ceil(bal/2))} ${tt('units','यूनिट')}</li>`);
+ const pr=Object.entries(x.b.prod||{}).map(([m,v])=>[m,v]).sort((a,b)=>b[1].p-a[1].p),tp=pr.reduce((s,[,v])=>s+v.p,0),tq=pr.reduce((s,[,v])=>s+v.q,0);
+ pr.filter(([m])=>mu(m)<2).slice(0,2).forEach(([m,v])=>ln.push(`<li><b>${nm(m)}</b> <i>${tp?Math.round(v.p/tp*100):0}% ${tt('of past buying','पिछली खरीद')}</i> → ${IN(Math.ceil(bal/mu(m)))} ${tt('units','यूनिट')}`+'</li>'));
+ const w=tq?tp/tq:1,mixU=Math.ceil(bal/w),m=x.b.m,mi=Math.min(5,Math.max(0,+String(D.asof).slice(5,7)-7)),tr=[];
+ for(let i=Math.max(0,mi-2);i<=mi;i++)tr.push(`${MN[i]} ${IN(m[i]||0)}`);
+ const avg=tr.length?(m.slice(Math.max(0,mi-2),mi+1).reduce((s,v)=>s+v,0)/tr.length):0;
+ return `<div class="mv by"><em>${tt('Buy to reach '+IN(x.next)+' (needs '+IN(x.bal)+' more points)','अगले स्लैब '+IN(x.next)+' के लिए (बाकी '+IN(x.bal)+' पॉइंट)')}</em><ul>${ln.join('')}</ul><div class="tn">${tt('Past trend','पिछला ट्रेंड')}: ${tr.join(' → ')} · ${tt('avg','औसत')} ${avg.toFixed(0)}/${tt('month','माह')}. ${tt('At your usual mix ('+w.toFixed(2)+' points/unit)','सामान्य मिक्स ('+w.toFixed(2)+' पॉइंट/यूनिट)')}: ~${IN(mixU)} ${tt('units','यूनिट')}${avg>0?` ≈ ${(mixU/avg).toFixed(1)} ${tt('months at the usual pace','महीने सामान्य गति पर')}`:''}.</div></div>`;
 }
 function mvBlock(x){
  const g=(l,v)=>`<div class="${v>0?'':'z'}"><small>${l}</small><b>${v>0?IN(v):'·'}</b></div>`;
@@ -4426,7 +4445,7 @@ function mvBlock(x){
  return `<div class="mv"><em>${tt('Month-wise volume (units)','महीनेवार वॉल्यूम (यूनिट)')}</em><div class="gr">${MN.map((n,i)=>g(n,m[i]||0)).join('')}</div><em>${tt('Segment-wise volume (units)','सेगमेंट-वार वॉल्यूम (यूनिट)')}</em><div class="gr">${SG.map(([k,l])=>g(l,x.b.cat[k]||0)).join('')}</div></div>`;
 }
 function build(){
- const C=calc(),left=C.left;let rows=C.rows.map(r=>view(r,left)).filter(x=>x.btd>0||x.b.gross>0);
+ const C=calc(),left=C.left;CATL=C.CATL;let rows=C.rows.map(r=>view(r,left)).filter(x=>x.btd>0||x.b.gross>0);
  const all=rows;if(S.pick)rows=rows.filter(x=>x.code===S.pick);
  rows.sort((a,b)=>a.bal-b.bal||b.btd-a.btd);
  const sum=k=>rows.reduce((s,x)=>s+x[k],0),q=rows.filter(x=>x.ci>=0).length;
