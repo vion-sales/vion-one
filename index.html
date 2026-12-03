@@ -4686,8 +4686,7 @@ function renderScroll(){
  sc.innerHTML=h;sc.scrollTop=top;
 }
 function renderFoot(){
- const a=window.__AUTH||{},nm=a.name||a.id||'User',lk=document.querySelector('#lgc img.lk');
- $('sxFt').innerHTML=`<div class="sx-fc"><div class="sx-av sm"><span>${esc(initials(nm))}</span><i class="sx-on"></i></div><div class="sx-pi"><b>${esc(nm)}</b><span>${esc(DESIG())}</span></div><button type="button" class="sx-lo" data-do="bOut" title="Sign out" aria-label="Sign out">${ic('out',16)}</button></div><div class="sx-fl"><span class="sx-ver">${VER}</span>${lk?`<span class="sx-pw"><small>Powered by</small><img alt="A Vikram Solar Enterprise" src="${lk.src}"></span>`:''}</div>`;
+ $('sxFt').innerHTML=`<button type="button" class="sx-lo" data-do="bOut" title="Log out" aria-label="Log out">${ic('out',16)}<span>Log out</span></button>`;
 }
 function renderHead(){
  const a=window.__AUTH||{},nm=a.name||a.id||'User';
@@ -5128,7 +5127,7 @@ body #brand.brand{--sxbg:linear-gradient(180deg,#0B1327 0%,#0F172A 55%,#0B1220 1
 .sx-foot{flex:none;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--sxline);background:linear-gradient(180deg,transparent,var(--sxsh))}
 .sx-fc{display:flex;align-items:center;gap:9px;padding:8px;border-radius:14px;background:var(--sxs);border:1px solid var(--sxline);box-shadow:0 6px 18px var(--sxsh)}
 .sx-fc .sx-pi{flex:1}
-.sx-lo{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--sxline);background:var(--sxic);color:var(--sxt);border-radius:10px;width:34px;height:34px;padding:0;font:600 11px Inter,sans-serif;transition:background .3s,color .3s,border-color .3s,transform .3s}
+.sx-lo{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--sxline);background:var(--sxic);color:var(--sxt);border-radius:12px;width:100%;height:40px;padding:0;font:600 11px Inter,sans-serif;transition:background .3s,color .3s,border-color .3s,transform .3s}
 .sx-lo:hover{background:#EF4444;border-color:#EF4444;color:#fff;transform:translateY(-1px)}
 .sx-fl{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sx-ver{font:700 10px Inter,sans-serif;letter-spacing:.06em;color:var(--sxm);padding:3px 8px;border-radius:99px;border:1px solid var(--sxline);background:var(--sxs)}
@@ -5153,7 +5152,7 @@ body #brand.brand{--sxbg:linear-gradient(180deg,#0B1327 0%,#0F172A 55%,#0B1220 1
 body #brand #sbT{z-index:40;top:50%!important;right:0!important;left:auto!important;width:15px;height:46px;margin-top:-23px;border-radius:9px 0 0 9px;border-right:0;background:var(--sxs2,#fff);color:var(--sxm,#64748B);font-size:13px;padding:0;opacity:.75;transition:opacity .3s,background .3s}body #brand #sbT:hover{opacity:1;background:#2563EB;color:#fff}
 /* rail (compact) */
 body.sbc #brand.brand{width:76px!important}
-body.sbc #sbx .sx-tag,body.sbc #sbx .sx-ibt,body.sbc #sbx .sx-pi,body.sbc #sbx .sx-fresh,body.sbc #sbx .sx-search,body.sbc #sbx .sx-kpis,body.sbc #sbx .sx-blk,body.sbc #sbx .sx-h,body.sbc #sbx .sx-lb,body.sbc #sbx .sx-bd,body.sbc #sbx .sx-st,body.sbc #sbx .sx-cnt,body.sbc #sbx .sx-ch,body.sbc #sbx .sx-sn,body.sbc #sbx .sx-lo span,body.sbc #sbx .sx-fl,body.sbc #sbx .sx-ts,body.sbc #sbx .sx-pop{display:none!important}
+body.sbc #sbx .sx-tag,body.sbc #sbx .sx-ibt,body.sbc #sbx .sx-pi,body.sbc #sbx .sx-fresh,body.sbc #sbx .sx-search,body.sbc #sbx .sx-kpis,body.sbc #sbx .sx-blk,body.sbc #sbx .sx-h,body.sbc #sbx .sx-lb,body.sbc #sbx .sx-bd,body.sbc #sbx .sx-st,body.sbc #sbx .sx-cnt,body.sbc #sbx .sx-ch,body.sbc #sbx .sx-sn,body.sbc #sbx .sx-fl,body.sbc #sbx .sx-ts,body.sbc #sbx .sx-pop{display:none!important}
 body.sbc #sbx .sx-top{padding:12px 8px 6px}body.sbc #sbx .sx-hero{padding:8px 4px;align-items:center}
 body.sbc #sbx .sx-logo{padding:3px 4px;width:34px;height:28px;justify-content:center;overflow:hidden}body.sbc #sbx .sx-logo img{height:16px;width:24px;object-fit:cover;object-position:left center}
 body.sbc #sbx .sx-prof{justify-content:center}body.sbc #sbx .sx-av{width:32px;height:32px;font-size:11.5px}
@@ -5165,7 +5164,7 @@ body.sbc #sbx .sx-it{padding:4px;justify-content:center;border-radius:50%}
 body.sbc #sbx .sx-it.on{border-radius:50%}
 body.sbc #sbx .sx-foot{padding:8px 8px 10px;align-items:center}
 body.sbc #sbx .sx-fc{padding:6px;flex-direction:column}
-body.sbc #sbx .sx-lo{padding:7px}
+body.sbc #sbx .sx-lo span{display:none}
 body.sbc #brand #sbT{left:auto!important;right:0!important}
 }
 @media(min-width:700px) and (max-width:1099px){#sbx .sx-kpis{gap:4px}#sbx .sx-k b{font-size:12px}#sbx .sx-k span{letter-spacing:.01em}#sbx .sx-tag{display:none}#sbx .sx-pw small{display:none}#sbx .sx-pw img{height:16px}#sbx .sx-ver{display:none}#sbx .sx-fl{justify-content:center}}
