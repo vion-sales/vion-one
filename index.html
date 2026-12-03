@@ -569,7 +569,7 @@ body.board #boardv{display:flex;flex-direction:column;position:fixed;inset:0;z-i
 /* ===== core: state, data, helpers ===== */
 const $=id=>document.getElementById(id);
 const EMBED=JSON.parse($('data').textContent);
-const HUPS_RX=/ikva|hups/i;function tagHups(d){try{((d&&d.ln)||[]).forEach(l=>{if(HUPS_RX.test(String(l.m||'')+' '+String(l.s||'')))l.s='IKVA HUPS'})}catch(e){}return d}
+const HUPS_RX=/ikva|hups|inverter\s*1\.2|fusion/i;function tagHups(d){try{((d&&d.ln)||[]).forEach(l=>{if(HUPS_RX.test(String(l.m||'')+' '+String(l.s||'')))l.s='IKVA HUPS'})}catch(e){}return d}
 tagHups(EMBED);
 let D=EMBED, PREV=null, lang='en', theme='dark', scope='All', per='T', mode='normal', page='score', growth=10, charts=[], C={}, ASMC={}, SRC='Published workbook (v8.4)';
 const NOPERSIST=/^vion-(cur|prev|src)$/;
@@ -3040,7 +3040,7 @@ try{
 }catch(e){console.error('p18 reg',e)}
 
 /* ---------- sidebar groups ---------- */
-const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','team']],['sch','Schemes','स्कीम',['scheme','schemeerk']],['prod','Products','प्रोडक्ट',['prods','cat']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['subs','mnre']]];
+const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','dplan','team']],['sch','Schemes','स्कीम',['scheme','schemeerk']],['prod','Products','प्रोडक्ट',['prods','cat','order','solar']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['subs','mnre','smat']]];
 (function reorder(){const rank=id=>{for(let i=0;i<GROUPS.length;i++){const j=GROUPS[i][3].indexOf(id);if(j>=0)return i*100+j}return 900};PAGES.sort((a,b)=>rank(a[0])-rank(b[0]))})();
 function groupTabs(){
  const t=document.getElementById('tabs');if(!t)return;
@@ -4751,6 +4751,203 @@ const _r=render;render=function(){const r=_r.apply(this,arguments);try{sync()}ca
 try{const _sp=setPage;setPage=function(){const r=_sp.apply(this,arguments);try{sync()}catch(e){console.error('sbx',e)}return r}}catch(e){}
 try{sync();if(LG('vion-theme-mode','')==='auto')setMode('auto')}catch(e){console.error('sbx',e)}
 })();
+
+
+(function(){if(document.getElementById('p38css'))return;const st=document.createElement('style');st.id='p38css';st.textContent=`
+.p38l{display:inline-flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;color:var(--mut)}
+.p38q{width:84px;background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:8px;padding:7px 9px;font:600 13px Inter,sans-serif;text-align:right}
+.p38q:focus{outline:2px solid #2563EB;outline-offset:1px}
+.p38 .abt .sp{flex:1}
+.p38b{display:grid;gap:6px;margin:10px 0 14px}
+.p38b>div{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:10px;font:500 12.5px Inter,sans-serif}
+.p38b span small{display:block;color:var(--mut);font-size:10.5px}
+.p38b i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#2563EB,#06b6d4)}
+.p38b b{text-align:right}
+.p38 .abs{overflow-x:auto}
+@media(max-width:600px){.p38b>div{grid-template-columns:100px 1fr 56px}}
+`;document.head.appendChild(st)})();
+/* p38: Dec'26 Plan page, Solar Requirements page, new products in catalogue and segments */
+(function(){
+const nk=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fL=v=>f2((+v||0)/1e5);
+const fq=v=>{v=+v||0;return Number.isInteger(v)?f0(v):v.toLocaleString('en-IN',{maximumFractionDigits:2})};
+const pc=(a,b)=>b>0?(a/b*100).toFixed(1)+'%':'–';
+const IC38={dplan:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2.5 2.5L16 13"/>',solar:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
+function reg(){
+ let ch=false;
+ if(D&&D.plan&&!PAGES.some(z=>z[0]==='dplan')){const i=PAGES.findIndex(z=>z[0]==='plan');PAGES.splice(i>=0?i+1:PAGES.length,0,['dplan',"Dec'26 Plan","दिसंबर'26 प्लान",'dplan']);PGOF['s-dplan']='dplan';IC.dplan=IC38.dplan;ch=true}
+ if(D&&D.solar&&!PAGES.some(z=>z[0]==='solar')){const i=PAGES.findIndex(z=>z[0]==='cat');PAGES.splice(i>=0?i+1:PAGES.length,0,['solar','Solar Requirements','सोलर आवश्यकता','solar']);PGOF['s-solar']='solar';IC.solar=IC38.solar;ch=true}
+ if(D&&D.price&&!PAGES.some(z=>z[0]==='smat')){const i=PAGES.findIndex(z=>z[0]==='mnre');PAGES.splice(i>=0?i+1:PAGES.length,0,['smat','Panel + 2KVA Matrix','पैनल + 2KVA मैट्रिक्स','solar']);PGOF['s-smat']='smat';ch=true}
+ if(D&&D.price&&!PAGES.some(z=>z[0]==='order')){const i=PAGES.findIndex(z=>z[0]==='cat');PAGES.splice(i>=0?i+1:PAGES.length,0,['order','Order Planner & Price List','ऑर्डर प्लानर और प्राइस लिस्ट','order']);PGOF['s-order']='order';IC.order='<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>';ch=true}
+ return ch;
+}
+let dpT='all',dpA='all',solQ='all',solS='all';
+const CATS=p=>/SPGS/.test(p.c)?'SPGS':p.c;
+const ALIAS=[/ek\s?51105|erk 51\.2v 105/i,/58\.4v.*25a/i,/ek\s?64105/i,/73v25a|64v.*charger/i,/12160/,/12240/,/12320/,/25160/,/power ?stack 1\.0/i,/power ?stack 2\.0/i,/51105\s?\(w\)|s 51105/i,/51v 100 ?ah/i,/51v 200 ?ah/i,/51v 300 ?ah/i,null,null,null,null,HUPS_RX];
+function billedUnits(){
+ const o=Array(19).fill(null);if(!D.plan)return o;
+ const L=(D.ln||[]).filter(l=>String(l.d).slice(0,7)===D.plan.m&&(scope==='All'||l.a===scope));
+ ALIAS.forEach((rx,i)=>{if(rx)o[i]=L.filter(l=>rx.test(String(l.m||''))).reduce((s,l)=>s+(+l.q||0),0)});
+ return o;
+}
+function planBody(){
+ const P=D.plan,rows0=P.rows.filter(r=>scope==='All'||r.a===scope);
+ if(!rows0.length)return `<div class="abe">${tt('No plan rows for this selection.','इस चयन के लिए कोई प्लान नहीं।')}</div>`;
+ const asms=[...new Set(rows0.map(r=>r.a))];
+ const rows=rows0.filter(r=>(dpT==='all'||(dpT==='E'&&r.t==='E'&&r.tn>0)||(dpT==='N'&&r.t==='N')||(dpT==='Z'&&r.tn===0))&&(dpA==='all'||r.a===dpA));
+ const mi=D.mkeys.indexOf(P.m),dist=new Map((D.dist||[]).map(d=>[String(d.code),d]));
+ const bill=r=>{if(mi<0||!r.c)return null;const d=dist.get(r.c);return d?+d.m[mi]||0:null};
+ const tn=sum(rows0.map(r=>r.tn)),tq=sum(rows0.map(r=>r.tq));
+ const billedAll=mi>=0?sum(rows0.filter(r=>r.c).map(r=>bill(r)||0)):null;
+ const ex=rows0.filter(r=>r.t==='E'),nw=rows0.filter(r=>r.t==='N');
+ const tgt=P.target;
+ const k=`<div class="abk"><div><small>${tt('Total plan NSV','कुल प्लान NSV')} (ex-GST)</small><b>₹${fL(tn)} L</b></div>${tgt?`<div><small>${tt('Target NSV','टारगेट NSV')}</small><b>₹${fL(tgt)} L</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${tn>=tgt?tt('Plan is above target by','प्लान टारगेट से ऊपर')+' ₹'+fL(tn-tgt)+' L':tt('Plan short of target by','प्लान टारगेट से कम')+' ₹'+fL(tgt-tn)+' L'}</small></div>`:''}<div><small>${tt('Planned volume','प्लान वॉल्यूम')}</small><b>${f0(tq)} ${tt('units','यूनिट')}</b></div><div><small>${tt('Existing distributors','मौजूदा डिस्ट्रीब्यूटर')}</small><b>${ex.length}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">₹${fL(sum(ex.map(r=>r.tn)))} L ${tt('planned','प्लान')}</small></div><div><small>${tt('New locations to open','नए लोकेशन')}</small><b>${nw.length}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">₹${fL(sum(nw.map(r=>r.tn)))} L · ${f0(sum(nw.map(r=>r.tq)))} ${tt('units','यूनिट')}</small></div><div class="cr"><small>${tt('Billed so far','अब तक बिल')} · ${esc(P.label)}</small><b>${billedAll==null?'–':'₹'+f2(billedAll)+' L'}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${billedAll==null?tt('Dec billing is not in the data yet (data to ','दिसंबर बिलिंग अभी डेटा में नहीं (डेटा ')+esc(D.asof)+')':pc(billedAll*1e5,tn)+' '+tt('of plan','प्लान का')}</small></div></div>`;
+ // ASM table
+ const ar=asms.map(a=>{const r=rows0.filter(x=>x.a===a),e=r.filter(x=>x.t==='E'),n=r.filter(x=>x.t==='N'),t=sum(r.map(x=>x.tn)),b=mi>=0?sum(r.filter(x=>x.c).map(x=>bill(x)||0)):null,lab=r[0].sa;return `<tr><td><b>${esc(a)}</b><br><small style="color:var(--mut)">${esc(lab)}</small></td><td class="n">${e.length}</td><td class="n">${n.length}</td><td class="n">${f0(sum(r.map(x=>x.tq)))}</td><td class="n"><b>${fL(t)}</b></td><td class="n">${pc(t,tn)}</td><td class="n">${b==null?'–':f2(b)}</td><td class="n">${b==null?'–':pc(b*1e5,t)}</td></tr>`}).join('');
+ const asmT=`<div class="abs"><table><thead><tr><th>ASM</th><th class="n">${tt('Existing','मौजूदा')}</th><th class="n">${tt('New','नए')}</th><th class="n">${tt('Volume','वॉल्यूम')}</th><th class="n">${tt('Plan NSV (₹ L)','प्लान NSV (₹ L)')}</th><th class="n">${tt('Share','हिस्सा')}</th><th class="n">${tt('Billed (₹ L)','बिल (₹ L)')}</th><th class="n">${tt('Achieved','उपलब्धि')}</th></tr></thead><tbody>${ar}<tr><td><b>${tt('Total','कुल')}</b></td><td class="n">${ex.length}</td><td class="n">${nw.length}</td><td class="n">${f0(tq)}</td><td class="n"><b>${fL(tn)}</b></td><td class="n">100%</td><td class="n">${billedAll==null?'–':f2(billedAll)}</td><td class="n">${billedAll==null?'–':pc(billedAll*1e5,tn)}</td></tr></tbody></table></div>`;
+ // product table
+ const bu=billedUnits(),pr=P.prods.map((p,i)=>({p,i,q:sum(rows0.map(r=>r.q[i])),v:sum(rows0.map(r=>r.v[i])),b:bu[i]}));
+ const cats=[...new Set(P.prods.map(CATS))];
+ const pt=cats.map(c=>{const it=pr.filter(x=>CATS(x.p)===c),cq=sum(it.map(x=>x.q)),cv=sum(it.map(x=>x.v));
+  return `<tr class="ar"><td colspan="3"><b>${esc(c)}</b></td><td class="n"><b>${f0(cq)}</b></td><td class="n"><b>${fL(cv)}</b></td><td class="n"><b>${pc(cv,tn)}</b></td><td class="n"></td></tr>`+it.filter(x=>x.q>0||x.v>0||true).map(x=>`<tr><td></td><td>${esc(x.p.n)}<br><small style="color:var(--mut)">${esc(x.p.sp||'')}</small></td><td class="n">${x.p.c.indexOf('Panels')<0&&/Panels/.test(x.p.n)?'₹'+x.p.r+' /W':'₹'+f0(x.p.r)}</td><td class="n">${f0(x.q)}</td><td class="n">${fL(x.v)}</td><td class="n">${pc(x.v,tn)}</td><td class="n">${x.b==null?'–':f0(x.b)}</td></tr>`).join('')}).join('');
+ const prodT=`<div class="abs"><table><thead><tr><th></th><th>${tt('Product','प्रोडक्ट')}</th><th class="n">NSV / ${tt('unit','यूनिट')}</th><th class="n">${tt('Plan units','प्लान यूनिट')}</th><th class="n">${tt('Plan NSV (₹ L)','प्लान NSV (₹ L)')}</th><th class="n">${tt('Share','हिस्सा')}</th><th class="n">${tt('Billed units','बिल यूनिट')} ${esc(P.label)}</th></tr></thead><tbody>${pt}</tbody></table></div>`;
+ // distributor table
+ const grp=(r,c)=>sum(P.prods.map((p,i)=>CATS(p)===c?r.v[i]:0));
+ const dr=rows.slice().sort((a,b)=>b.tn-a.tn).map(r=>{const b=bill(r);return `<tr><td>${esc(r.a)}</td><td>${esc(r.c||'—')}</td><td><b>${esc(r.n)}</b><br><small style="color:var(--mut)">${r.t==='N'?tt('New · to be appointed','नया · नियुक्ति बाकी'):tt('Existing','मौजूदा')} · ${esc(r.s)}${r.tn===0?' · '+tt('no plan in sheet','शीट में प्लान नहीं'):''}</small></td><td class="n">${r.tq?f0(r.tq):'–'}</td><td class="n"><b>${r.tn?fL(r.tn):'–'}</b></td>${cats.map(c=>`<td class="n">${grp(r,c)?fL(grp(r,c)):'–'}</td>`).join('')}<td class="n">${b==null?'–':f2(b)}</td><td class="n">${b==null||!r.tn?'–':pc(b*1e5,r.tn)}</td></tr>`}).join('');
+ const chipsF=`<div class="abt" role="group"><button type="button" data-dpt="all" aria-pressed="${dpT==='all'}">${tt('All','सभी')} · ${rows0.length}</button><button type="button" data-dpt="E" aria-pressed="${dpT==='E'}">${tt('Existing with plan','मौजूदा (प्लान सहित)')} · ${ex.filter(r=>r.tn>0).length}</button><button type="button" data-dpt="N" aria-pressed="${dpT==='N'}">${tt('New locations','नए लोकेशन')} · ${nw.length}</button><button type="button" data-dpt="Z" aria-pressed="${dpT==='Z'}">${tt('No plan yet','प्लान नहीं')} · ${rows0.filter(r=>r.tn===0).length}</button>${asms.length>1?`<select id="dpA" aria-label="ASM" style="background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font:600 12.5px Inter,sans-serif"><option value="all">${tt('All ASMs','सभी ASM')}</option>${asms.map(a=>`<option value="${esc(a)}"${dpA===a?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}</div>`;
+ const distT=`<div class="abs"><table><thead><tr><th>ASM</th><th>${tt('Code','कोड')}</th><th>${tt('Distributor / location','डिस्ट्रीब्यूटर / लोकेशन')}</th><th class="n">${tt('Units','यूनिट')}</th><th class="n">${tt('Plan NSV (₹ L)','प्लान NSV (₹ L)')}</th>${cats.map(c=>`<th class="n">${esc(c.replace('SPGS','SPGS'))}</th>`).join('')}<th class="n">${tt('Billed (₹ L)','बिल (₹ L)')}</th><th class="n">${tt('Ach.','उपलब्धि')}</th></tr></thead><tbody>${dr||`<tr><td colspan="${8+cats.length}" class="abe">${tt('No rows for this filter.','इस फ़िल्टर के लिए कोई रो नहीं।')}</td></tr>`}</tbody></table></div>`;
+ const fl=(P.flags||[]).length&&scope==='All'?`<div class="abn" style="border-left:3px solid #E0A526;padding-left:10px"><b>${tt('Check in the planning sheet','प्लानिंग शीट में जाँचें')}:</b> ${P.flags.map(f=>esc(f.n)+' – '+esc(f.t)).join(' ')}</div>`:'';
+ const note=`<div class="abn">${tt('Source: Dec-26 Planning Sheet (Dealer Wise and ASM Wise Planning). All values are NSV excluding GST. “Billed” fills in automatically once December billing is in the data; ASM names follow the dashboard mapping (the sheet labels the Rajkot territory “Vacant”).','स्रोत: दिसंबर-26 प्लानिंग शीट। सभी मूल्य GST के बिना NSV हैं। दिसंबर बिलिंग डेटा में आते ही “बिल” अपने आप भर जाएगा।')}</div>`;
+ return `<div class="abw">${k}${fl}<div class="gvh" style="padding:6px 2px 8px">${tt('ASM-wise plan','ASM-वार प्लान')}</div>${asmT}<div class="gvh" style="padding:16px 2px 8px">${tt('Product-wise plan','प्रोडक्ट-वार प्लान')}</div>${prodT}<div class="gvh" style="padding:16px 2px 8px">${tt('Distributor-wise plan and new locations','डिस्ट्रीब्यूटर-वार प्लान और नए लोकेशन')}</div>${chipsF}${distT}${note}</div>`;
+}
+function solBody(){
+ const S=D.solar,Q=S.qs,R=S.rows;
+ const qi=solQ==='all'?[0,1,2,3,4]:[+solQ];
+ const val=(r,j)=>sum(qi.map(i=>solS==='all'?r.q[i][0]+r.q[i][1]:r.q[i][solS==='MP'?0:1]));
+ const mp=r=>sum(qi.map(i=>r.q[i][0])),gj=r=>sum(qi.map(i=>r.q[i][1]));
+ const tot=sum(R.map(r=>mp(r)+gj(r))),tmp=sum(R.map(mp)),tgj=sum(R.map(gj));
+ const cats=[...new Set(R.map(r=>r.c))],ct=c=>sum(R.filter(r=>r.c===c).map(r=>mp(r)+gj(r)));
+ const mx=Math.max(...cats.map(ct),1);
+ const qt=Q.map((q,i)=>sum(R.map(r=>r.q[i][0]+r.q[i][1])));const qmx=Math.max(...qt,1);
+ const k=`<div class="abk"><div><small>${tt('Total requirement','कुल आवश्यकता')}${solQ==='all'?' · 5 '+tt('quarters','तिमाही'):' · '+esc(Q[+solQ].k)}</small><b>${fq(tot)} ${tt('units','यूनिट')}</b></div><div><small>MP</small><b>${fq(tmp)}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${pc(tmp,tot)}</small></div><div><small>GJ</small><b>${fq(tgj)}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${pc(tgj,tot)}</small></div><div><small>${tt('Peak quarter','सबसे बड़ी तिमाही')}</small><b>${esc(Q[qt.indexOf(qmx)].k)}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${fq(qmx)} ${tt('units','यूनिट')}</small></div></div>`;
+ const chips=`<div class="abt" role="group"><button type="button" data-solq="all" aria-pressed="${solQ==='all'}">${tt('All 5 quarters','सभी 5 तिमाही')}</button>${Q.map((q,i)=>`<button type="button" data-solq="${i}" aria-pressed="${solQ===String(i)}">${esc(q.k)}</button>`).join('')}<span class="sp"></span>${['all','MP','GJ'].map(s=>`<button type="button" data-sols="${s}" aria-pressed="${solS===s}">${s==='all'?tt('MP + GJ','MP + GJ'):s}</button>`).join('')}</div>`;
+ const bars=`<div class="p38b">${cats.map(c=>`<div><span>${esc(c)}</span><i style="width:${Math.max(2,ct(c)/mx*100)}%"></i><b>${fq(ct(c))}</b></div>`).join('')}</div><div class="p38b q">${Q.map((q,i)=>`<div><span>${esc(q.k)}<small>${esc(q.m)}</small></span><i style="width:${Math.max(2,qt[i]/qmx*100)}%"></i><b>${fq(qt[i])}</b></div>`).join('')}</div>`;
+ let last='';
+ const body=R.map(r=>{const h=r.c!==last?`<tr class="ar"><td colspan="${solQ==='all'?9:4}"><b>${esc(r.c)}</b> · ${fq(ct(r.c))}</td></tr>`:'';last=r.c;
+  const cells=solQ==='all'?Q.map((q,i)=>`<td class="n">${fq(solS==='all'?r.q[i][0]+r.q[i][1]:r.q[i][solS==='MP'?0:1])}</td>`).join(''):'';
+  return h+`<tr><td>${esc(r.n)}</td>${cells}<td class="n">${fq(mp(r))}</td><td class="n">${fq(gj(r))}</td><td class="n"><b>${fq(mp(r)+gj(r))}</b></td></tr>`}).join('');
+ const head=`<tr><th>${tt('Product','प्रोडक्ट')}</th>${solQ==='all'?Q.map(q=>`<th class="n">${esc(q.k)}<br><small style="font-weight:500;text-transform:none">${esc(q.m)}</small></th>`).join(''):''}<th class="n">MP</th><th class="n">GJ</th><th class="n">${tt('Total','कुल')}</th></tr>`;
+ return `<div class="abw">${k}${chips}${bars}<div class="abs"><table><thead>${head}</thead><tbody>${body}<tr><td><b>${tt('Grand total','कुल योग')}</b></td>${solQ==='all'?Q.map((q,i)=>`<td class="n"><b>${fq(solS==='all'?qt[i]:sum(R.map(r=>r.q[i][solS==='MP'?0:1])))}</b></td>`).join(''):''}<td class="n"><b>${fq(tmp)}</b></td><td class="n"><b>${fq(tgj)}</b></td><td class="n"><b>${fq(tot)}</b></td></tr></tbody></table></div><div class="abn">${tt('Source: Solar Product Requirements workbook (GJMP quantity plan, FY27 Q4 to FY28 Q4, Jan 2027 to Mar 2028). Quantities in numbers. This is a forward requirement, not billing.','स्रोत: सोलर प्रोडक्ट रिक्वायरमेंट वर्कबुक (GJMP, FY27 Q4 से FY28 Q4)। मात्रा नग में। यह आगामी आवश्यकता है, बिलिंग नहीं।')}</div></div>`;
+}
+
+/* ===== Order Planner & Price List (from VION Order Sheet, prices from 1 Oct'26) ===== */
+const IN=v=>'₹'+Math.round(+v||0).toLocaleString('en-IN');
+const SEGN={'E-Rickshaw':'ERK','Battery':'RESS','Integrated':'Integrated','5 KW & Above':'5kWh+','NDCR Panel':'SPGS','DCR Panel':'SPGS','SPGS Bundle':'SPGS','HUPS':'IKVA HUPS'};
+let OQ={},OB=null,PI={t:'D',pq:'',nq:'',rt:'',tg:''};
+try{OQ=JSON.parse(localStorage.getItem('vion-oq')||'{}')||{}}catch(e){OQ={}}
+const slabOf=(t,q)=>{for(const s of t)if(q>=s[0]&&q<=s[1])return s[2];return 0};
+function oCalc(){
+ const P=D.price,R=P.rows,q=R.map((r,i)=>Math.max(0,+OQ[i]||0)),sm=k=>sum(R.map((r,i)=>r.k===k?q[i]:0));
+ const erkQ=q[0]+q[2],batQ=sum(R.map((r,i)=>r.k==='bat'?q[i]:0));
+ const out=R.map((r,i)=>{let d=0;if(q[i]>0){if(r.k==='erk51')d=slabOf(P.erk,erkQ);else if(r.k==='bat')d=slabOf(P.bat,batQ);else if(P.flat[r.k])d=P.flat[r.k]}
+  const net=r.b-d,inv=net*(1+r.g);return{d,net,inv,v:inv*q[i],q:q[i]}});
+ const val=sum(out.map(o=>o.v)),by=f=>sum(R.map((r,i)=>f(r)?q[i]:0)),vs=f=>sum(R.map((r,i)=>f(r)?out[i].v:0));
+ const pn=sm('pn'),pd=sm('pd'),pbN=q[15],pbD=q[17];
+ const chk=(p,b)=>p===0&&b===0?null:(Math.ceil(p/3)<=b&&b>0?{ok:1,t:`${f0(b)} ${tt('PowerStack cover','पावरस्टैक कवर करते हैं')} ${f0(p)} ${tt('panels','पैनल')} (${tt('max 3 per pack','प्रति पैक अधिकतम 3')})`}:{ok:0,t:`${f0(p)} ${tt('panels need at least','पैनल के लिए कम से कम')} ${f0(Math.ceil(p/3))} PowerStack, ${tt('order has','ऑर्डर में')} ${f0(b)}`});
+ return{q,out,val,erkQ,batQ,sm,kp:{val,spgs:by(r=>/Panel|Bundle/.test(r.s)),erk:by(r=>r.s==='E-Rickshaw'),bat:by(r=>r.s==='Battery'),integ:by(r=>r.s==='Integrated'),big:by(r=>r.s==='5 KW & Above'),hups:by(r=>r.s==='HUPS'),all:sum(q)},cn:chk(pn,pbN),cd:chk(pd,pbD)};
+}
+function pcalc(t,qp,n2,rate,tgt){const P=D.price.panel,wp=qp*P.wp,pv=wp*rate,v2=n2*(P.ps-P.psd),tx=pv+v2,inv=tx*(1+P.gstB),b2=v2*(1+P.gstN),bal=inv-b2,eff=wp?bal/wp:0,gb=v2*(P.gstN-P.gstB),db=n2*P.psd,pm=(tgt-eff)*wp,tm=pm+db;return{wp,pv,v2,inv,bal,eff,gb,db,tm,pp:qp?tm/qp:0,pc:pv?tm/pv:0,cust:inv}}
+function pstat(x){const P=D.price.panel;return x>P.ex?['🟢',tt('Excellent','उत्कृष्ट'),tt('Strong deal, approve','मज़बूत डील, मंज़ूर करें')]:x>=P.gd?['🟡',tt('Good','अच्छा'),tt('Acceptable, try adding 2KVA','ठीक है, 2KVA बढ़ाएँ')]:['🔴',tt('Review','समीक्षा'),tt('Low margin, manager review needed','कम मार्जिन, मैनेजर समीक्षा')]}
+function orderBody(){
+ const P=D.price,R=P.rows,pl=P.panel,sc=P.scheme;
+ const L=(D.ln||[]).filter(l=>(scope==='All'||l.a===scope)&&l.s==='ERK'&&String(l.d)>=sc.from&&String(l.d)<=sc.to+'T');
+ const booked=sum(L.filter(l=>!/charger|chg/i.test(String(l.m||''))).map(l=>+l.q||0));
+ if(OB==null)OB=booked;
+ let seg='',h='';
+ R.forEach((r,i)=>{if(r.s!==seg){seg=r.s;h+=`<tr class="ar"><td colspan="9"><b>${esc(r.s)}</b></td></tr>`}
+  h+=`<tr><td><b>${esc(r.m)}</b><br><small style="color:var(--mut)">${esc(r.c)}</small></td><td class="n">${f0(r.b)}</td><td class="n" id="od${i}">0</td><td class="n" id="on${i}">${f0(r.b)}</td><td class="n">${Math.round(r.g*100)}%</td><td class="n" id="oi${i}">${f0(r.b*(1+r.g))}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" class="p38q" data-oq="${i}" value="${OQ[i]||''}" placeholder="0" aria-label="${esc(r.m)} ${tt('quantity','मात्रा')}"></td><td class="n" id="ov${i}">–</td></tr>`});
+ const kp=(id,a,b)=>`<div><small>${a}</small><b id="${id}">–</b>${b?`<small style="margin-top:3px;text-transform:none;letter-spacing:0">${b}</small>`:''}</div>`;
+ const kpis=`<div class="abk">${kp('ok_val',tt('Total order value','कुल ऑर्डर वैल्यू'),tt('Invoice value incl. GST','इनवॉइस वैल्यू GST सहित'))}${kp('ok_spgs','SPGS',tt('Panels + PowerStack','पैनल + पावरस्टैक'))}${kp('ok_erk','ERK',tt('Incl. chargers','चार्जर सहित'))}${kp('ok_bat',tt('Battery','बैटरी'),'')}${kp('ok_int',tt('Integrated','इंटीग्रेटेड'),'PowerStack')}${kp('ok_big','5kWh+','51105(W) & RESS')}${kp('ok_hups','HUPS','1.2 KVA')}${kp('ok_all',tt('Total quantity','कुल मात्रा'),tt('Units, all products','यूनिट, सभी प्रोडक्ट'))}</div>`;
+ const slabT=(t,u)=>t.map(s=>`${s[1]>=9999?s[0]+'+':s[0]+'–'+s[1]}: ₹${f0(s[2])}`).join(' · ');
+ const slabs=`<div class="abn"><b>${tt('Discount per unit, auto-applied','प्रति यूनिट डिस्काउंट, अपने आप लागू')}</b><br>ERK 51.2V (${tt('51.2V + 64V counted together','51.2V + 64V साथ गिने जाते हैं')}): ${slabT(P.erk)}<br>${tt('Battery (all four rows combined)','बैटरी (चारों पंक्तियाँ मिलाकर)')}: ${slabT(P.bat)}<br>${tt('Flat per unit','फ़्लैट प्रति यूनिट')}: PowerStack 1.0 ₹${f0(P.flat.ps1)} · PowerStack 2.0 ₹${f0(P.flat.ps2)} · RESS 51V 100 AH &amp; 300 AH ₹${f0(P.flat.ress)}<br>${tt('No discount: chargers, 64V 105 Ah, 51105(W), RESS 51V 200 AH, solar panels, HUPS 1.2 KVA. GST 18%: batteries, standalone PowerStack, HUPS. GST 5%: chargers, solar panels and PowerStack 2.0 sold with SPGS panels.','कोई डिस्काउंट नहीं: चार्जर, 64V 105 Ah, 51105(W), RESS 51V 200 AH, सोलर पैनल, HUPS।')}</div>`;
+ const tbl=`<div class="abs"><table><thead><tr><th>${tt('Model','मॉडल')}</th><th class="n">${tt('Basic ₹','बेसिक ₹')}</th><th class="n">${tt('Discount ₹','डिस्काउंट ₹')}</th><th class="n">${tt('Net ₹','नेट ₹')}</th><th class="n">GST</th><th class="n">${tt('Invoice ₹','इनवॉइस ₹')}</th><th class="n">${tt('Qty','मात्रा')}</th><th class="n">${tt('Total ₹','कुल ₹')}</th></tr></thead><tbody>${h}<tr><td><b>${tt('Total','कुल')}</b></td><td colspan="5"></td><td class="n"><b id="ot_q">0</b></td><td class="n"><b id="ot_v">₹0</b></td></tr></tbody></table></div><div class="abn" id="o_chk"></div>`;
+ // ERK scheme
+ const sch=`<div class="abk"><div><small>${tt('ERK batteries in this order','इस ऑर्डर में ERK बैटरी')} (51.2V + 64V)</small><b id="os_o">0</b></div><div><small>${tt("Already billed Nov'26 to date",'अब तक बिल, नव\'26 से')}</small><input type="number" min="0" class="p38q" id="os_b" value="${OB}" style="width:110px"><small style="margin-top:3px;text-transform:none;letter-spacing:0">${tt('From dashboard billing, editable','डैशबोर्ड बिलिंग से, बदल सकते हैं')}</small></div><div><small>${tt('Total scheme batteries','कुल स्कीम बैटरी')}</small><b id="os_t">0</b></div><div><small>${tt('Slab reached · Payout earned','स्लैब · पेआउट')}</small><b id="os_p">–</b><small id="os_pp" style="margin-top:3px;text-transform:none;letter-spacing:0"></small></div><div><small>${tt('Next slab · batteries still needed','अगला स्लैब · और बैटरी')}</small><b id="os_n">–</b></div></div>`;
+ const ssl=`<div class="abs"><table><thead><tr><th>${tt('Slab (batteries)','स्लैब (बैटरी)')}</th><th class="n">${tt('Total payout ₹','कुल पेआउट ₹')}</th><th class="n">${tt('Per battery ₹','प्रति बैटरी ₹')}</th></tr></thead><tbody>${sc.slabs.map(s=>`<tr><td>${s[0]}+</td><td class="n">${f0(s[1])}</td><td class="n">${f0(s[2])}</td></tr>`).join('')}</tbody></table></div><div class="abn">${tt("Nov'26 to Mar'27. Chargers are not counted. Payout is on the total batteries booked in the period at the highest slab reached; 64V batteries count towards the slab but the on-invoice slab discount applies to 51.2V only.",'नवंबर\'26 से मार्च\'27। चार्जर नहीं गिने जाते। पेआउट अंतिम पहुँचे स्लैब पर कुल बैटरी पर।')}</div>`;
+ // ERK price chart
+ const e51=R[0].b,c51=R[1].b*(1+R[1].g),e64=R[2].b,c64=R[3].b*(1+R[3].g);
+ const chart=sc.slabs.map(s=>{const rows=P.erk.map(e=>{const n1=e51-e[2]-s[2],n2=e64-s[2];return `<tr><td>${e[1]>=9999?e[0]+'+':e[0]+'–'+e[1]}</td><td class="n">${f0(e[2])}</td><td class="n">${f0(n1)}</td><td class="n">${f0(n1*1.18)}</td><td class="n"><b>${f0(n1*1.18+c51)}</b></td><td class="n">${f0(n2)}</td><td class="n">${f0(n2*1.18)}</td><td class="n"><b>${f0(n2*1.18+c64)}</b></td></tr>`}).join('');
+  return `<tr class="ar"><td colspan="8"><b>${s[0]}+ ${tt('scheme slab','स्कीम स्लैब')}</b> · ₹${f0(s[2])} ${tt('per battery','प्रति बैटरी')}</td></tr>${rows}`}).join('');
+ const best=e51-P.erk[3][2]-sc.slabs[3][2];
+ const chartT=`<div class="abk"><div><small>${tt('Best price','बेस्ट प्राइस')} · 51.2V (300+ ${tt('slab, order 30+','स्लैब, ऑर्डर 30+')})</small><b>${IN(best)}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${tt('net per battery','नेट प्रति बैटरी')} · ${IN(best*1.18+c51)} ${tt('kit incl. GST + charger','किट GST + चार्जर सहित')}</small></div><div><small>${tt('Best price','बेस्ट प्राइस')} · 64V (300+)</small><b>${IN(e64-sc.slabs[3][2])}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${tt('net per battery','नेट प्रति बैटरी')} · ${IN((e64-sc.slabs[3][2])*1.18+c64)} ${tt('kit incl. GST + charger','किट GST + चार्जर सहित')}</small></div></div><div class="abs"><table><thead><tr><th>${tt('Order slab','ऑर्डर स्लैब')}</th><th class="n">${tt('On-invoice ₹','ऑन-इनवॉइस ₹')}</th><th class="n">51.2V ${tt('net ₹','नेट ₹')}</th><th class="n">${tt('incl. 18% GST','18% GST सहित')}</th><th class="n">${tt('Kit with charger ₹','चार्जर सहित किट ₹')}</th><th class="n">64V ${tt('net ₹','नेट ₹')}</th><th class="n">${tt('incl. 18% GST','18% GST सहित')}</th><th class="n">${tt('Kit with charger ₹','चार्जर सहित किट ₹')}</th></tr></thead><tbody>${chart}</tbody></table></div><div class="abn">${tt('Net landing price per battery after the on-invoice slab discount and the scheme payout. 64V gets no on-invoice slab discount, only the scheme. Chargers at 5% GST.','ऑन-इनवॉइस स्लैब डिस्काउंट और स्कीम पेआउट के बाद नेट लैंडिंग प्राइस। 64V पर केवल स्कीम लागू। चार्जर 5% GST।')}</div>`;
+ const note=`<div class="abn">${tt('Source: VION Order Sheet, new pricing from 1 Oct\'26. Prices are basic (ex-GST). Invoice = (basic − discount) × (1 + GST). This is a planner: quantities typed here are not saved to the server.','स्रोत: VION ऑर्डर शीट, 1 अक्टूबर\'26 से नई कीमतें। यह केवल प्लानर है, मात्रा सर्वर पर सेव नहीं होती।')}</div>`;
+ return `<div class="abw">${kpis}<div class="gvh" style="padding:6px 2px 8px">${tt('Product order table · enter quantity only','प्रोडक्ट ऑर्डर टेबल · केवल मात्रा भरें')}</div>${tbl}${slabs}<div class="gvh" style="padding:16px 2px 8px">${tt("ERK scheme tracker (Nov'26 – Mar'27)",'ERK स्कीम ट्रैकर')}</div>${sch}${ssl}<div class="gvh" style="padding:16px 2px 8px">${tt('ERK scheme price chart · net landing price per battery','ERK स्कीम प्राइस चार्ट')}</div>${chartT}${note}</div>`;
+}
+function pcalBlock(){const pl=D.price.panel;
+ const pcal=`<div class="abt" role="group"><button type="button" data-pt="N" aria-pressed="${PI.t==='N'}">NDCR</button><button type="button" data-pt="D" aria-pressed="${PI.t==='D'}">DCR</button><span class="sp"></span><label class="p38l">${tt('Panels','पैनल')}<input type="number" min="0" class="p38q" data-pi="pq" value="${PI.pq}" placeholder="37"></label><label class="p38l">2KVA<input type="number" min="0" class="p38q" data-pi="nq" value="${PI.nq}" placeholder="37"></label><label class="p38l">${tt('Panel ₹/Wp','पैनल ₹/Wp')}<input type="number" min="0" step="0.05" class="p38q" data-pi="rt" value="${PI.rt}" placeholder="${PI.t==='N'?pl.n.rate:pl.d.rate}"></label><label class="p38l">${tt('Target ₹/Wp','टारगेट ₹/Wp')}<input type="number" min="0" step="0.05" class="p38q" data-pi="tg" value="${PI.tg}" placeholder="${PI.t==='N'?pl.n.tgt:pl.d.tgt}"></label></div><div id="o_pc"></div><div class="abn">${tt('Leave a field empty to use the order figures or price list; the typed figures apply to the selected panel type. With a 2KVA bundle at 5% GST, the GST saved on the 2KVA lowers the effective panel rate. Defaults to one pallet (37 panels) when the order has none. Margin signal per panel: above ₹4,000 excellent, ₹2,500 to ₹4,000 good, below ₹2,500 review.','खाली छोड़ने पर ऑर्डर या प्राइस लिस्ट की संख्या ली जाती है।')}</div>`;
+ return pcal;
+}
+function smatBody(){return `<div class="abw">${pcalBlock()}</div>`}
+function oUpdate(){
+ if(!D.price||!document.getElementById('s-order')&&!document.getElementById('s-smat'))return;
+ const P=D.price,c=oCalc(),$=id=>document.getElementById(id),T=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+ c.out.forEach((o,i)=>{T('od'+i,f0(o.d));T('on'+i,f0(o.net));T('oi'+i,f0(o.inv));T('ov'+i,o.q?f0(o.v):'–')});
+ T('ot_q',f0(c.kp.all));T('ot_v',IN(c.val));T('ok_val',IN(c.val));T('ok_spgs',f0(c.kp.spgs));T('ok_erk',f0(c.kp.erk));T('ok_bat',f0(c.kp.bat));T('ok_int',f0(c.kp.integ));T('ok_big',f0(c.kp.big));T('ok_hups',f0(c.kp.hups));T('ok_all',f0(c.kp.all));
+ const ck=[['NDCR',c.cn],['DCR',c.cd]].filter(x=>x[1]).map(x=>`${x[1].ok?'✔':'⚠'} ${x[0]}: ${x[1].t}`);
+ const ce=$('o_chk');if(ce)ce.innerHTML=ck.length?`<b>${tt('Pack check','पैक चेक')}</b><br>${ck.map(esc).join('<br>')}`:tt('Pack check: max 3 panels per PowerStack 2.0 (parallel only). Enter panel and PowerStack quantities to check.','पैक चेक: प्रति PowerStack 2.0 अधिकतम 3 पैनल।');
+ // scheme
+ const bk=Math.max(0,+(($('os_b')||{}).value)||0),o=c.erkQ,t=o+bk,sl=P.scheme.slabs;let hit=null;sl.forEach(s=>{if(t>=s[0])hit=s});const nx=sl.find(s=>t<s[0]);
+ T('os_o',f0(o));T('os_t',f0(t));T('os_p',hit?`${hit[0]}+ · ${IN(hit[1])}`:tt('Not reached','नहीं पहुँचे'));T('os_pp',hit&&t?tt('Effective payout per battery','प्रभावी पेआउट प्रति बैटरी')+' ₹'+f0(hit[1]/t):'');T('os_n',nx?`${nx[0]}+ · ${f0(nx[0]-t)} ${tt('more','और')}`:tt('Top slab reached','शीर्ष स्लैब'));
+ // panel calc
+ const pl=P.panel,qO=c.sm('pn')||c.sm('pd'),o2=c.q[15]||c.q[17],def=37,sel=PI.t;
+ const res=t=>{const sd=t==='N'?pl.n:pl.d,isSel=t===sel,pq=isSel&&PI.pq!==''?+PI.pq:(t==='N'?c.sm('pn'):c.sm('pd'))||def,n2=isSel&&PI.nq!==''?+PI.nq:(t==='N'?c.q[15]:c.q[17])||def,rt=isSel&&PI.rt!==''?+PI.rt:sd.rate,tg=isSel&&PI.tg!==''?+PI.tg:sd.tgt;return Object.assign({pq,n2,rt,tg},pcalc(t,pq,n2,rt,tg))};
+ const N=res('N'),Dd=res('D'),S=sel==='N'?N:Dd,st=pstat(S.pp);
+ const win=(a,b,hi)=>a===b?'=':((hi?a>b:a<b)?'NDCR ✔':'DCR ✔');
+ const extra=[5,10,20].map(x=>{const r=pcalc(sel,S.pq,S.n2+x,S.rt,S.tg);return `<tr><td>+${x} 2KVA</td><td class="n">${f2(r.eff)}</td><td class="n">${f0(r.tm)}</td><td class="n">${f0(r.tm-S.tm)}</td></tr>`}).join('');
+ const RT=[1/3,1/2,2/3,1],PS=[10,20,37,50,74,100],mx=f=>`<div class="abs"><table><thead><tr><th>${tt('Panels','पैनल')} \\ 2KVA</th>${RT.map(r=>`<th class="n">${r===1?'1 : 1':r===.5?'1 : 2':r>.6?'2 : 3':'1 : 3'} ${tt('(2KVA per panel)','(प्रति पैनल 2KVA)')}</th>`).join('')}</tr></thead><tbody>${PS.map(p=>`<tr><td><b>${p}</b></td>${RT.map(r=>{const n=Math.ceil(p*r),x=pcalc(sel,p,n,S.rt,S.tg);return f(x,n)}).join('')}</tr>`).join('')}</tbody></table></div>`;
+ const cm=(x,n)=>{const z=pstat(x.pp);return `<td class="n">${z[0]} ${f0(x.pp)}<br><small style="color:var(--mut)">${n} × 2KVA · ₹${f2(x.eff)}/Wp</small></td>`};
+ const rw=(a,x,y,fm,hi)=>`<tr><td>${a}</td><td class="n">${fm(x)}</td><td class="n">${fm(y)}</td><td class="n">${hi==null?'':win(x,y,hi)}</td></tr>`;
+ const pc=$('o_pc');if(pc)pc.innerHTML=`<div class="abk"><div><small>${tt('Effective panel rate','प्रभावी पैनल रेट')} (${sel==='N'?'NDCR':'DCR'})</small><b>₹${f2(S.eff)} /Wp</b></div><div><small>${tt('GST benefit received','GST लाभ')}</small><b>${IN(S.gb)}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${tt('2KVA billed at 5% instead of 18%','2KVA 5% पर, 18% नहीं')}</small></div><div><small>${tt('Total margin','कुल मार्जिन')}</small><b>${IN(S.tm)}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${tt('incl. 2KVA discount','2KVA डिस्काउंट सहित')} ${IN(S.db)}</small></div><div><small>${tt('Margin per panel','प्रति पैनल मार्जिन')}</small><b>${IN(S.pp)}</b></div><div><small>${tt('Margin %','मार्जिन %')}</small><b>${(S.pc*100).toFixed(1)}%</b></div><div class="cr"><small>${tt('Status','स्टेटस')}</small><b>${st[0]} ${st[1]}</b><small style="margin-top:3px;text-transform:none;letter-spacing:0">${st[2]}</small></div></div><div class="abs"><table><thead><tr><th>${tt('NDCR vs DCR','NDCR बनाम DCR')}</th><th class="n">NDCR</th><th class="n">DCR</th><th class="n">${tt('Better','बेहतर')}</th></tr></thead><tbody>${rw(tt('Panels','पैनल'),N.pq,Dd.pq,f0,null)}${rw('2KVA',N.n2,Dd.n2,f0,null)}${rw(tt('Effective rate ₹/Wp','प्रभावी रेट ₹/Wp'),N.eff,Dd.eff,f2,false)}${rw(tt('Total margin ₹','कुल मार्जिन ₹'),N.tm,Dd.tm,f0,true)}${rw(tt('Margin per panel ₹','प्रति पैनल मार्जिन ₹'),N.pp,Dd.pp,f0,true)}${rw(tt('Margin %','मार्जिन %'),+(N.pc*100).toFixed(1),+(Dd.pc*100).toFixed(1),v=>v+'%',true)}${rw(tt('GST benefit ₹','GST लाभ ₹'),N.gb,Dd.gb,f0,null)}<tr><td>${tt('Customer pays ₹','ग्राहक भुगतान ₹')}</td><td class="n">${f0(N.cust)}</td><td class="n">${f0(Dd.cust)}</td><td></td></tr></tbody></table></div><div class="abs"><table><thead><tr><th>${tt('If you add','यदि जोड़ें')}</th><th class="n">${tt('New rate ₹/Wp','नया रेट ₹/Wp')}</th><th class="n">${tt('New total margin ₹','नया कुल मार्जिन ₹')}</th><th class="n">${tt('Margin increase ₹','मार्जिन वृद्धि ₹')}</th></tr></thead><tbody>${extra}</tbody></table></div><div class="gvh" style="padding:16px 2px 8px">${tt('Calculation matrix · margin per panel by panels and 2KVA ratio','कैलकुलेशन मैट्रिक्स · पैनल और 2KVA अनुपात के अनुसार प्रति पैनल मार्जिन')} (${sel==='N'?'NDCR':'DCR'})</div>${mx(cm)}`;
+}
+document.addEventListener('input',e=>{const T=e.target;if(!T||!T.matches)return;
+ if(T.matches('#s-order [data-oq]')){OQ[T.dataset.oq]=T.value;try{localStorage.setItem('vion-oq',JSON.stringify(OQ))}catch(x){}oUpdate()}
+ else if(T.matches('#s-order #os_b'))oUpdate();
+ else if(T.matches('.p38 [data-pi]')){PI[T.dataset.pi]=T.value;oUpdate()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.p38 [data-pt]');if(b){PI.t=b.dataset.pt;PI.rt='';PI.tg='';build()}});
+/* catalogue: products from the Order Sheet that had no card */
+function catAdd(){
+ const g=document.getElementById('pcg');if(!g||!D.price||g.querySelector('[data-p38]'))return;
+ const R=D.price.rows,iv=r=>r.b*(1+r.g),add=[
+  {m:'VION LFP EK 51105 - Charger',c:'mob',w:'ERK Charger',t:'51.2 V · 105 Ah · eRickshaw charger',hl:['Charger for the 51.2 V 105 Ah ERK battery','GST 5%'],r:R[1],al:/ek.*charger.*51|charger.*58\.4|58\.4v.*25a/i},
+  {m:'VION LFP EK 64105 - Charger',c:'mob',w:'ERK Charger',t:'64 V · 105 Ah · eRickshaw charger',hl:['Charger for the 64 V 105 Ah ERK battery','GST 5%'],r:R[3],al:/ek.*charger.*64|73v|64v.*charger/i},
+  {m:'RESS 51V 200 AH Battery Pack',c:'rack',w:'5kWh+',t:'51 V · 200 Ah · solar / BESS rack pack',hl:['10 kWh class 51 V pack','No scheme discount'],r:R[12],al:/ress.*51v.*200/i},
+  {m:'RESS 51V 300 AH Battery Pack',c:'rack',w:'5kWh+',t:'51 V · 300 Ah · solar / BESS rack pack',hl:['15 kWh class 51 V pack','Flat discount ₹3,000 per unit'],r:R[13],al:/ress.*51v.*300/i},
+  {m:'Inverter 1.2 KVA Fusion',c:'hups',w:'IKVA HUPS',t:'1125 VA / 900 W · HUPS inverter',hl:['Home UPS inverter','GST 18%'],r:R[18],al:HUPS_RX}];
+ const L=(D.ln||[]).filter(x=>scope==='All'||x.a===scope),mk=D.mkeys[cur];
+ g.insertAdjacentHTML('beforeend',add.filter(a=>!/ress.*51v.*100/i.test(a.m)).map(a=>{
+  const ls=L.filter(x=>a.al.test(String(x.m||''))),fy=sum(ls.map(x=>+x.q||0)),mo=sum(ls.filter(x=>String(x.d).slice(0,7)===mk).map(x=>+x.q||0));
+  return `<div class="pcd" data-p38="1" data-c="${a.c}" data-n="${esc(nk(a.m+' '+a.t))}"><div class="pci"><div class="pcn">${esc(a.m)}<small>${tt('Photo awaited','फ़ोटो जल्द')}</small></div><span class="pcw">${esc(a.w)}</span></div><div class="pcb"><h4>${esc(a.m)}</h4><div class="pct">${esc(a.t)}</div><ul>${a.hl.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><div class="pcp"><div><small>${tt('Price list (incl. GST)','प्राइस लिस्ट (GST सहित)')}</small><b>${IN(iv(a.r))}</b></div><div style="text-align:right"><small>${tt('Basic (ex-GST)','बेसिक (GST के बिना)')}</small><b>${IN(a.r.b)}</b></div></div>${fy?`<div class="pcu">${f0(fy)} ${tt('units billed (all months)','यूनिट बिल (सभी महीने)')}${mo?' · '+f0(mo)+' '+tt('this month','इस महीने'):''}</div>`:`<div class="pcu" style="color:var(--mut)">${tt('not billed yet','अभी बिल नहीं')}</div>`}</div></div>`}).join(''));
+}
+function sec(id,pg,t,sub,b){const n=String(PAGES.findIndex(z=>z[0]===pg)+1).padStart(2,'0');return `<section class="sec rvs p38 pgx" id="${id}" data-pg="${pg}"><div class="rvh"><span class="n">${n}</span><h3>${t}<small>${sub}</small></h3></div><div class="rvu"></div>${b}</section>`}
+function build(){
+ const main=document.getElementById('main');if(!main||!D)return;main.querySelectorAll('.p38').forEach(e=>e.remove());
+ const add=(pg,html)=>{const t=document.createElement('div');t.innerHTML=html;const n=t.firstElementChild,f=[...main.children].find(e=>e.dataset&&e.dataset.pg===pg&&!e.classList.contains('p38'));f?main.insertBefore(n,f):main.appendChild(n)};
+ if(D.plan)add('dplan',sec('s-dplan','dplan',D.plan.label+tt(' Plan',' प्लान'),tt('ASM, product and distributor-wise plan, and new locations to open','ASM, प्रोडक्ट और डिस्ट्रीब्यूटर-वार प्लान, और नए लोकेशन'),planBody()));
+ if(D.price)add('smat',sec('s-smat','smat',tt('Panel + 2KVA Calculation Matrix','पैनल + 2KVA कैलकुलेशन मैट्रिक्स'),tt('Solar panel and PowerStack 2.0 bundle: panel rate, margin and the effect of extra 2KVA (VION Order Sheet)','सोलर पैनल और PowerStack 2.0 बंडल: पैनल रेट और मार्जिन'),smatBody()));
+ if(D.price)add('order',sec('s-order','order',tt('Order Planner & Price List','ऑर्डर प्लानर और प्राइस लिस्ट'),tt("Oct'26 price list, auto discounts, ERK scheme and panel + 2KVA calculator","अक्टूबर'26 प्राइस लिस्ट, ऑटो डिस्काउंट, ERK स्कीम और पैनल + 2KVA कैलकुलेटर"),orderBody()));
+ if(D.solar)add('solar',sec('s-solar','solar',tt('Solar Requirements','सोलर आवश्यकता'),tt('Quarter-wise product quantities for MP and GJ, FY27 Q4 to FY28 Q4','MP और GJ के लिए तिमाही-वार प्रोडक्ट मात्रा'),solBody()));
+ if(typeof applyPage==='function')applyPage();
+ try{oUpdate();catAdd()}catch(e){console.error('p38b',e)}
+}
+document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
+ const a=T.closest('#s-dplan [data-dpt]');if(a){dpT=a.dataset.dpt;build();return}
+ const q=T.closest('#s-solar [data-solq]');if(q){solQ=q.dataset.solq;build();return}
+ const s=T.closest('#s-solar [data-sols]');if(s){solS=s.dataset.sols;build();return}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='dpA'){dpA=e.target.value;build()}});
+const _r=render;render=function(){try{reg()}catch(e){console.error('p38 reg',e)}const r=_r.apply(this,arguments);try{build()}catch(e){console.error('p38',e)}return r};
+try{if(reg())render()}catch(e){console.error('p38',e)}
+})();
+
 </script>
 <script>
 /* ===== VION secure access: shared crypto core (browser + build script) =====
@@ -4782,7 +4979,7 @@ try{sync();if(LG('vion-theme-mode','')==='auto')setMode('auto')}catch(e){console
   for(const sc of Object.keys(rec.wk))out[sc]=await unseal(k,rec.wk[sc],'wk|'+rec.id+'|'+sc);return out}
  // territory slice: only that ASM's distributors, invoices and towns; zone-only panels emptied
  function slice(D,asm){const d=JSON.parse(JSON.stringify(D));d.asms=[asm];d.dist=d.dist.filter(x=>x.asm===asm);d.tx=d.tx.filter(t=>t.a===asm);d.ln=(d.ln||[]).filter(l=>l.a===asm);
-  d.terr=(d.terr||[]).filter(t=>t[1]===asm);d.sku=[];d.fix=[];d.mv=d.mv?Object.assign({},d.mv,{d:d.mv.d.filter(x=>x[2]===asm)}):d.mv;if(d.jcp){const cs=new Set(d.dist.map(x=>String(x.code))),f=z=>(z||[]).filter(r=>r[0]===asm);d.jcp={asof:d.jcp.asof,asm:f(d.jcp.asm),m:Object.fromEntries(Object.entries(d.jcp.m||{}).map(([k,v])=>[k,f(v)])),d:Object.fromEntries(Object.entries(d.jcp.d||{}).filter(([c])=>cs.has(c)))}}d.ab=(d.ab||[]).filter(t=>t.a===asm);if(d.apx){const cz=new Set(d.dist.map(x=>String(x.code)));d.apx=Object.fromEntries(Object.entries(d.apx).filter(([c])=>cz.has(c)))}if(d.st)d.st={h:d.st.h,r:d.st.r.filter(x=>x[x.length-1]===asm)};d.scopeOnly=asm;return d}
+  d.terr=(d.terr||[]).filter(t=>t[1]===asm);d.sku=[];d.fix=[];d.mv=d.mv?Object.assign({},d.mv,{d:d.mv.d.filter(x=>x[2]===asm)}):d.mv;if(d.jcp){const cs=new Set(d.dist.map(x=>String(x.code))),f=z=>(z||[]).filter(r=>r[0]===asm);d.jcp={asof:d.jcp.asof,asm:f(d.jcp.asm),m:Object.fromEntries(Object.entries(d.jcp.m||{}).map(([k,v])=>[k,f(v)])),d:Object.fromEntries(Object.entries(d.jcp.d||{}).filter(([c])=>cs.has(c)))}}d.ab=(d.ab||[]).filter(t=>t.a===asm);if(d.apx){const cz=new Set(d.dist.map(x=>String(x.code)));d.apx=Object.fromEntries(Object.entries(d.apx).filter(([c])=>cz.has(c)))}if(d.st)d.st={h:d.st.h,r:d.st.r.filter(x=>x[x.length-1]===asm)};if(d.plan){d.plan.rows=d.plan.rows.filter(r=>r.a===asm);d.plan.target=null;d.plan.flags=[]}delete d.solar;d.scopeOnly=asm;return d}
  async function sealData(D,dks){const blobs={};for(const sc of Object.keys(dks)){const v=sc==='ALL'?D:slice(D,sc);blobs[sc]=await seal(await imp(dks[sc]),enc.encode(JSON.stringify(v)),'data|'+sc)}
   return {v:1,asof:D.asof,made:new Date().toISOString().slice(0,10),blobs}}
  async function openData(file,sc,raw){return JSON.parse(dec.decode(await unseal(await imp(raw),file.blobs[sc],'data|'+sc)))}
