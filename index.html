@@ -4790,7 +4790,7 @@ function billedUnits(){
 function planBody(){
  const P=D.plan,rows0=P.rows.filter(r=>scope==='All'||r.a===scope);
  if(!rows0.length)return `<div class="abe">${tt('No plan rows for this selection.','इस चयन के लिए कोई प्लान नहीं।')}</div>`;
- const dn=r=>/^vacant/i.test(r.sa||'')?'Vacant (Rajkot)':r.a;const asms=[...new Set(rows0.map(dn))];
+ const dn=r=>r.a;const asms=[...new Set(rows0.map(dn))];
  const rows=rows0.filter(r=>(dpT==='all'||(dpT==='E'&&r.t==='E'&&r.tn>0)||(dpT==='N'&&r.t==='N')||(dpT==='Z'&&r.tn===0))&&(dpA==='all'||dn(r)===dpA));
  const mi=D.mkeys.indexOf(P.m),dist=new Map((D.dist||[]).map(d=>[String(d.code),d]));
  const bill=r=>{if(mi<0||!r.c)return null;const d=dist.get(r.c);return d?+d.m[mi]||0:null};
