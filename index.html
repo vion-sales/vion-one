@@ -1999,7 +1999,7 @@ function modeFor(id){const z=sk(id);return z?z.mode:null}
 new MutationObserver(()=>{
  if(root.dataset.mode_guard==='1')return;
  const s=root.getAttribute('data-skin');if(!s)return;
- if(modeFor(s)!==curMode()){const pr=PAIR[s];if(pr&&modeFor(pr)===curMode()){setSkin(pr);return}root.removeAttribute('data-skin');applied='';sset(K.skin,'');previewing=null;refreshPanel()}
+ if(modeFor(s)!==curMode()){const pr=PAIR[s];if(pr&&modeFor(pr)===curMode()){applied=pr;sset(K.skin,pr);setSkin(pr);return}root.removeAttribute('data-skin');applied='';sset(K.skin,'');previewing=null;refreshPanel()}
 }).observe(root,{attributes:true,attributeFilter:['data-theme']});
 
 function saveRecent(id){let r=sget(K.rec,[]).filter(x=>x!==id);r.unshift(id);sset(K.rec,r.slice(0,4))}
@@ -2073,7 +2073,9 @@ function autoMatch(force){
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>autoMatch())}catch(e){}
 
 /* ---- boot: re-apply the saved skin (instant, before first paint of the dashboard) ---- */
-if(applied&&sk(applied)){const z=sk(applied);loadFont(z.font);root.setAttribute('data-skin',z.id);root.setAttribute('data-theme',z.mode);}
+if(applied&&sk(applied)){let z=sk(applied),st=null;try{const v=localStorage.getItem('vion-theme');st=v&&/light/.test(v)?'light':v&&/dark/.test(v)?'dark':null}catch(e){}
+ if(st&&z.mode!==st){const pr=PAIR[applied];if(pr&&sk(pr)&&sk(pr).mode===st){applied=pr;sset(K.skin,pr);z=sk(pr)}else{applied='';sset(K.skin,'');z=null}}
+ if(z){loadFont(z.font);root.setAttribute('data-skin',z.id);root.setAttribute('data-theme',z.mode)}else setTimeout(()=>autoMatch(),0)}
 else setTimeout(()=>autoMatch(),0);
 setTimeout(injectBtn,0);
 })();
@@ -4680,7 +4682,7 @@ function renderScroll(){
  if(di.length){any=true;const op=secOpen('Data & Team',false);
   h+=`<section class="sx-acc${op?' open':''}" data-k="Data &amp; Team"><button type="button" class="sx-ah" aria-expanded="${op}"><span class="sx-si">${ic('Data',17)}</span><span class="sx-sn">Data &amp; Team</span><span class="sx-cnt">${di.length}</span><span class="sx-ch">${ic('chev',16)}</span></button><div class="sx-body"><div class="sx-in">${di.map(d=>`<div class="sx-it act" data-do="${d.id}" role="button" tabindex="0"><span class="sx-ico">${d.svg}</span><span class="sx-lb"><b>${esc(d.t)}</b></span></div>`).join('')}</div></div></section>`}
  if(!ql||'appearance theme studio dark light lite glass'.includes(ql)){any=true;
-  const th=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark',mode=LG('vion-theme-mode',th),lite=document.body.classList.contains('lite'),rail=document.body.classList.contains('sbc'),op=secOpen('Appearance',false);
+  const th=document.documentElement.getAttribute('data-theme')==='light'?'light':'dark',sysT=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';let mode=LG('vion-theme-mode',th);if(mode==='auto'&&th!==sysT){mode=th;LS_('vion-theme-mode',th)}else if(mode!=='auto'&&mode!==th){mode=th;LS_('vion-theme-mode',th)};const lite=document.body.classList.contains('lite'),rail=document.body.classList.contains('sbc'),op=secOpen('Appearance',false);
   h+=`<section class="sx-acc${op?' open':''}" data-k="Appearance"><button type="button" class="sx-ah" aria-expanded="${op}"><span class="sx-si">${ic('Appearance',17)}</span><span class="sx-sn">Appearance</span><span class="sx-cnt">3</span><span class="sx-ch">${ic('chev',16)}</span></button><div class="sx-body"><div class="sx-in"><div class="sx-ts"><div class="sx-tsh"><span class="sx-si lg">${ic('Appearance',18)}</span><div><b>Theme Studio</b><small>Skins, colour &amp; glass</small></div><button type="button" class="sx-open" data-do="tsb">Open</button></div><div class="sx-seg" role="radiogroup" aria-label="Theme">${[['light','Light','sun'],['dark','Dark','moon'],['auto','Auto','auto']].map(([v,l,i])=>`<button type="button" role="radio" aria-checked="${mode===v}" class="${mode===v?'on':''}" data-mode="${v}">${ic(i,14)}${l}</button>`).join('')}</div><div class="sx-sw" data-tg="lite" role="switch" aria-checked="${lite}" tabindex="0"><span>${ic('spark',15)}Lite glass<small>Lighter effects, faster</small></span><i class="${lite?'on':''}"><u></u></i></div><div class="sx-sw" data-tg="rail" role="switch" aria-checked="${rail}" tabindex="0"><span>${ic('rail',15)}Compact sidebar<small>Icons only</small></span><i class="${rail?'on':''}"><u></u></i></div></div></div></div></section>`}
  if(!any)h+=`<p class="sx-none">No pages match “${esc(q)}”.</p>`;
  sc.innerHTML=h;sc.scrollTop=top;
