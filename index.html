@@ -4040,7 +4040,7 @@ watch();
 const LK='vion-cgrp';try{localStorage.removeItem(LK)}catch(e){}let col=new Set();
 try{col=new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LK,JSON.stringify([...col]))}catch(e){}};
-const G=[['quick','Quick actions','क्विक एक्शन',['#bFull','#bSrch','#bReset']],['view','View & Filters','व्यू और फ़िल्टर',['#vwSel','label.sel']],['data','Data & Team','डेटा और टीम',['#bUpload','#bPresent','#bUsers']],['look','Appearance','दिखावट',['#tsb','#bTheme','#bLite','#bBrief','#bLang','#bSnap','#bPin','#bOut']]];
+const G=[['quick','Quick actions','क्विक एक्शन',['#bFull','#bSrch','#bReset']],['data','Data & Team','डेटा और टीम',['#bUpload','#bPresent','#bUsers']],['look','Appearance','दिखावट',['#tsb','#bTheme','#bLite','#bBrief','#bLang','#bSnap','#bPin','#bOut']]];
 const st=document.createElement('style');st.textContent=`
 #hctl .cg{grid-column:1/-1;flex:0 0 auto;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;padding:7px 8px 7px 12px;margin:8px 0 2px;border-radius:8px;background:linear-gradient(135deg,#17458F,#2A6FD1);box-shadow:0 2px 8px rgba(23,69,143,.35)}
 #hctl .cg:hover{filter:brightness(1.12)}
@@ -4840,4 +4840,4 @@ setTimeout(apply,0);
 <style id="p35css">#tabs{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
 #hctl{border-top:1px solid rgba(255,255,255,.10);margin-top:4px}
 #hctl .cg,#tabs .tg{pointer-events:none}#hctl .cg .cgx,#tabs .tg .tgx{display:none!important}</style>
-<style id="p36css">@media(min-width:700px){body #brand.brand{overflow-y:auto!important;overflow-x:hidden;scrollbar-width:thin}body #brand.brand>*{flex:none}body #tabs.tabs,body #hctl.hctl{flex:none!important;overflow:visible!important;min-height:0!important}body #tabs.tabs::before,body #hctl.hctl::before{position:static!important}body #brand .pw{position:sticky;bottom:-10px;background:var(--navbg);z-index:3;margin-top:auto}}</style></body></html>
+<style id="p36css">@media(min-width:700px){body #brand.brand{overflow-y:auto!important;overflow-x:hidden;scrollbar-width:thin}body #brand.brand>*{flex:none}body #tabs.tabs,body #hctl.hctl{flex:none!important;overflow:visible!important;min-height:0!important}body #tabs.tabs::before,body #hctl.hctl::before{position:static!important}body #hctl.hctl>label.sel{order:-1!important}body #brand .pw{position:sticky;bottom:-10px;background:var(--navbg);z-index:3;margin-top:auto}}</style></body></html>
