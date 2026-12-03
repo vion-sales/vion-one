@@ -4605,7 +4605,6 @@ const DESIG=()=>{const a=window.__AUTH||{};if(a.role==='admin')return a.id==='sa
 const fmL=v=>{v=+v||0;const a=Math.abs(v);return '₹'+(a>=100?(v/100).toFixed(2)+' Cr':a>=10?v.toFixed(1)+' L':v.toFixed(2)+' L')};
 let q='',menu=[],lastPg=null,pop=null;
 const OPEN0=LG('vion-sx-open',null);let OPEN=OPEN0||{};
-let FAV=LG('vion-fav',['score','psales','scheme']);if(!Array.isArray(FAV))FAV=[];
 let REC=LG('vion-recent',[]);if(!Array.isArray(REC))REC=[];
 
 function lgcInit(){
@@ -4639,8 +4638,8 @@ function dataItems(){
  return it;
 }
 function itemHtml(i,opt){
- opt=opt||{};const fav=FAV.includes(i.pg);
- return `<div class="sx-it${i.on?' on':''}" data-pg="${esc(i.pg)}" role="button" tabindex="0" title="${esc(i.full)}"><span class="sx-ico">${i.svg}</span><span class="sx-lb"><b>${esc(i.t)}</b>${i.sub?`<small>${esc(i.sub)}</small>`:(opt.sec?`<small>${esc(i.sec)}</small>`:'')}</span>${i.bd?`<span class="sx-bd">${esc(i.bd)}</span>`:''}<button type="button" class="sx-st${fav?' on':''}" data-fav="${esc(i.pg)}" aria-label="${fav?'Remove from':'Add to'} favourites" title="${fav?'Remove from':'Add to'} favourites">${ic('star',14)}</button></div>`;
+ opt=opt||{};
+ return `<div class="sx-it${i.on?' on':''}" data-pg="${esc(i.pg)}" role="button" tabindex="0" title="${esc(i.full)}"><span class="sx-ico">${i.svg}</span><span class="sx-lb"><b>${esc(i.t)}</b>${i.sub?`<small>${esc(i.sub)}</small>`:(opt.sec?`<small>${esc(i.sec)}</small>`:'')}</span>${i.bd?`<span class="sx-bd">${esc(i.bd)}</span>`:''}</div>`;
 }
 function kpi(){
  try{
@@ -4666,8 +4665,6 @@ function renderScroll(){
  if(!ql){
   const K=kpi();
   if(K){h+=`<div class="sx-kpis" aria-label="Key numbers"><div class="sx-k" title="Billing on ${esc(K.dd)} (NSV incl GST, latest billed day)"><span>Today billing</span><b>${fmL(K.today)}</b><small>${esc(K.dd)}</small></div><div class="sx-k" title="Receipts posted in ${esc(K.mon)} in the account-balance ledger"><span>Collection</span><b>${fmL(K.col)}</b><small>${esc(K.mon)} receipts</small></div><div class="sx-k ach" title="${esc(K.mon)} achievement against plan"><span>Achieved</span><b>${K.ach.toFixed(1)}%</b><i class="sx-bar"><u style="width:${Math.min(100,Math.max(2,K.ach))}%"></u></i></div></div>`}
-  const fv=FAV.map(p=>all.find(i=>i.pg===p)).filter(Boolean);
-  h+=`<section class="sx-blk"><h4>${ic('star',13)}Quick access</h4>${fv.length?fv.map(i=>itemHtml(i,{sec:1})).join(''):'<p class="sx-empty">Tap the star on any page to pin it here.</p>'}</section>`;
   const rc=REC.filter(p=>p!==(act&&act.pg)).map(p=>all.find(i=>i.pg===p)).filter(Boolean).slice(0,4);
   if(rc.length)h+=`<section class="sx-blk"><h4>${ic('clock',13)}Recently opened</h4>${rc.map(i=>itemHtml(i,{sec:1})).join('')}</section>`;
   h+=`<h4 class="sx-h">Navigation</h4>`;
@@ -4721,7 +4718,6 @@ function setMode(v){
 function bind(s){
  const clickT=e=>{
   const t=e.target;
-  const f=t.closest('[data-fav]');if(f){e.stopPropagation();const p=f.dataset.fav;FAV=FAV.includes(p)?FAV.filter(x=>x!==p):[...FAV,p];LS_('vion-fav',FAV);renderScroll();return}
   const x=t.closest('[data-x]');if(x){hidePop();return}
   if(t.closest('#sxBell')){showPop('bell');return}
   if(t.closest('#sxHelp')){showPop('help');return}
@@ -5298,15 +5294,11 @@ body #brand.brand{--sxbg:linear-gradient(180deg,#0B1327 0%,#0F172A 55%,#0B1220 1
 .sx-lb b{font:600 12.5px/1.25 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sx-lb small{font:500 10px/1.25 Inter,sans-serif;color:var(--sxm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sx-bd{font:700 10px/1 Inter,sans-serif;padding:3px 7px;border-radius:99px;background:#EF4444;color:#fff}
-.sx-st{flex:none;width:24px;height:24px;border-radius:8px;border:0;background:transparent;color:var(--sxm);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s,color .3s}
-.sx-it:hover .sx-st,.sx-st.on,.sx-st:focus-visible{opacity:1;transform:none}
-.sx-st.on{color:#F59E0B}.sx-st.on svg{fill:currentColor}
-.sx-st:hover{color:#F59E0B}
 .sx-it.on{background:var(--sxg);color:#fff;border-radius:99px;box-shadow:0 8px 20px rgba(29,78,216,.45)}
 .sx-it.on::before{display:none}
 .sx-it.on .sx-ico{background:rgba(255,255,255,.22);color:#fff}
 .sx-it.on small{color:rgba(255,255,255,.8)}
-.sx-it.on .sx-st{color:rgba(255,255,255,.75)}.sx-it.on .sx-st.on{color:#FDE68A}
+
 /* theme studio */
 .sx-ts{display:flex;flex-direction:column;gap:9px;padding:4px}
 .sx-tsh{display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;background:var(--sxhero);border:1px solid var(--sxline)}
