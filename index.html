@@ -4599,7 +4599,7 @@ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.
 const ic=(n,s)=>`<svg viewBox="0 0 24 24" width="${s||18}" height="${s||18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.dot}</svg>`;
 const SEC_ICON=k=>P[k]?k:(k==='Data & Team'?'Data':'dot');
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
-const DESIG=()=>{const a=window.__AUTH||{};if(a.role==='admin')return a.id==='sachindra'?'Zonal Manager · Secondary Channel':'Administrator';return 'Area Sales Manager'};
+const DESIG=()=>{const a=window.__AUTH||{};if(a.role==='admin')return a.id==='sachindra'?'DGM Sales - GJMP':'Administrator';return 'Area Sales Manager'};
 const fmL=v=>{v=+v||0;const a=Math.abs(v);return '₹'+(a>=100?(v/100).toFixed(2)+' Cr':a>=10?v.toFixed(1)+' L':v.toFixed(2)+' L')};
 let q='',menu=[],lastPg=null,pop=null;
 const OPEN0=LG('vion-sx-open',null);let OPEN=OPEN0||{};
