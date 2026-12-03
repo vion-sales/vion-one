@@ -2977,7 +2977,7 @@ try{const _r=render;render=function(){try{if(D&&D.months&&D.mkeys&&D.months.leng
 /* controls + sidebar toggle */
 function ensure(){
  const h=document.getElementById('hctl');
- if(h&&!document.getElementById('bSrch')){const b=document.createElement('button');b.id='bSrch';b.type='button';b.className='hb';b.textContent=tt('Search  (Ctrl K)','खोजें  (Ctrl K)');const f=document.getElementById('bFull');h.insertBefore(b,f?f.nextSibling:h.firstChild)}
+ if(false){const b=document.createElement('button');b.id='bSrch';b.type='button';b.className='hb';b.textContent=tt('Search  (Ctrl K)','खोजें  (Ctrl K)');const f=document.getElementById('bFull');h.insertBefore(b,f?f.nextSibling:h.firstChild)}
  if(h&&!document.getElementById('bLite')){const b=document.createElement('button');b.id='bLite';b.type='button';b.className='hb';h.appendChild(b);setLite(document.body.classList.contains('lite'))}
  const br=document.getElementById('brand');
  if(br&&!document.getElementById('sbT')){const t=document.createElement('button');t.id='sbT';t.type='button';t.setAttribute('aria-label','Collapse or expand sidebar');br.appendChild(t);setSb(document.body.classList.contains('sbc'))}
@@ -3658,7 +3658,7 @@ const st=document.createElement('style');st.id='rstCss';st.textContent=`
 @media(prefers-reduced-motion:reduce){#bReset,#bReset:before{animation:none!important}}`;
 document.head.appendChild(st);
 const ICON='<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
-function ensure(){const h=document.getElementById('hctl');if(!h||document.getElementById('bReset'))return;
+function ensure(){return;const h=document.getElementById('hctl');if(!h||document.getElementById('bReset'))return;
  const b=document.createElement('button');b.id='bReset';b.type='button';b.className='hb';b.title=tt('Reset everything to the starting view','सब कुछ शुरुआती व्यू पर रीसेट करें');b.innerHTML=ICON+'<span>'+tt('Reset','रीसेट')+'</span>';
  const f=document.getElementById('bFull');if(f&&f.parentNode===h)f.after(b);else h.insertBefore(b,h.firstChild)}
 function doReset(b){
@@ -3804,11 +3804,11 @@ function overlay(on){
  ov.innerHTML=`<div class="vbar"><span>${tt('Mobile view','मोबाइल व्यू')}</span><button type="button" data-w="390" class="on">${tt('Phone','फ़ोन')}</button><button type="button" data-w="820">${tt('Tablet','टैबलेट')}</button><button type="button" class="x" data-x="1">${tt('Exit mobile view','मोबाइल व्यू बंद करें')}</button></div><div class="fr" style="width:${wd}px;height:${h}px"><iframe src="${location.pathname}?vm=1" title="Mobile view"></iframe></div>`;
  document.body.appendChild(ov);document.body.style.overflow='hidden'}
 function apply(){
- if(EMB)return;const v=LSg();
+ if(EMB)return;const v='auto';
  if(phone()){vp(v==='laptop'?'width=1280':'width=device-width,initial-scale=1,viewport-fit=cover');overlay(false)}
  else{vp('width=device-width,initial-scale=1,viewport-fit=cover');overlay(v==='mobile')}
  document.querySelectorAll('#vwSel button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
-function ensure(){if(EMB)return;const h=document.getElementById('hctl');if(!h||document.getElementById('vwSel'))return;
+function ensure(){return;const h=document.getElementById('hctl');if(!h||document.getElementById('vwSel'))return;
  const d=document.createElement('div');d.id='vwSel';d.setAttribute('role','group');d.setAttribute('aria-label','View');
  d.innerHTML=`<span>${tt('View','व्यू')}</span>`+[['auto',tt('Auto','ऑटो')],['laptop',tt('Laptop','लैपटॉप')],['mobile',tt('Mobile','मोबाइल')]].map(([k,l])=>`<button type="button" data-v="${k}" class="${LSg()===k?'on':''}" title="${l}">${ICON[k]}${l}</button>`).join('');
  const r=document.getElementById('bReset');r&&r.parentNode===h?r.after(d):h.insertBefore(d,h.firstChild)}
