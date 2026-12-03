@@ -4040,7 +4040,7 @@ watch();
 const LK='vion-cgrp';try{localStorage.removeItem(LK)}catch(e){}let col=new Set();
 try{col=new Set(JSON.parse(localStorage.getItem(LK)||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem(LK,JSON.stringify([...col]))}catch(e){}};
-const G=[['quick','Quick actions','क्विक एक्शन',['#bFull','#bSrch','#bReset']],['view','View & Filters','व्यू और फ़िल्टर',['#vwSel','label.sel']],['data','Data & Team','डेटा और टीम',['#bUpload','#bPresent','#bUsers']],['look','Appearance','दिखावट',['#tsb','#bTheme','#bLite','#bBrief','#bLang','#bSnap','#bPin']],['acc','Account','अकाउंट',['#bOut']]];
+const G=[['quick','Quick actions','क्विक एक्शन',['#bFull','#bSrch','#bReset']],['view','View & Filters','व्यू और फ़िल्टर',['#vwSel','label.sel']],['data','Data & Team','डेटा और टीम',['#bUpload','#bPresent','#bUsers']],['look','Appearance','दिखावट',['#tsb','#bTheme','#bLite','#bBrief','#bLang','#bSnap','#bPin','#bOut']]];
 const st=document.createElement('style');st.textContent=`
 #hctl .cg{grid-column:1/-1;flex:0 0 auto;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;padding:7px 8px 7px 12px;margin:8px 0 2px;border-radius:8px;background:linear-gradient(135deg,#17458F,#2A6FD1);box-shadow:0 2px 8px rgba(23,69,143,.35)}
 #hctl .cg:hover{filter:brightness(1.12)}
