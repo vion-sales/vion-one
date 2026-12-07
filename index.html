@@ -4774,7 +4774,7 @@ function reg(){
  let ch=false;
  if(D&&D.plan&&!PAGES.some(z=>z[0]==='dplan')){const i=PAGES.findIndex(z=>z[0]==='plan');PAGES.splice(i>=0?i+1:PAGES.length,0,['dplan',"Dec'26 Plan","दिसंबर'26 प्लान",'dplan']);PGOF['s-dplan']='dplan';IC.dplan=IC38.dplan;ch=true}
  if(D&&D.solar&&!PAGES.some(z=>z[0]==='solar')){const i=PAGES.findIndex(z=>z[0]==='cat');PAGES.splice(i>=0?i+1:PAGES.length,0,['solar','Solar Requirements','सोलर आवश्यकता','solar']);PGOF['s-solar']='solar';IC.solar=IC38.solar;ch=true}
- if(D&&D.price&&!PAGES.some(z=>z[0]==='smat')){const i=PAGES.findIndex(z=>z[0]==='mnre');PAGES.splice(i>=0?i+1:PAGES.length,0,['smat','Panel + 2KVA Matrix','पैनल + 2KVA मैट्रिक्स','solar']);PGOF['s-smat']='smat';ch=true}
+ if(D&&D.price&&!PAGES.some(z=>z[0]==='smat')){const i=PAGES.findIndex(z=>z[0]==='mnre');PAGES.splice(i>=0?i+1:PAGES.length,0,['smat','Panel + VION PowerStack 2.0 (W)','पैनल + VION PowerStack 2.0 (W)','solar']);PGOF['s-smat']='smat';ch=true}
  if(D&&D.price&&!PAGES.some(z=>z[0]==='order')){const i=PAGES.findIndex(z=>z[0]==='cat');PAGES.splice(i>=0?i+1:PAGES.length,0,['order','Order Planner & Price List','ऑर्डर प्लानर और प्राइस लिस्ट','order']);PGOF['s-order']='order';IC.order='<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>';ch=true}
  return ch;
 }
@@ -4932,7 +4932,7 @@ function build(){
  const main=document.getElementById('main');if(!main||!D)return;main.querySelectorAll('.p38').forEach(e=>e.remove());
  const add=(pg,html)=>{const t=document.createElement('div');t.innerHTML=html;const n=t.firstElementChild,f=[...main.children].find(e=>e.dataset&&e.dataset.pg===pg&&!e.classList.contains('p38'));f?main.insertBefore(n,f):main.appendChild(n)};
  if(D.plan)add('dplan',sec('s-dplan','dplan',D.plan.label+tt(' Plan',' प्लान'),tt('ASM, product and distributor-wise plan, and new locations to open','ASM, प्रोडक्ट और डिस्ट्रीब्यूटर-वार प्लान, और नए लोकेशन'),planBody()));
- if(D.price)add('smat',sec('s-smat','smat',tt('Panel + 2KVA Calculation Matrix','पैनल + 2KVA कैलकुलेशन मैट्रिक्स'),tt('Solar panel and PowerStack 2.0 bundle: panel rate, margin and the effect of extra 2KVA (VION Order Sheet)','सोलर पैनल और PowerStack 2.0 बंडल: पैनल रेट और मार्जिन'),smatBody()));
+ if(D.price)add('smat',sec('s-smat','smat',tt('Panel + VION PowerStack 2.0 (W) Calculation Matrix','पैनल + VION PowerStack 2.0 (W) कैलकुलेशन मैट्रिक्स'),tt('Solar panel and PowerStack 2.0 bundle: panel rate, margin and the effect of extra 2KVA (VION Order Sheet)','सोलर पैनल और PowerStack 2.0 बंडल: पैनल रेट और मार्जिन'),smatBody()));
  if(D.price)add('order',sec('s-order','order',tt('Order Planner & Price List','ऑर्डर प्लानर और प्राइस लिस्ट'),tt("Oct'26 price list, auto discounts, ERK scheme and panel + 2KVA calculator","अक्टूबर'26 प्राइस लिस्ट, ऑटो डिस्काउंट, ERK स्कीम और पैनल + 2KVA कैलकुलेटर"),orderBody()));
  if(D.solar)add('solar',sec('s-solar','solar',tt('Solar Requirements','सोलर आवश्यकता'),tt('Quarter-wise product quantities for MP and GJ, FY27 Q4 to FY28 Q4','MP और GJ के लिए तिमाही-वार प्रोडक्ट मात्रा'),solBody()));
  if(typeof applyPage==='function')applyPage();
