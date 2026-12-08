@@ -4688,7 +4688,7 @@ function kpi(){
 function ageDays(){try{return Math.max(0,Math.round((Date.now()-new Date(D.asof+'T00:00:00Z'))/864e5))}catch(e){return 0}}
 function secOpen(k,hasActive){if(q)return true;if(k in OPEN)return !!OPEN[k];return hasActive||k==='Performance'}
 
-const NODES=[{id:'dash',t:'Dashboard',pg:['score']},{id:'perf',t:'Performance',pg:['psales','bkt','team']},{id:'plan',t:'Planning',pg:['plan','dplan','scheme','schemeerk','order']},{id:'dist',t:'Distribution',pg:['d360','custs','indmap','jcp']},{id:'anl',t:'Analytics',pg:['prods','cat','solar']},{id:'rep',t:'Reports',pg:['acbal','docs','mnre','smat']}];
+const NODES=[{id:'dash',t:'Dashboard',pg:['cdeck','score']},{id:'perf',t:'Performance',pg:['psales','bkt','team']},{id:'plan',t:'Planning',pg:['plan','dplan','scheme','schemeerk','order']},{id:'dist',t:'Distribution',pg:['d360','custs','indmap','jcp']},{id:'anl',t:'Analytics',pg:['prods','cat','solar']},{id:'rep',t:'Reports',pg:['acbal','docs','mnre','smat']}];
 let EXP=null;
 function nodeList(){
  menu=readMenu();const all=menu.flatMap(s=>s.items),used=new Set(),out=[];
@@ -4998,6 +4998,145 @@ const _r=render;render=function(){try{reg()}catch(e){console.error('p38 reg',e)}
 try{if(reg())render()}catch(e){console.error('p38',e)}
 })();
 
+/* p40: Command Deck page (real data only) */
+(function(){
+if(window.__cdk)return;window.__cdk=1;
+const IDK='cdeck';
+const nz=v=>isFinite(v)?v:0;
+const mlab=k=>new Date(k+'-01T00:00:00Z').toLocaleString('en-GB',{month:'short',timeZone:'UTC'})+"'"+k.slice(2,4);
+const asmShort=a=>String(a||'').replace(/\s*\(.*\)\s*$/,'');
+const cr=p=>{let d='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=' C'+(b[0]+(c[0]-a[0])/6).toFixed(1)+','+(b[1]+(c[1]-a[1])/6).toFixed(1)+' '+(c[0]-(e[0]-b[0])/6).toFixed(1)+','+(c[1]-(e[1]-b[1])/6).toFixed(1)+' '+c[0].toFixed(1)+','+c[1].toFixed(1)}return d};
+const ringS=(p,col,txt,sz,sub)=>{const R=38,C=2*Math.PI*R,pp=Math.max(0,Math.min(1,nz(p)));return `<div class="cdk-rg"><svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="50" cy="50" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="50" cy="50" r="${R}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pp)).toFixed(1)}" transform="rotate(-90 50 50)" style="filter:drop-shadow(0 0 6px ${col})"/><text x="50" y="56" text-anchor="middle" fill="#fff" font-size="21" font-weight="700" font-family="Inter,Segoe UI,sans-serif">${esc(txt)}</text></svg>${sub?`<small>${sub}</small>`:''}</div>`};
+const pct=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
+function gather(){
+ const x=X,L=x.L,m=x.m,mk=D.mkeys,ci=cur,li=ci-1,fi=Math.max(0,first);
+ const mt=new Date(D.mstart+'T00:00:00Z').toLocaleString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+ const ab=(D.ab||[]).filter(r=>scope==='All'||r.a===scope);
+ const dz=r=>r.t==='DZ'&&String(r.dd).slice(3)===mt;
+ const col=a=>ab.filter(r=>dz(r)&&(!a||r.a===a)).reduce((s,r)=>s+(-(+r.amt||0)),0)/1e5;
+ const asof=new Date((D.abAsof||D.asof)+'T00:00:00Z').getTime();
+ const due=ab.filter(r=>r.t==='RV'&&(+r.amt||0)>0),dueT=due.reduce((s,r)=>s+r.amt,0)/1e5;
+ const old=due.filter(r=>{const t=new Date(r.dd).getTime();return isFinite(t)&&(asof-t)/864e5>45});
+ const oldT=old.reduce((s,r)=>s+r.amt,0)/1e5,oldN=new Set(old.map(r=>r.c)).size;
+ const asms=[...new Set(L.map(d=>d.asm))].filter(a=>a&&a!=='n/a');
+ const ser=a=>mk.map((_,i)=>sum(L.filter(d=>!a||d.asm===a).map(d=>d.m[i]||0)));
+ const terr=(D.terr||[]).filter(t=>scope==='All'||t[1]===scope),dtB=new Set(L.filter(d=>sum(d.m)>0).map(d=>d.dt));
+ const cov=terr.length?terr.filter(t=>dtB.has(t[0])).length:0;
+ const top=L.filter(d=>d.code).map(d=>({d,v:sum(d.m)})).sort((a,b)=>b.v-a.v)[0];
+ const hg=L.filter(d=>d.code&&li>=1&&(d.m[li]||0)>0&&(d.m[li-1]||0)>0&&d.m[li]/d.m[li-1]-1>=.25).sort((a,b)=>b.m[li]-a.m[li]);
+ return {x,L,m,mk,ci,li,fi,mt,col,dueT,oldT,oldN,due,asms,ser,terr,cov,top,hg,tot:ser(null)};
+}
+function hero(g){
+ const W=1000,Hh=300,base=250,top=44,xs=40,xe=960,idx=[];for(let i=g.fi;i<=g.li;i++)idx.push(i);
+ const sx=i=>xs+(xe-xs)*(idx.indexOf(i))/Math.max(1,idx.length-1);
+ const series=[{n:'All',v:g.tot,c:'#F4B266',w:1}];
+ if(g.asms.length>1)g.asms.forEach((a,i)=>series.push({n:a,v:g.ser(a),c:['#825FFF','#56C5FF','#E08A4E','#34d399'][i%4],w:0}));
+ const mx=Math.max(.01,...g.tot.slice(g.fi,g.li+1)),sy=v=>base-(nz(v)/mx)*(base-top);
+ let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" preserveAspectRatio="none" class="cdk-land" role="img" aria-label="Monthly billing by month, all ASMs and each ASM"><defs><filter id="cdkg"><feGaussianBlur stdDeviation="5"/></filter><radialGradient id="cdks" cx=".5" cy=".5"><stop offset="0" stop-color="#ffe3b8"/><stop offset=".3" stop-color="#F4B266" stop-opacity=".55"/><stop offset="1" stop-color="#F4B266" stop-opacity="0"/></radialGradient>`;
+ series.forEach((z,i)=>{s+=`<linearGradient id="cdkr${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${z.c}" stop-opacity="${z.w?.78:.62}"/><stop offset="1" stop-color="${z.c}" stop-opacity=".04"/></linearGradient>`});
+ s+=`</defs><circle cx="${xe-150}" cy="70" r="150" fill="url(#cdks)" opacity=".55" class="cdk-sun"/>`;
+ for(let k=xs;k<=xe;k+=26)s+=`<line x1="${k}" y1="${top-10}" x2="${k}" y2="${base}" stroke="#F4B266" stroke-opacity=".06"/>`;
+ series.forEach((z,i)=>{const p=idx.map(j=>[sx(j),sy(z.v[j])]);const d=cr(p);
+  s+=`<path d="${d} L${xe},${base} L${xs},${base} Z" fill="url(#cdkr${i})"/><path d="${d}" fill="none" stroke="${z.c}" stroke-width="${z.w?2.2:1.6}" opacity=".95"/><path d="${d}" fill="none" stroke="${z.c}" stroke-width="6" opacity=".35" filter="url(#cdkg)" class="cdk-glow"/>`});
+ idx.forEach(j=>{const x0=sx(j),y0=sy(g.tot[j]),cu=j===g.ci;
+  s+=`<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${base}" stroke="#fff" stroke-opacity=".12" stroke-dasharray="2 4"/><circle cx="${x0}" cy="${y0}" r="${cu?4:3.6}" fill="${cu?'#0b1220':'#fff'}" stroke="#F4B266" stroke-width="1.6"/><text x="${x0}" y="${Math.max(14,y0-10)}" text-anchor="middle" fill="#fff" font-size="11" font-weight="600" font-family="Inter,Segoe UI,sans-serif">${g.tot[j]>0?f2(g.tot[j]):'–'}</text><text x="${x0}" y="${base+22}" text-anchor="middle" fill="${cu?'#F4B266':'#B8C0D4'}" font-size="11" font-family="Inter,Segoe UI,sans-serif">${mlab(g.mk[j])}${cu?' MTD':''}</text>`});
+ s+='</svg>';
+ const leg=series.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.n==='All'?tt('All ASMs','सभी ASM'):asmShort(z.n))}</span>`).join('');
+ return `<div class="cdk-hero"><div class="cdk-ht"><div><small>POWERHIVE · ${tt('COMMAND DECK','कमांड डेक')}</small><h2>${tt('Sales Performance Landscape','सेल्स परफॉर्मेंस लैंडस्केप')}</h2><p>${tt('Monthly billing (₹ L incl GST)','मासिक बिलिंग (₹ L, GST सहित)')} · ${esc(g.mk[g.fi]?mlab(g.mk[g.fi]):'')} – ${mlab(g.mk[g.li])}</p></div><div class="cdk-live"><i></i>${tt('Data to','डेटा')} ${esc(fmtD(D.asof,{day:'2-digit',month:'short',year:'numeric'}))}<u>${esc(scope==='All'?tt('All ASMs','सभी ASM'):asmShort(scope))}</u></div></div><div class="cdk-lw">${s}</div><div class="cdk-leg">${leg}</div></div>`;
+}
+function metrics(g){
+ const m=g.m,lb=g.tot[g.li],ga=m.g;
+ const t=(k,v,s,c)=>`<div class="cdk-m"><small>${k}</small><b>${v}</b><i class="${c||''}">${s}</i></div>`;
+ return `<div class="cdk-ms">${t(tt('Billing · '+mlab(g.mk[g.li]),'बिलिंग · '+mlab(g.mk[g.li])),L_(lb),tt('latest full month, incl GST','पिछला पूरा महीना, GST सहित'))}${t(tt('Achievement · '+mlab(g.mk[g.ci])+' MTD','उपलब्धि · '+mlab(g.mk[g.ci])),(m.ach*100).toFixed(1)+'%',L_(m.A)+' '+tt('of','में से')+' '+L_(m.T),m.ach>=.9?'up':m.ach>=.5?'go':'dn')}${t(tt('Collections · '+g.mt,'कलेक्शन · '+g.mt),L_(g.col()),tt('receipts posted this month','इस महीने की रसीदें'))}${t(tt('Growth (MoM)','ग्रोथ (MoM)'),ga==null?'–':pct(ga),tt('last full month vs month before','पिछला महीना बनाम उससे पहले'),ga==null?'':ga>=0?'up':'dn')}${t(tt('Active distributors','सक्रिय डिस्ट्रीब्यूटर'),m.act.length+' / '+m.coded.length,tt('billed in the last 30 days','पिछले 30 दिन में बिल'),m.act.length/Math.max(1,m.coded.length)>=.6?'up':'go')}${t(tt('District coverage','ज़िला कवरेज'),g.terr.length?g.cov+' / '+g.terr.length:'–',tt('districts with a billing distributor','बिलिंग डिस्ट्रीब्यूटर वाले ज़िले'),g.terr.length&&g.cov/g.terr.length>=.6?'up':'go')}</div>`;
+}
+function panels(g){
+ const m=g.m,x=g.x,li=g.li;
+ const st=(k,v,c)=>`<div class="cdk-st"><small>${k}</small><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+ const bars=(()=>{const idx=[];for(let i=g.fi;i<=li;i++)idx.push(i);const mx=Math.max(.01,...idx.map(i=>g.tot[i]));return `<div class="cdk-bars" aria-hidden="true">${idx.map(i=>`<span title="${mlab(g.mk[i])} ${f2(g.tot[i])} L" style="height:${Math.max(3,g.tot[i]/mx*100)}%"></span>`).join('')}</div>`})();
+ const rev=`<div class="cdk-pn" style="--g:rgba(244,178,102,.22)"><h3>${tt('REVENUE INTELLIGENCE','रेवेन्यू इंटेलिजेंस')}</h3><div class="cdk-sts">${st(tt('Latest month','पिछला महीना'),L_(g.tot[li]))}${st(tt('MTD '+mlab(g.mk[g.ci]),'MTD '+mlab(g.mk[g.ci])),L_(m.A))}${st(tt('Target','टारगेट'),L_(m.T))}${st(tt('Required / day','ज़रूरी / दिन'),L_(m.pace),m.pace>m.mu*1.5?'#f87171':'')}</div>${bars}<small class="cdk-cap">${tt('Monthly billing trend','मासिक बिलिंग ट्रेंड')}</small></div>`;
+ const dz=g.oldT/Math.max(.0001,g.dueT);
+ const cl=`<div class="cdk-pn" style="--g:rgba(86,197,255,.22)"><h3>${tt('COLLECTION INTELLIGENCE','कलेक्शन इंटेलिजेंस')}</h3><div class="cdk-pr">${ringS(g.dueT>0?dz:0,'#56C5FF',g.dueT>0?Math.round(dz*100)+'%':'–',96,tt('Outstanding over 45 days','45 दिन से पुराना बकाया'))}<div class="cdk-sts">${st(tt('Collected '+g.mt,'कलेक्शन '+g.mt),L_(g.col()))}${st(tt('Outstanding invoices','बकाया इनवॉइस'),L_(g.dueT))}${st(tt('Over 45 days','45 दिन से ऊपर'),L_(g.oldT),g.oldT>0?'#f87171':'')}${st(tt('Risk accounts','रिस्क अकाउंट'),g.oldN,g.oldN>0?'#f87171':'')}</div></div></div>`;
+ const nvv=g.L.filter(d=>d.code&&typeof stDays==='function'&&stDays(d)==='never').length,sil=(x.silent||[]).length;
+ const ds=`<div class="cdk-pn" style="--g:rgba(130,95,255,.24)"><h3>${tt('DISTRIBUTOR INTELLIGENCE','डिस्ट्रीब्यूटर इंटेलिजेंस')}</h3><div class="cdk-pr">${ringS(g.terr.length?g.cov/g.terr.length:0,'#825FFF',g.terr.length?Math.round(g.cov/g.terr.length*100)+'%':'–',96,tt('District coverage','ज़िला कवरेज'))}<div class="cdk-sts">${st(tt('Active (30 days)','सक्रिय (30 दिन)'),m.act.length+' / '+m.coded.length)}${st(tt('Silent','निष्क्रिय'),sil,sil?'#F4B266':'')}${st(tt('Never billed','कभी बिल नहीं'),nvv)}${`<div class="cdk-st"><small>${tt('Top distributor','टॉप डिस्ट्रीब्यूटर')}</small><b style="font-size:14px">${g.top?esc(g.top.d.name):'–'}</b></div>`}</div></div></div>`;
+ return `<div class="cdk-row3">${rev}${cl}${ds}</div>`;
+}
+function territory(g){
+ const cards=g.asms.map((a,i)=>{const Ld=g.L.filter(d=>d.asm===a),ma=M(Ld,g.x.txs.filter(t=>t.a===a)),c=['#F4B266','#56C5FF','#825FFF','#E08A4E'][i%4],ds=Ld.find(d=>d.state);
+  const bill=sum(Ld.map(d=>d.m[g.li]||0)),co=g.col(a);
+  return `<div class="cdk-tc"><div class="cdk-th"><div><b>${esc(asmShort(a))}</b><small>${esc((a.match(/\((.*)\)/)||[])[1]||(ds?ds.state:''))}${ds&&/\(/.test(a)?' · '+esc(ds.state):''}</small></div>${ringS(ma.ach,c,(ma.ach*100).toFixed(0)+'%',64)}</div><div class="cdk-tl"><span>${tt('Billing','बिलिंग')} ${mlab(g.mk[g.li])}<b>${L_(bill)}</b></span><span>${tt('MTD','MTD')} / ${tt('Target','टारगेट')}<b>${L_(ma.A)} / ${L_(ma.T)}</b></span><span>${tt('Collection','कलेक्शन')}<b>${L_(co)}</b></span><span>${tt('Growth (MoM)','ग्रोथ (MoM)')}<b class="${ma.g==null?'':ma.g>=0?'up':'dn'}">${ma.g==null?'–':pct(ma.g)}</b></span></div></div>`}).join('');
+ return `<div class="cdk-pn" style="--g:rgba(224,138,78,.2)"><h3>${tt('TERRITORY PERFORMANCE','टेरिटरी परफॉर्मेंस')}</h3><div class="cdk-tcs">${cards}</div></div>`;
+}
+function review(g){
+ const x=g.x,R=x.risks||[],O=x.opps||[],ex=O.find(o=>o.id==='ex'),ub=O.find(o=>o.id==='ub'),top=O[0],crit=R.filter(r=>r.sev>=3);
+ const it=(c,t,s,pg)=>`<div class="cdk-ei" role="button" tabindex="0" data-cdk="${pg}"><span class="d" style="background:${c};color:${c}"></span><div><b>${t}</b><small>${s}</small></div></div>`;
+ const hg=g.hg;
+ const items=[
+  top?it('#F4B266',tt('Top opportunity','टॉप अवसर'),esc(top.title)+' · '+L_(top.impact),'risk'):'',
+  it('#EF4444',tt('Critical gaps','क्रिटिकल गैप'),crit.length?crit.length+' · '+esc(crit[0].title):tt('None','कोई नहीं'),'risk'),
+  ex?it('#56C5FF',tt('Market expansion zones','मार्केट एक्सपेंशन ज़ोन'),esc(ex.title)+' — '+esc(ex.why.split(' carry')[0]),'risk'):'',
+  ub?it('#825FFF',tt('Focus accounts','फोकस अकाउंट'),esc(ub.title),'risk'):'',
+  it('#E08A4E',tt('Collection risks','कलेक्शन रिस्क'),g.oldN?g.oldN+' '+tt('accounts over 45 days · ','अकाउंट 45 दिन से ऊपर · ')+L_(g.oldT):tt('No invoices outstanding over 45 days','45 दिन से ऊपर कोई बकाया नहीं'),'acbal'),
+  it('#34d399',tt('High-growth accounts','हाई-ग्रोथ अकाउंट'),hg.length?hg.length+' '+tt('above +25% · top ','+25% से ऊपर · टॉप ')+esc(hg[0].name):tt('None above +25% last month','पिछले महीने +25% से ऊपर कोई नहीं'),'d360')
+ ].join('');
+ return `<div class="cdk-pn" style="--g:rgba(52,211,153,.18)"><h3>${tt('EXECUTIVE REVIEW','एक्ज़ीक्यूटिव रिव्यू')}</h3><div class="cdk-exs">${items}</div></div>`;
+}
+const CSS=`.cdk{display:flex;flex-direction:column;gap:18px;color:#fff;font-family:Inter,'Segoe UI',system-ui,sans-serif;padding:2px 0 24px}
+.cdk.pgx{display:none}
+.cdk *{box-sizing:border-box}
+.cdk-hero{position:relative;border-radius:32px;overflow:hidden;padding:22px 26px 20px;background:radial-gradient(700px 320px at 80% 0%,rgba(130,95,255,.35),transparent 70%),linear-gradient(180deg,#1a1440 0%,#221a46 50%,#1b1630 100%);box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+.cdk-ht{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;position:relative;z-index:1}
+.cdk-ht small{letter-spacing:.3em;color:#F4B266;font-size:10.5px;font-weight:600}
+.cdk-ht h2{font-size:27px;font-weight:600;margin:6px 0 2px;letter-spacing:-.01em;color:#fff}
+.cdk-ht p{font-size:12.5px;color:#B8C0D4;margin:0}
+.cdk-live{display:flex;align-items:center;gap:9px;color:#B8C0D4;font-size:12px}.cdk-live i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;animation:cdkp 3.2s ease-in-out infinite}.cdk-live u{text-decoration:none;background:rgba(255,255,255,.08);border-radius:14px;padding:5px 12px}
+.cdk-lw{position:relative;margin-top:6px}.cdk-land{display:block;width:100%;height:clamp(190px,24vw,300px)}
+.cdk-glow{animation:cdkb 6s ease-in-out infinite}.cdk-sun{animation:cdkb 8s ease-in-out infinite}
+.cdk-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#B8C0D4;margin:2px 0 14px}.cdk-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.cdk-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;position:relative;z-index:1}
+.cdk-m{background:linear-gradient(160deg,rgba(21,28,43,.92),rgba(13,20,36,.85));border-radius:22px;padding:14px 16px;box-shadow:0 14px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .35s,box-shadow .35s}
+.cdk-m:hover{transform:translateY(-3px);box-shadow:0 20px 38px rgba(0,0,0,.5),0 0 26px rgba(244,178,102,.18),inset 0 1px 0 rgba(255,255,255,.18)}
+.cdk-m small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#B8C0D4}.cdk-m b{display:block;font-size:26px;font-weight:700;margin:5px 0 2px;letter-spacing:-.02em;white-space:nowrap;color:#fff}.cdk-m i{font-style:normal;font-size:11.5px;color:#B8C0D4}
+.cdk .up{color:#34d399!important}.cdk .dn{color:#f87171!important}.cdk .go{color:#F4B266!important}
+.cdk-row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.cdk-row2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:1100px){.cdk-row2{grid-template-columns:1fr}}
+.cdk-pn{position:relative;overflow:hidden;border-radius:28px;padding:20px 22px;background:linear-gradient(160deg,#1B2335,#151C2B 60%,#101726);box-shadow:0 22px 44px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+.cdk-pn:before{content:"";position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,var(--g),transparent 70%);animation:cdkb 7s ease-in-out infinite;pointer-events:none}
+.cdk-pn h3{position:relative;font-size:11px;letter-spacing:.22em;color:#B8C0D4;font-weight:600;margin:0 0 14px}
+.cdk-sts{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;flex:1}.cdk-st small{display:block;font-size:11px;color:#B8C0D4}.cdk-st b{display:block;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:#fff}
+.cdk-pr{position:relative;display:flex;gap:18px;align-items:center}.cdk-rg{text-align:center;flex:none}.cdk-rg small{display:block;font-size:10px;color:#B8C0D4;max-width:96px;line-height:1.25;margin-top:2px}.cdk-rg svg{filter:drop-shadow(0 0 8px rgba(59,130,246,.25))}
+.cdk-bars{display:flex;align-items:flex-end;gap:6px;height:56px;margin-top:14px;position:relative}.cdk-bars span{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#F4B266,rgba(224,138,78,.25));transition:filter .3s}.cdk-bars span:hover{filter:brightness(1.3)}
+.cdk-cap{display:block;color:#7f8aa3;font-size:10.5px;margin-top:6px;position:relative}
+.cdk-tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;position:relative}
+.cdk-tc{background:rgba(255,255,255,.04);border-radius:22px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:transform .3s,background .3s}.cdk-tc:hover{transform:translateY(-2px);background:rgba(255,255,255,.07)}
+.cdk-th{display:flex;justify-content:space-between;align-items:center;gap:8px}.cdk-th b{font-size:15px;display:block;color:#fff}.cdk-th small{font-size:11px;color:#B8C0D4}
+.cdk-tl{display:flex;flex-direction:column;gap:6px;margin-top:10px}.cdk-tl span{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#B8C0D4}.cdk-tl b{color:#fff;font-weight:600;text-align:right}
+.cdk-exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;position:relative}
+.cdk-ei{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border-radius:18px;padding:12px 14px;cursor:pointer;transition:background .3s,transform .3s}.cdk-ei:hover{background:rgba(255,255,255,.08);transform:translateX(2px)}
+.cdk-ei .d{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;box-shadow:0 0 10px currentColor}.cdk-ei b{display:block;font-size:13px;color:#fff}.cdk-ei small{color:#B8C0D4;font-size:11.5px;line-height:1.35;display:block}
+.cdk-foot{font-size:11px;color:#6b7690;text-align:right}
+@keyframes cdkb{50%{opacity:.55}}@keyframes cdkp{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.cdk *{animation:none!important}}`;
+if(!document.getElementById('p40css')){const st=document.createElement('style');st.id='p40css';st.textContent=CSS;document.head.appendChild(st)}
+function reg(){
+ if(PAGES.some(z=>z[0]===IDK))return false;
+ PAGES.unshift([IDK,'Command Deck','कमांड डेक','score']);
+ try{GROUPS[0][3].unshift(IDK)}catch(e){}
+ return true;
+}
+function deckBuild(){
+ const main=document.getElementById('main');if(!main||!D||!X)return;
+ const old=document.getElementById('s-cdeck');if(old)old.remove();
+ const g=gather();
+ const n=document.createElement('section');n.className='cdk pgx';n.id='s-cdeck';n.dataset.pg=IDK;
+ n.innerHTML=hero(g)+metrics(g)+panels(g)+`<div class="cdk-row2">${territory(g)}${review(g)}</div><div class="cdk-foot">${tt('All figures are from the published workbook and account-balance ledger; billing incl GST.','सभी आँकड़े प्रकाशित वर्कबुक और अकाउंट-बैलेंस लेजर से; बिलिंग GST सहित।')}</div>`;
+ main.insertBefore(n,main.firstChild);
+ if(typeof applyPage==='function')applyPage();
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#s-cdeck [data-cdk]');if(t)setPage(t.dataset.cdk)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#s-cdeck [data-cdk]')){e.preventDefault();e.target.click()}});
+const _r=render;render=function(){try{reg()}catch(e){console.error('p40 reg',e)}const r=_r.apply(this,arguments);try{deckBuild()}catch(e){console.error('p40',e)}return r};
+try{if(reg())render();let f=null;try{f=localStorage.getItem('vion-deck1')}catch(e){}if(!f){try{localStorage.setItem('vion-deck1','1')}catch(e){}setPage(IDK,false)}}catch(e){console.error('p40',e)}
+})();
 </script>
 <script>
 /* ===== VION secure access: shared crypto core (browser + build script) =====
