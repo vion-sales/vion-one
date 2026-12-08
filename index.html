@@ -2251,6 +2251,10 @@ Object.assign(IC,{
 PAGES.push(['mnre','MNRE Vendors','MNRE वेंडर','mnre']);
 
 const st=document.createElement('style');st.id='gvCss';st.textContent=`
+.gvadd{position:relative;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;padding:14px 16px 14px;border-radius:18px;background:linear-gradient(160deg,rgba(22,163,74,.20),rgba(22,163,74,.06));border:1px solid rgba(22,163,74,.38);min-width:215px;box-shadow:0 6px 20px rgba(22,163,74,.12)}.gvadd:hover{border-color:#16A34A;transform:translateY(-1px)}
+.gvadd .gvp{align-self:flex-start;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.06em;color:#16A34A;border:1.5px solid #16A34A;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.06)}
+.gvadd .gvb{position:absolute;right:14px;top:12px;width:28px;height:28px;border-radius:50%;background:#16A34A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.gvadd .gvn1{white-space:nowrap;font-size:30px;font-weight:800;color:#16A34A;margin-top:10px;line-height:1.1;font-variant-numeric:tabular-nums}.gvadd .gvl1{font-size:17px;font-weight:700;line-height:1.25}.gvadd .gvs1{font-size:13px;opacity:.72}
 .gvd{font-size:12px;line-height:1.5;min-width:220px}.gvd b{font-weight:700;color:var(--txt2)}.gvm{display:inline}.gvm summary{display:inline;cursor:pointer;color:#2563EB;font-weight:600}.gvm[open] summary{display:block;margin-top:2px}
 .gvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 14px}
 .gvg label{display:flex;flex-direction:column;gap:4px;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
@@ -2312,8 +2316,8 @@ function prep(j){
  const nk=s=>{const o=String(s||'').toUpperCase().replace(/\bM\/?S\b/g,' ').replace(/\(P\)/g,' ').replace(/[^A-Z0-9]+/g,' ').replace(/\b(PRIVATE|PVT|LIMITED|LTD|LLP|COMPANY|CO)\b/g,' ').replace(/\s+/g,' ').trim();return o||String(s||'').toUpperCase().trim()};const T=j.t||{};
  const V={};(j.v||[]).forEach(x=>{V[x[0]]={id:x[0],n:x[1],b:x[2]||[],r:x[3],rc:x[4],per:x[5]||'',em:x[6]||'',mob:x[7]||'',nat:x[8]||0,natKw:x[9]||0}});
  const rows=[],sts=new Set(),uq={};
- Object.values(V).forEach(v=>{const k=nk(v.n),u=uq[k]||(uq[k]={ids:new Set(),nat:0,natKw:0,now:0,base:0,st:'',lv:'',mobs:[]});if(!u.ids.has(v.id)){u.ids.add(v.id);u.nat+=v.nat;u.natKw+=v.natKw;const tr=T[v.id];u.now+=tr?tr[0]:v.nat;u.base+=tr?tr[1]:v.nat;if(tr&&tr[2]&&(!u.st||tr[3]>u.lv)){u.st=tr[2];u.lv=tr[3]||''}if(v.mob&&!u.mobs.includes(v.mob))u.mobs.push(v.mob)}});
- j.d.forEach(([s,d,asm,rs])=>{sts.add(s);rs.forEach(x=>{const v=V[x[0]];if(!v)return;const k=nk(v.n);rows.push({s,d,asm,k,id:v.id,n:v.n,b:v.b,r:v.r,rc:v.rc,kw:x[2]||0,p:x[1]||0,per:v.per,em:v.em,mob:v.mob,nat:uq[k].nat,now:uq[k].now,base:uq[k].base,st:uq[k].st,lv:uq[k].lv,mobs:uq[k].mobs,nid:uq[k].ids.size})})});
+ Object.values(V).forEach(v=>{const k=nk(v.n),u=uq[k]||(uq[k]={ids:new Set(),nat:0,natKw:0,now:0,base:0,st:'',lv:'',mobs:[]});if(!u.ids.has(v.id)){u.ids.add(v.id);u.nat+=v.nat;u.natKw+=v.natKw;const tr=T[v.id];u.now+=tr?tr[0]:v.nat;u.base+=tr?tr[1]:v.nat;if(tr&&tr[0]>tr[1])u.gid=(u.gid||0)+1;if(tr&&tr[2]&&(!u.st||tr[3]>u.lv)){u.st=tr[2];u.lv=tr[3]||''}if(v.mob&&!u.mobs.includes(v.mob))u.mobs.push(v.mob)}});
+ j.d.forEach(([s,d,asm,rs])=>{sts.add(s);rs.forEach(x=>{const v=V[x[0]];if(!v)return;const k=nk(v.n);rows.push({s,d,asm,k,id:v.id,n:v.n,b:v.b,r:v.r,rc:v.rc,kw:x[2]||0,p:x[1]||0,per:v.per,em:v.em,mob:v.mob,nat:uq[k].nat,now:uq[k].now,base:uq[k].base,gid:uq[k].gid||0,st:uq[k].st,lv:uq[k].lv,mobs:uq[k].mobs,nid:uq[k].ids.size})})});
  j.rows=rows;j.uniq=new Set(rows.map(r=>r.k)).size;j.tm=j.tm||{base:'2026-11-26',asof:'2026-12-08'};j.sts=[...sts].sort();
  j.dists=j.d.map(([s,d,asm,rs])=>({s,d,asm,n:new Set(rs.map(x=>V[x[0]]?nk(V[x[0]].n):x[0])).size,kw:sum(rs.map(x=>x[2]||0)),p:sum(rs.map(x=>x[1]||0)),vk:rs.filter(x=>V[x[0]]&&V[x[0]].b.includes(9)).length}));
  return j;
@@ -2380,7 +2384,8 @@ function mnreHTML(){
  const L=G.rows.filter(r=>(MV.st==='All'||r.s===MV.st)&&(MV.d==='All'||r.d===MV.d)&&(MV.b==='All'||r.b.includes(+MV.b))&&(!q||(r.n+' '+r.per+' '+r.em+' '+r.mob+' '+r.d).toLowerCase().includes(q)));
  const fl=MV.st!=='All'||MV.d!=='All'||MV.b!=='All'||!!q,un=a=>new Set(a.map(r=>r.n.toUpperCase())).size,vkR=L.filter(r=>r.b.includes(9));
  const UQ=new Map();L.forEach(r=>{if(!UQ.has(r.k))UQ.set(r.k,r)});const TM=G.tm,DN=dayN(TM);let addT=0,growN=0;UQ.forEach(r=>{const a=r.now-r.base;addT+=a;if(a>0)growN++});
- const gk=`<div class="kpi" style="--c:#7C3AED"><div class="k">${tt('Added since','जुड़े,')} ${fmtD(TM.base)}</div><div class="v">▲ ${f0(addT)}</div><div class="s">${tt('installations, avg','इंस्टॉलेशन, औसत')} ${(addT/DN).toFixed(0)}/${tt('day','दिन')} · ${f0(growN)} ${tt('vendors growing','वेंडर बढ़ रहे')}</div></div>`;
+ let gidN=0;UQ.forEach(r=>{gidN+=r.gid});
+ const gk=`<a class="gvadd" href="${VVURL.replace('app.php','portal.php')}" target="_blank" rel="noopener noreferrer" title="${tt('Open Portal updates in Vendor Visits','वेंडर विज़िट में पोर्टल अपडेट खोलें')}"><span class="gvp">${tt('Since','से')} ${fmtD(TM.base).toUpperCase()}</span><span class="gvb">›</span><div class="gvn1">▲ ${f0(addT)}</div><div class="gvl1">${tt('Installations added','इंस्टॉलेशन जुड़े')}</div><div class="gvs1">${tt('from','से')} ${f0(gidN)} ${tt('vendors','वेंडर')}</div></a>`;
  const nV=fl?un(L):G.uniq,nD=fl?new Set(L.map(r=>r.s+'|'+r.d)).size:G.dists.length,hint=fl?`<small class="gvfl">${tt('Filtered','फ़िल्टर')}: ${[MV.st!=='All'?MV.st:'',MV.d!=='All'?MV.d:'',MV.b!=='All'?G.brands[+MV.b]:'',q?'“'+esc(MV.q.trim())+'”':''].filter(Boolean).map(x=>x).join(' · ')}</small>`:'';
  const kpis=`<div class="gvk"><div class="kpi" style="--c:#2563EB"><div class="k">${tt('Registered vendors','पंजीकृत वेंडर')}</div><div class="v">${f0(nV)}</div><div class="s">${nD} ${tt('districts','ज़िले')}</div></div>
  <div class="kpi" style="--c:#16A34A"><div class="k">${tt('Installations (portal)','इंस्टॉलेशन (पोर्टल)')}</div><div class="v">${f0(L.reduce((a,r)=>a+r.p,0))}</div><div class="s">${f0(L.length)} ${tt('vendor-district entries; a vendor is listed once, with all its districts','वेंडर-ज़िला एंट्री; हर वेंडर एक बार, सभी ज़िलों के साथ')}</div></div>
