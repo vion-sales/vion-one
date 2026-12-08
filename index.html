@@ -2251,6 +2251,7 @@ Object.assign(IC,{
 PAGES.push(['mnre','MNRE Vendors','MNRE वेंडर','mnre'],['subs','PMSGMBY Subsidy','PMSGMBY सब्सिडी','subs']);
 
 const st=document.createElement('style');st.id='gvCss';st.textContent=`
+.gvd{font-size:12px;line-height:1.5;min-width:220px}.gvd b{font-weight:700;color:var(--txt2)}.gvm{display:inline}.gvm summary{display:inline;cursor:pointer;color:#2563EB;font-weight:600}.gvm[open] summary{display:block;margin-top:2px}
 .gvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0 0 14px}
 .gvg label{display:flex;flex-direction:column;gap:4px;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .gvg input,.gvg select,.gvf input,.gvf select{background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font:500 13px var(--body);min-width:0;width:100%}
@@ -2300,17 +2301,20 @@ function loadG(){
  const k=(D.mv?D.mv.d.length:-1)+'|'+scope;
  if(G&&GK===k)return;
  if(!D.mv||!D.mv.d||!D.mv.d.length){G=null;gErr=true;return}
- gErr=false;GK=k;G=prep({imported:D.mv.imported,brands:D.mv.brands,d:D.mv.d.filter(x=>scope==='All'||x[2]===scope)});
+ gErr=false;GK=k;G=prep({imported:D.mv.imported,brands:D.mv.brands,v:D.mv.v||[],d:D.mv.d.filter(x=>scope==='All'||x[2]===scope)});
 }
 function loadS(){
  if(GS||sErr)return;
  fetch('govt_status.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{GS=j;redraw()}).catch(()=>{sErr=true;redraw()});
 }
 function prep(j){
- const rows=[],uniq=new Set(),sts=new Set();
- j.d.forEach(([s,d,asm,rs])=>{sts.add(s);rs.forEach(r=>{uniq.add(r[0].toUpperCase());rows.push({s,d,asm,n:r[0],b:r[1],r:r[2],rc:r[3],kw:r[4],p:r[5],per:r[6]||'',em:r[7]||'',mob:r[8]||'',rk:r[9]})})});
- j.rows=rows;j.uniq=uniq.size;j.sts=[...sts].sort();
- j.dists=j.d.map(([s,d,asm,rs])=>({s,d,asm,n:rs.length,kw:sum(rs.map(r=>r[4]||0)),p:sum(rs.map(r=>r[5]||0)),vk:rs.filter(r=>r[1].includes(9)).length}));
+ const nk=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+ const V={};(j.v||[]).forEach(x=>{V[x[0]]={id:x[0],n:x[1],b:x[2]||[],r:x[3],rc:x[4],per:x[5]||'',em:x[6]||'',mob:x[7]||'',nat:x[8]||0,natKw:x[9]||0}});
+ const rows=[],sts=new Set(),uq={};
+ Object.values(V).forEach(v=>{const k=nk(v.n),u=uq[k]||(uq[k]={ids:new Set(),nat:0,natKw:0});if(!u.ids.has(v.id)){u.ids.add(v.id);u.nat+=v.nat;u.natKw+=v.natKw}});
+ j.d.forEach(([s,d,asm,rs])=>{sts.add(s);rs.forEach(x=>{const v=V[x[0]];if(!v)return;const k=nk(v.n);rows.push({s,d,asm,k,n:v.n,b:v.b,r:v.r,rc:v.rc,kw:x[2]||0,p:x[1]||0,per:v.per,em:v.em,mob:v.mob,nat:uq[k].nat})})});
+ j.rows=rows;j.uniq=new Set(rows.map(r=>r.k)).size;j.sts=[...sts].sort();
+ j.dists=j.d.map(([s,d,asm,rs])=>({s,d,asm,n:new Set(rs.map(x=>V[x[0]]?nk(V[x[0]].n):x[0])).size,kw:sum(rs.map(x=>x[2]||0)),p:sum(rs.map(x=>x[1]||0)),vk:rs.filter(x=>V[x[0]]&&V[x[0]].b.includes(9)).length}));
  return j;
 }
 const loadingBox=id=>sec(id,id==='s-solar'?'Solar':id==='s-mnre'?'MNRE Vendors':'Subsidy','',`<p class="gvn">${tt('The vendor list is not loaded in this file. It comes with the published data; an Excel upload does not carry it.','वेंडर सूची इस फ़ाइल में नहीं है। यह प्रकाशित डेटा में आती है; Excel अपलोड में नहीं।')}</p>`);
@@ -2368,26 +2372,30 @@ function mnreHTML(){
  const ds=[...new Set(G.rows.filter(r=>MV.st==='All'||r.s===MV.st).map(r=>r.d))].sort();
  if(MV.d!=='All'&&!ds.includes(MV.d))MV.d='All';
  const q=MV.q.trim().toLowerCase();
- const L=G.rows.filter(r=>(MV.st==='All'||r.s===MV.st)&&(MV.d==='All'||r.d===MV.d)&&(MV.b==='All'||r.b.includes(+MV.b))&&(!q||(r.n+' '+r.per+' '+r.em+' '+r.mob).toLowerCase().includes(q)));
+ const L=G.rows.filter(r=>(MV.st==='All'||r.s===MV.st)&&(MV.d==='All'||r.d===MV.d)&&(MV.b==='All'||r.b.includes(+MV.b))&&(!q||(r.n+' '+r.per+' '+r.em+' '+r.mob+' '+r.d).toLowerCase().includes(q)));
  const fl=MV.st!=='All'||MV.d!=='All'||MV.b!=='All'||!!q,un=a=>new Set(a.map(r=>r.n.toUpperCase())).size,vkR=L.filter(r=>r.b.includes(9));
  const nV=fl?un(L):G.uniq,nD=fl?new Set(L.map(r=>r.s+'|'+r.d)).size:G.dists.length,hint=fl?`<small class="gvfl">${tt('Filtered','फ़िल्टर')}: ${[MV.st!=='All'?MV.st:'',MV.d!=='All'?MV.d:'',MV.b!=='All'?G.brands[+MV.b]:'',q?'“'+esc(MV.q.trim())+'”':''].filter(Boolean).map(x=>x).join(' · ')}</small>`:'';
  const kpis=`<div class="gvk"><div class="kpi" style="--c:#2563EB"><div class="k">${tt('Registered vendors','पंजीकृत वेंडर')}</div><div class="v">${f0(nV)}</div><div class="s">${nD} ${tt('districts','ज़िले')}</div></div>
- <div class="kpi" style="--c:#16A34A"><div class="k">${tt('Vendor-district listings','वेंडर-ज़िला लिस्टिंग')}</div><div class="v">${f0(L.length)}</div><div class="s">${tt('a vendor can serve several districts','एक वेंडर कई ज़िलों में हो सकता है')}</div></div>
+ <div class="kpi" style="--c:#16A34A"><div class="k">${tt('Installations (portal)','इंस्टॉलेशन (पोर्टल)')}</div><div class="v">${f0(L.reduce((a,r)=>a+r.p,0))}</div><div class="s">${f0(L.length)} ${tt('vendor-district entries; a vendor is listed once, with all its districts','वेंडर-ज़िला एंट्री; हर वेंडर एक बार, सभी ज़िलों के साथ')}</div></div>
  <div class="kpi" style="--c:#F59E0B"><div class="k">${tt('Vikram Solar partners','विक्रम सोलर पार्टनर')}</div><div class="v">${un(vkR)} ${tt('vendors','वेंडर')}</div><div class="s">${new Set(vkR.map(r=>r.s+'|'+r.d)).size} ${tt('districts','ज़िले')}</div></div></div>${hint}`;
  const chips=`<div class="lnb"><button class="chip" data-mv="v" aria-pressed="${MV.view==='v'}">${tt('Vendors','वेंडर')}</button><button class="chip" data-mv="d" aria-pressed="${MV.view==='d'}">${tt('Districts','ज़िले')}</button></div>`;
  let body;
  if(MV.view==='d'){
   const A=G.dists.filter(o=>MV.st==='All'||o.s===MV.st).sort((a,b)=>b.p-a.p);
-  body=`<div class="tw"><table class="tbl gvt"><thead><tr><th class="n">#</th><th>${tt('District','ज़िला')}</th><th class="n">${tt('Vendors listed','वेंडर')}</th><th class="n">kWp*</th><th class="n">${tt('Projects','प्रोजेक्ट')}*</th><th class="n">Vikram</th></tr></thead><tbody>${A.map((o,i)=>`<tr><td class="n">${i+1}</td><td class="t">${esc(o.d)}<small>${esc(o.s)} · ${esc(o.asm?o.asm.split(' ')[0]:tt('No ASM','ASM तय नहीं'))}</small></td><td class="n">${o.n}</td><td class="n">${f0(o.kw)}</td><td class="n">${f0(o.p)}</td><td class="n">${o.vk}</td></tr>`).join('')}</tbody></table></div>
-  <p class="gvn">${tt('Districts shown are those in your territory. Vendors are ranked by projects within each district.','यहाँ आपके क्षेत्र के ज़िले दिख रहे हैं। हर ज़िले में वेंडर प्रोजेक्ट के हिसाब से क्रमबद्ध हैं।')}</p>`;
+  body=`<div class="tw"><table class="tbl gvt"><thead><tr><th class="n">#</th><th>${tt('District','ज़िला')}</th><th class="n">${tt('Vendors','वेंडर')}</th><th class="n">kWp*</th><th class="n">${tt('Installations','इंस्टॉलेशन')}*</th><th class="n">Vikram</th></tr></thead><tbody>${A.map((o,i)=>`<tr><td class="n">${i+1}</td><td class="t">${esc(o.d)}<small>${esc(o.s)} · ${esc(o.asm?o.asm.split(' ')[0]:tt('No ASM','ASM तय नहीं'))}</small></td><td class="n">${o.n}</td><td class="n">${f0(o.kw)}</td><td class="n">${f0(o.p)}</td><td class="n">${o.vk}</td></tr>`).join('')}</tbody></table></div>
+  <p class="gvn">${tt('Districts shown are those in your territory. Vendors are ranked by installations within each district.','यहाँ आपके क्षेत्र के ज़िले दिख रहे हैं। हर ज़िले में वेंडर इंस्टॉलेशन के हिसाब से क्रमबद्ध हैं।')}</p>`;
  }else{
-  const S=L.slice().sort((a,b)=>b.p-a.p||b.kw-a.kw),pages=Math.max(1,Math.ceil(S.length/MV.PS));MV.pg=Math.min(MV.pg,pages-1);
+  const gm=new Map();G.rows.forEach(r=>{if(!((MV.st==='All'||r.s===MV.st)&&(MV.b==='All'||r.b.includes(+MV.b))&&(!q||(r.n+' '+r.per+' '+r.em+' '+r.mob+' '+r.d).toLowerCase().includes(q))))return;
+   let g=gm.get(r.k);if(!g){g={k:r.k,n:r.n,b:new Set(),r:r.r,rc:r.rc,per:r.per,em:r.em,mob:r.mob,nat:r.nat,mob2:r.mob,ds:new Map(),sts:new Set()};gm.set(r.k,g)}
+   r.b.forEach(x=>g.b.add(x));if((r.rc||0)>(g.rc||0)){g.r=r.r;g.rc=r.rc}g.sts.add(r.s);const dk=r.s+'|'+r.d,o=g.ds.get(dk);if(o){o.p+=r.p;o.kw+=r.kw}else g.ds.set(dk,{s:r.s,d:r.d,p:r.p,kw:r.kw})});
+  const S=[];gm.forEach(g=>{const all=[...g.ds.values()].sort((a,b)=>b.p-a.p||a.d.localeCompare(b.d));const sel=MV.d==='All'?all:all.filter(x=>x.d===MV.d);if(!sel.length)return;g.all=all;g.p=sum(sel.map(x=>x.p));g.kw=sum(sel.map(x=>x.kw));S.push(g)});
+  S.sort((a,b)=>b.p-a.p||b.kw-a.kw||a.n.localeCompare(b.n));const pages=Math.max(1,Math.ceil(S.length/MV.PS));MV.pg=Math.min(MV.pg,pages-1);
   const pg=S.slice(MV.pg*MV.PS,MV.pg*MV.PS+MV.PS);
   body=`<div class="gvf"><input id="gvQ" data-mvq placeholder="${tt('Search vendor','वेंडर खोजें')}" value="${esc(MV.q)}"><select data-mvs="st"><option value="All">${tt('All states','सभी राज्य')}</option>${G.sts.map(s=>`<option ${MV.st===s?'selected':''}>${esc(s)}</option>`).join('')}</select><select data-mvs="d"><option value="All">${tt('All districts','सभी ज़िले')}</option>${ds.map(s=>`<option ${MV.d===s?'selected':''}>${esc(s)}</option>`).join('')}</select><select data-mvs="b"><option value="All">${tt('All brands','सभी ब्रांड')}</option>${G.brands.map((s,i)=>`<option value="${i}" ${String(MV.b)===String(i)?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
-  <div class="tw"><table class="tbl gvt"><thead><tr><th class="n">#</th><th>${tt('Vendor','वेंडर')}</th><th>${tt('Brands','ब्रांड')}</th><th class="n">${tt('Rating','रेटिंग')}</th><th>${tt('Contact','संपर्क')}</th><th class="n">kWp*</th><th class="n">${tt('Projects','प्रोजेक्ट')}*</th></tr></thead><tbody>${pg.map((r,i)=>`<tr><td class="n">${MV.pg*MV.PS+i+1}</td><td class="t">${esc(r.n)}<small>${esc(r.d)} · ${esc(r.s)}</small></td><td>${r.b.length?r.b.map(x=>esc(G.brands[x])).join(', '):'—'}</td><td class="n">${r.r!=null?r.r+' ('+f0(r.rc||0)+')':'—'}</td><td>${contact(r)}</td><td class="n">${f0(r.kw)}</td><td class="n">${f0(r.p)}</td></tr>`).join('')||`<tr><td colspan="7" class="t">${tt('No vendors match.','कोई वेंडर नहीं मिला।')}</td></tr>`}</tbody></table></div>
-  <div class="gvpg"><button class="chip" data-mvp="-1" ${MV.pg===0?'disabled':''}>‹ ${tt('Prev','पिछला')}</button><span>${f0(S.length)} ${tt('listings','लिस्टिंग')} · ${tt('Page','पेज')} ${MV.pg+1} / ${pages}</span><button class="chip" data-mvp="1" ${MV.pg>=pages-1?'disabled':''}>${tt('Next','अगला')} ›</button></div>`;
+  <div class="tw"><table class="tbl gvt"><thead><tr><th class="n">#</th><th>${tt('Vendor','वेंडर')}</th><th>${tt('Brands','ब्रांड')}</th><th class="n">${tt('Rating','रेटिंग')}</th><th>${tt('Contact','संपर्क')}</th><th>${tt('Districts covered (installations)','कवर किए ज़िले (इंस्टॉलेशन)')}</th><th class="n">kWp*</th><th class="n">${tt('Installations','इंस्टॉलेशन')}*</th><th class="n">${tt('Nationwide','पूरे भारत')}*</th></tr></thead><tbody>${pg.map((r,i)=>{const bl=[...r.b].sort((a,b)=>a-b),dl=x=>esc(x.d)+' <b>'+f0(x.p)+'</b>',top=r.all.slice(0,3),rest=r.all.slice(3);return `<tr><td class="n">${MV.pg*MV.PS+i+1}</td><td class="t">${esc(r.n)}<small>${[...r.sts].map(esc).join(' · ')}</small></td><td>${bl.length?bl.map(x=>esc(G.brands[x])).join(', '):'—'}</td><td class="n">${r.r!=null?r.r+' ('+f0(r.rc||0)+')':'—'}</td><td>${contact(r)}</td><td class="gvd">${top.map(dl).join(' · ')}${rest.length?` <details class="gvm"><summary>+${rest.length} ${tt('more','और')}</summary>${rest.map(dl).join(' · ')}</details>`:''}</td><td class="n">${f0(r.kw)}</td><td class="n">${f0(r.p)}</td><td class="n">${f0(r.nat)}</td></tr>`}).join('')||`<tr><td colspan="9" class="t">${tt('No vendors match.','कोई वेंडर नहीं मिला।')}</td></tr>`}</tbody></table></div>
+  <div class="gvpg"><button class="chip" data-mvp="-1" ${MV.pg===0?'disabled':''}>‹ ${tt('Prev','पिछला')}</button><span>${f0(S.length)} ${tt('vendors','वेंडर')} · ${tt('Page','पेज')} ${MV.pg+1} / ${pages}</span><button class="chip" data-mvp="1" ${MV.pg>=pages-1?'disabled':''}>${tt('Next','अगला')} ›</button></div>`;
  }
- const src=`<p class="gvn">${tt('Source: MNRE portal vendor list with contact details (private), imported ','स्रोत: MNRE पोर्टल वेंडर सूची, संपर्क सहित (निजी), आयात ')}${impDate()}. ${tt('Private: visible after login only. * kWp and projects are the figures as imported from the portal listing, not verified by VION. Rating is the public Google rating with review count in brackets.','निजी: केवल लॉगिन के बाद दिखता है। * kWp और प्रोजेक्ट पोर्टल लिस्टिंग से आयातित आँकड़े हैं, VION द्वारा सत्यापित नहीं। रेटिंग सार्वजनिक Google रेटिंग है, कोष्ठक में रिव्यू संख्या।')}</p>${linkRow()}`;
+ const src=`<p class="gvn">${tt('Source: PM Surya Ghar national portal, Registered vendors list (state and district wise), fetched ','स्रोत: पीएम सूर्य घर राष्ट्रीय पोर्टल, पंजीकृत वेंडर सूची (राज्य व ज़िला-वार), प्राप्त ')}${impDate()}. ${tt('Private: visible after login only. * Installations and kWp are the completed-installation counts on the portal for each district (Nationwide = the all-India total of that vendor); not verified by VION. A vendor appears once, with every district where it has installations. Rating is the portal consumer rating with review count in brackets.','निजी: केवल लॉगिन के बाद दिखता है। * इंस्टॉलेशन और kWp हर ज़िले के लिए पोर्टल के पूर्ण इंस्टॉलेशन आँकड़े हैं (पूरे भारत = वेंडर का अखिल भारतीय कुल); VION द्वारा सत्यापित नहीं। हर वेंडर एक बार दिखता है, उन सभी ज़िलों के साथ जहाँ उसके इंस्टॉलेशन हैं। रेटिंग पोर्टल की उपभोक्ता रेटिंग है, कोष्ठक में रिव्यू संख्या।')}</p>${linkRow()}`;
  return sec('s-mnre',tt('MNRE Vendors','MNRE वेंडर'),tt('Government-registered rooftop solar vendors','सरकार-पंजीकृत रूफटॉप सोलर वेंडर'),kpis+chips+body+src);
 }
 
@@ -4978,7 +4986,7 @@ try{if(reg())render()}catch(e){console.error('p38',e)}
   for(const sc of Object.keys(rec.wk))out[sc]=await unseal(k,rec.wk[sc],'wk|'+rec.id+'|'+sc);return out}
  // territory slice: only that ASM's distributors, invoices and towns; zone-only panels emptied
  function slice(D,asm){const d=JSON.parse(JSON.stringify(D));d.asms=[asm];d.dist=d.dist.filter(x=>x.asm===asm);d.tx=d.tx.filter(t=>t.a===asm);d.ln=(d.ln||[]).filter(l=>l.a===asm);
-  d.terr=(d.terr||[]).filter(t=>t[1]===asm);d.sku=[];d.fix=[];d.mv=d.mv?Object.assign({},d.mv,{d:d.mv.d.filter(x=>x[2]===asm)}):d.mv;if(d.jcp){const cs=new Set(d.dist.map(x=>String(x.code))),f=z=>(z||[]).filter(r=>r[0]===asm);d.jcp={asof:d.jcp.asof,asm:f(d.jcp.asm),m:Object.fromEntries(Object.entries(d.jcp.m||{}).map(([k,v])=>[k,f(v)])),d:Object.fromEntries(Object.entries(d.jcp.d||{}).filter(([c])=>cs.has(c)))}}d.ab=(d.ab||[]).filter(t=>t.a===asm);if(d.apx){const cz=new Set(d.dist.map(x=>String(x.code)));d.apx=Object.fromEntries(Object.entries(d.apx).filter(([c])=>cz.has(c)))}if(d.st)d.st={h:d.st.h,r:d.st.r.filter(x=>x[x.length-1]===asm)};if(d.plan){d.plan.rows=d.plan.rows.filter(r=>r.a===asm);d.plan.target=null;d.plan.flags=[]}delete d.solar;d.scopeOnly=asm;return d}
+  d.terr=(d.terr||[]).filter(t=>t[1]===asm);d.sku=[];d.fix=[];d.mv=d.mv?(()=>{const dd=d.mv.d.filter(x=>x[2]===asm),u=new Set();dd.forEach(x=>x[3].forEach(r=>u.add(r[0])));return Object.assign({},d.mv,{d:dd,v:(d.mv.v||[]).filter(x=>u.has(x[0]))})})():d.mv;if(d.jcp){const cs=new Set(d.dist.map(x=>String(x.code))),f=z=>(z||[]).filter(r=>r[0]===asm);d.jcp={asof:d.jcp.asof,asm:f(d.jcp.asm),m:Object.fromEntries(Object.entries(d.jcp.m||{}).map(([k,v])=>[k,f(v)])),d:Object.fromEntries(Object.entries(d.jcp.d||{}).filter(([c])=>cs.has(c)))}}d.ab=(d.ab||[]).filter(t=>t.a===asm);if(d.apx){const cz=new Set(d.dist.map(x=>String(x.code)));d.apx=Object.fromEntries(Object.entries(d.apx).filter(([c])=>cz.has(c)))}if(d.st)d.st={h:d.st.h,r:d.st.r.filter(x=>x[x.length-1]===asm)};if(d.plan){d.plan.rows=d.plan.rows.filter(r=>r.a===asm);d.plan.target=null;d.plan.flags=[]}delete d.solar;d.scopeOnly=asm;return d}
  async function sealData(D,dks){const blobs={};for(const sc of Object.keys(dks)){const v=sc==='ALL'?D:slice(D,sc);blobs[sc]=await seal(await imp(dks[sc]),enc.encode(JSON.stringify(v)),'data|'+sc)}
   return {v:1,asof:D.asof,made:new Date().toISOString().slice(0,10),blobs}}
  async function openData(file,sc,raw){return JSON.parse(dec.decode(await unseal(await imp(raw),file.blobs[sc],'data|'+sc)))}
