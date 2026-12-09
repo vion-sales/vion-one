@@ -2552,18 +2552,18 @@ const st=document.createElement('style');st.id='rvCss';st.textContent=`
 .rvscr{max-height:560px;overflow:auto}
 .rvscr th{position:sticky;top:0;background:var(--card);z-index:1}
 
-#bFull{position:relative;color:#fff!important;font-weight:800!important;letter-spacing:.6px;border:1.5px solid transparent!important;background:linear-gradient(135deg,#0a2a8f,#1e5bff 55%,#0a2a8f) padding-box,linear-gradient(120deg,#ffd60a,#2f7bff,#ffd60a,#2f7bff) border-box!important;background-size:100% 100%,300% 300%!important;box-shadow:0 0 12px rgba(47,123,255,.65),0 0 22px rgba(255,214,10,.35),inset 0 1px 0 rgba(255,255,255,.35);animation:fvGlow 1.6s ease-in-out infinite,fvEdge 3s linear infinite;text-shadow:0 0 8px rgba(255,214,10,.8);overflow:hidden}
-#bFull:before{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,236,120,.75),transparent);transform:skewX(-20deg);animation:fvShine 2.4s ease-in-out infinite;pointer-events:none}
-#bFull:hover{transform:translateY(-1px) scale(1.04);filter:brightness(1.15)}
+
+
+
 @keyframes fvGlow{0%,100%{box-shadow:0 0 8px rgba(47,123,255,.55),0 0 14px rgba(255,214,10,.15),inset 0 1px 0 rgba(255,255,255,.3)}50%{box-shadow:0 0 18px rgba(47,123,255,.95),0 0 30px rgba(255,214,10,.8),inset 0 1px 0 rgba(255,255,255,.5)}}
 @keyframes fvEdge{0%{background-position:0 0,0% 50%}100%{background-position:0 0,300% 50%}}
 @keyframes fvShine{0%{left:-70%}60%,100%{left:130%}}
-@media(prefers-reduced-motion:reduce){#bFull,#bFull:before{animation:none!important}}
 
-#fvPill [data-fv="x"]{position:relative;color:#fff!important;font-weight:800!important;letter-spacing:.6px;border:1.5px solid transparent!important;background:linear-gradient(135deg,#0a2a8f,#1e5bff 55%,#0a2a8f) padding-box,linear-gradient(120deg,#ffd60a,#2f7bff,#ffd60a,#2f7bff) border-box!important;background-size:100% 100%,300% 300%!important;box-shadow:0 0 12px rgba(47,123,255,.65),0 0 22px rgba(255,214,10,.35),inset 0 1px 0 rgba(255,255,255,.35);animation:fvGlow 1.4s ease-in-out infinite,fvEdge 3s linear infinite;text-shadow:0 0 8px rgba(255,214,10,.8);overflow:hidden}
-#fvPill [data-fv="x"]:before{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,236,120,.75),transparent);transform:skewX(-20deg);animation:fvShine 2.2s ease-in-out infinite;pointer-events:none}
-#fvPill [data-fv="x"]:hover{transform:scale(1.06);filter:brightness(1.15)}
-@media(prefers-reduced-motion:reduce){#fvPill [data-fv="x"],#fvPill [data-fv="x"]:before{animation:none!important}}
+
+
+
+
+
 
 @media(max-width:560px){
  #brand.brand{display:contents!important}
@@ -2618,7 +2618,7 @@ body #hctl #bPresent,body #bPresent,body #mPresent{display:none!important}
 body.fv #brand.brand,body.fv #brand,body.fv .tick{display:none!important}
 @media(min-width:700px){
  body #hctl>*{order:20}
- body #hctl>#bFull{order:0}
+ body #hctl>
  body #hctl>.sel:has(#selAsm),body #hctl>.sel:has(.terrb){order:1}
  body #hctl>.sel:has(#selPer){order:2}
  body #hctl>#tsb{order:3}
@@ -2883,7 +2883,7 @@ const _r=render;render=function(){_r.apply(this,arguments);apply(X)};
    collapsible sidebar, Ctrl+K quick search, Lite glass switch ===== */
 (function(){
 const K='vion-glass',LSg=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}},LSs=o=>{try{localStorage.setItem(K,JSON.stringify(Object.assign(LSg(),o)))}catch(e){}};
-const st=document.createElement('style');st.id='glassCss';st.textContent=`
+const st=document.createElement('style');st.id='glassCss2';st.textContent=`
 @property --p{syntax:'<number>';initial-value:0;inherits:false}
 #aur{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #aur i{position:absolute;width:56vmax;height:56vmax;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
@@ -3092,9 +3092,9 @@ function stripHist(){
  return `<div class="rvk">${tile(i>0?mon(i-1)+tt(' actual',' वास्तविक'):tt('Previous month','पिछला माह'),prev===null?'–':'₹'+lakh(prev)+' L',tt('NSV ex-GST','NSV (GST के बिना)'),C.blue)}${tile(mon(i)+tt(' billed',' बिल'),'₹'+lakh(bill)+' L',tt('NSV ex-GST · full month','NSV (GST के बिना) · पूरा माह'),C.purple)}${tile(tt('Change vs previous month','पिछले माह से बदलाव'),chg===null?'–':(chg>=0?'+':'')+Math.round(chg*100)+'%',chg===null?'':(chg>=0?'₹'+lakh(bill-prev)+' L '+tt('more','अधिक'):'₹'+lakh(prev-bill)+' L '+tt('less','कम')),chg===null?C.blue:(chg>=0?C.green:C.red))}${tile(tt('Billing distributors','बिल करने वाले'),bn+' / '+A.length,tt('with sales in the month','माह में बिक्री'),C.orange)}</div>`}
 function stripBody(){if(per!=='T')return stripHist();return stripNow()}
 function stripNow(){
- const L=NT(),plan=sum(L.map(tgtEx)),bill=sum(L.map(nsvNow)),prev=sum(L.map(nsvPrev)),gap=Math.max(0,plan-bill),left=Math.max(1,dim-elapsed);
+ const L=NT(),plan=sum(L.map(d=>d.tgt||0)),bill=sum(L.map(nsvNow))*g,prev=sum(L.map(nsvPrev))*g,gap=Math.max(0,plan-bill),left=Math.max(1,dim-elapsed);
  const p=plan>0?bill/plan:0,pr=plan>0?bill/(plan*f()):0;
- return `<div class="rvk">${tile(mon(cur-1)+tt(' actual',' वास्तविक'),'₹'+lakh(prev)+' L',tt('NSV ex-GST','NSV (GST के बिना)'),C.blue)}${tile(mon(cur)+tt(' plan',' प्लान'),'₹'+lakh(plan)+' L',tt('NSV ex-GST · deck commitment','NSV (GST के बिना) · डेक प्रतिबद्धता'),C.purple)}${tile(mon(cur)+tt(' billed so far',' अब तक बिल'),'₹'+lakh(bill)+' L',`${Math.round(p*100)}% ${tt('of plan','प्लान का')} · ${tt('data to','डेटा तक')} ${fmtD(D.asof,{day:'2-digit',month:'short'})}`,pcol(pr))}${tile(tt('Gap to plan','प्लान से अंतर'),'₹'+lakh(gap)+' L',tt('growth needed vs ','चाहिए वृद्धि बनाम ')+mon(cur-1)+': '+(prev>0?'+'+Math.round((plan/prev-1)*100)+'%':'–'),C.orange)}${tile(tt('Required per day','प्रति दिन चाहिए'),'₹'+lakh(gap/left)+' L',left+tt(' days left in month',' दिन बाकी'),C.red)}</div>`;
+ return `<div class="rvk">${tile(mon(cur-1)+tt(' actual',' वास्तविक'),'₹'+lakh(prev)+' L',tt('NSV incl GST','NSV (GST सहित)'),C.blue)}${tile(mon(cur)+tt(' plan',' प्लान'),'₹'+lakh(plan)+' L',tt('NSV incl GST · deck commitment','NSV (GST सहित) · डेक प्रतिबद्धता'),C.purple)}${tile(mon(cur)+tt(' billed so far',' अब तक बिल'),'₹'+lakh(bill)+' L',`${Math.round(p*100)}% ${tt('of plan','प्लान का')} · ${tt('data to','डेटा तक')} ${fmtD(D.asof,{day:'2-digit',month:'short'})}`,pcol(pr))}${tile(tt('Gap to plan','प्लान से अंतर'),'₹'+lakh(gap)+' L',tt('growth needed vs ','चाहिए वृद्धि बनाम ')+mon(cur-1)+': '+(prev>0?'+'+Math.round((plan/prev-1)*100)+'%':'–'),C.orange)}${tile(tt('Required per day','प्रति दिन चाहिए'),'₹'+lakh(gap/left)+' L',left+tt(' days left in month',' दिन बाकी'),C.red)}</div>`;
 }
 
 /* ---------- Plan Tracker ---------- */
@@ -3159,7 +3159,7 @@ function build(){
   main.querySelectorAll('.p18').forEach(e=>e.remove());
   put('plan',shell('plan',mon(cur)+' '+tt('Plan Tracker',' प्लान ट्रैकर'),tt('Plan vs achievement, existing vs new towns, dormant revival, appointments','प्लान बनाम उपलब्धि, मौजूदा बनाम नए शहर, निष्क्रिय रिवाइवल, नियुक्ति'),planBody()));
   put('d360',shell('d360',tt('Distributor 360','डिस्ट्रीब्यूटर 360'),tt('One page per distributor: plan, billing, trend, products, invoices','हर डिस्ट्रीब्यूटर का एक पेज: प्लान, बिलिंग, ट्रेंड, प्रोडक्ट, इनवॉइस'),d360Body()));
-  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?(()=>{const pl='₹'+lakh(sum(NT().map(tgtEx)))+' L';return tt('Where the month stands against the '+pl+' plan',pl+' प्लान के मुकाबले माह की स्थिति')})():tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
+  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?(()=>{const pl='₹'+lakh(sum(NT().map(d=>d.tgt||0)))+' L';return tt('Where the month stands against the '+pl+' plan',pl+' प्लान के मुकाबले माह की स्थिति')})():tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
   groupTabs();if(typeof applyPage==='function')applyPage();
  }catch(e){console.error('p18',e)}
 }
@@ -3371,10 +3371,11 @@ const RULES=[[/plan|target|gap|required|forecast|pro-rata|run-rate|achiev|dorman
 const NEUTRAL=/plan|target|gap|required|forecast|pro-rata|run-rate/;
 function kindOf(lbl){for(const [rx,k] of RULES)if(rx.test(lbl))return k;return null}
 function spark(a){
+ const sid=(window.__spn=(window.__spn||0)+1);
  const w=80,h=30,mx=Math.max(...a),mn=Math.min(...a),r=mx-mn||1,pt=a.map((v,i)=>[i*(w/(a.length-1)),h-3-((v-mn)/r)*(h-8)]);
  const pth=pt.slice(0,-1).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
  const last=pt[pt.length-1],pv=pt[pt.length-2],area=pth+` L${pv[0].toFixed(1)} ${h} L0 ${h} Z`;
- return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="spg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${GOLD}" stop-opacity=".35"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#spg)"/><path d="${pth}" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pv[0].toFixed(1)} ${pv[1].toFixed(1)} L${last[0].toFixed(1)} ${last[1].toFixed(1)}" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${GOLD}"/></svg>`}
+ return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="spg${sid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${GOLD}" stop-opacity=".35"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#spg${sid})"/><path d="${pth}" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pv[0].toFixed(1)} ${pv[1].toFixed(1)} L${last[0].toFixed(1)} ${last[1].toFixed(1)}" fill="none" stroke="${GOLD}" stroke-width="1.6" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="${GOLD}"/></svg>`}
 function tiles(){
  const main=document.getElementById('main');if(!main||!D||!D.dist)return;
  main.querySelectorAll('.spk,.tar').forEach(e=>e.remove());main.querySelectorAll('.has-spk').forEach(e=>e.classList.remove('has-spk'));
@@ -4077,7 +4078,7 @@ if(typeof render==='function'){const _r=render;render=function(){_r.apply(this,a
 })();
 
 /* p33: no CONTROLS heading and no Quick actions group (Full view / Search / Reset); Ctrl+K search still works */
-(function(){const st=document.createElement('style');st.textContent=`body #hctl.hctl::before{display:none!important;content:none!important}#hctl #bFull{display:none!important}`;document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent=`body #hctl.hctl::before{display:none!important;content:none!important}#hctl `;document.head.appendChild(st)})();
 
 /* p34: Districts now lives under India Map (command map + district billing shown on the India Map page) */
 (function(){try{Object.assign(PGOF,{'s-map':'indmap','s-dists':'indmap'});
