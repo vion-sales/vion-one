@@ -4682,7 +4682,7 @@ function kpi(){
   const col=ab.reduce((a,r)=>a-(+r.amt||0),0)/1e5;
   const ach=(m.ach||0)*100;
   const dd=new Date(ad+'T00:00:00Z').toLocaleString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
-  return {today,col,ach,dd,mon};
+  return {today,col,ach,dd,mon,T:m.T||0,A:m.A||0,btd:Math.max(0,(m.T||0)-(m.A||0))};
  }catch(e){return null}
 }
 function ageDays(){try{return Math.max(0,Math.round((Date.now()-new Date(D.asof+'T00:00:00Z'))/864e5))}catch(e){return 0}}
@@ -4735,7 +4735,8 @@ function ring(p,val,lab,tip,solid){
 }
 function renderFoot(){
  const K=kpi();if(!K){$('sxFt').innerHTML='';return}
- $('sxFt').innerHTML=ring(1,fmR(K.today),'Billing','Billing on '+K.dd+' (NSV incl GST, latest billed day)',0)+ring(1,fmR(K.col),'Collection',K.mon+' receipts in the account-balance ledger',0)+ring(K.ach/100,K.ach.toFixed(0)+'%','Achieved',K.mon+' achievement against plan',1);
+ const T=K.T,pc=v=>T>0?Math.max(0,Math.min(1,v/T)):0;
+ $('sxFt').innerHTML=ring(1,fmR(K.T),'Plan',K.mon+' plan (target)',1)+ring(pc(K.A),fmR(K.A),'MTD Ach',K.mon+' achieved till '+K.dd+' (NSV incl GST)',1)+ring(K.ach/100,K.ach.toFixed(0)+'%','Ach %',K.mon+' achievement against plan',1)+ring(pc(K.btd),fmR(K.btd),'BTD Req',K.mon+' balance to do: plan minus MTD achieved',1);
 }
 function renderHead(){
  const a=window.__AUTH||{},nm=a.name||a.id||'User';
@@ -5561,7 +5562,7 @@ html:root body #brand.brand{background:radial-gradient(420px 380px at 20% 30%,rg
 .hx-seg{display:flex;background:rgba(255,255,255,.05);border-radius:14px;padding:3px;margin:4px 0}.hx-seg button{flex:1;border:0;background:none;color:#94A3B8;font:600 12px Inter,sans-serif;padding:7px 0;border-radius:11px;transition:.3s}.hx-seg button.on{background:#3B82F6;color:#fff;box-shadow:0 4px 14px rgba(59,130,246,.5)}
 .hx-sw{width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:.3s}.hx-sw u{position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.3s}.hx-sw.on{background:#3B82F6}.hx-sw.on u{left:17px}
 #sbx .hx-ibt [hidden]{display:none!important}#sbx .hx-dock{flex:none;display:flex!important;flex-direction:row!important;border:0!important;justify-content:space-between;gap:2px;margin:6px 14px 16px;padding:12px 10px 10px;border-radius:28px;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px rgba(0,0,0,.4)}
-.hx-rg{flex:1;display:flex;flex-direction:column;align-items:center;gap:0}.hx-rg svg{filter:drop-shadow(0 0 7px rgba(59,130,246,.45));overflow:visible}.hx-rg span{font:600 9px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#94A3B8;margin-top:1px}
+.hx-rg{flex:1;display:flex;flex-direction:column;align-items:center;gap:0}.hx-rg svg{filter:drop-shadow(0 0 7px rgba(59,130,246,.45));overflow:visible}.sx-foot .hx-rg{min-width:0}.sx-foot .hx-rg svg{width:100%;max-width:58px;height:auto}.sx-foot .hx-rg text{font-size:11px}.hx-rg span{white-space:nowrap;font:600 8.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;margin-top:1px}
 @media(prefers-reduced-motion:reduce){.hx-in::before,.hx-in::after,.hx-n.open .hx-box,.hx-n.open .hx-orb{animation:none!important}}
 @media(max-height:800px){#sbx .hx-av{margin-top:12px;width:48px;height:48px}#sbx .hx-top{padding-top:14px}.hx-pgi{min-height:30px;padding:4px 12px}#sbx .hx-h{height:40px}.hx-orb{top:20px}}
 }</style></body></html>
