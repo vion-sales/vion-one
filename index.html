@@ -4664,7 +4664,7 @@ function kpi(){
 function ageDays(){try{return Math.max(0,Math.round((Date.now()-new Date(D.asof+'T00:00:00Z'))/864e5))}catch(e){return 0}}
 function secOpen(k,hasActive){if(q)return true;if(k in OPEN)return !!OPEN[k];return hasActive||k==='Performance'}
 
-const NODES=[{id:'dash',t:'Dashboard',pg:['score']},{id:'perf',t:'Performance',pg:['psales','bkt','team']},{id:'plan',t:'Planning',pg:['plan','dplan','scheme','schemeerk','order']},{id:'dist',t:'Distribution',pg:['d360','custs','indmap','jcp']},{id:'anl',t:'Analytics',pg:['prods','cat','solar']},{id:'rep',t:'Reports',pg:['acbal','docs','mnre','smat']}];
+const NODES=[{id:'dash',t:'Dashboard',pg:['score']},{id:'perf',t:'Performance',pg:['psales','bkt','team']},{id:'plan',t:'Planning',pg:['plan','dplan','scheme','schemeerk','slabi','order']},{id:'dist',t:'Distribution',pg:['d360','custs','indmap','jcp']},{id:'anl',t:'Analytics',pg:['prods','cat','solar']},{id:'rep',t:'Reports',pg:['acbal','docs','mnre','smat']}];
 let EXP=null;
 function nodeList(){
  menu=readMenu();const all=menu.flatMap(s=>s.items),used=new Set(),out=[];
@@ -4973,6 +4973,207 @@ document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='dpA'){dpA=e.target.value;build()}});
 const _r=render;render=function(){try{reg()}catch(e){console.error('p38 reg',e)}const r=_r.apply(this,arguments);try{build()}catch(e){console.error('p38',e)}return r};
 try{if(reg())render()}catch(e){console.error('p38',e)}
+})();
+
+
+
+
+/* ===== p41: VION Slab Intelligence — distributor slab gap tracker. Slabs come from the VION Order Planning sheet (D.price: erk, bat, flat, scheme) and D.slabs/D.pay (PowerDrive); billed volume from the invoice lines (D.ln); planned volume from the order plan (D.plan). Works for any month. ===== */
+(function(){
+const PG='slabi';
+const FAMS=[['bat','Battery slab','बैटरी स्लैब'],['erk','ERK slab','ERK स्लैब'],['ersc','ERK scheme Nov-Mar','ERK स्कीम नव-मार्च'],['pd','PowerDrive Jul-Dec','पावरड्राइव जुलाई-दिसं']];
+const ST={ach:['🟢','Slab achieved','स्लैब मिला','#16A34A'],plan:['🔵','Order plan sufficient','प्लान पर्याप्त','#3B82F6'],near:['🟡','Near next slab','अगले स्लैब के पास','#F59E0B'],risk:['🔴','Slab at risk','स्लैब जोखिम में','#DC2626'],none:['⚫','No billing yet','अभी बिलिंग नहीं','#64748B']};
+const ORD={near:0,risk:1,plan:2,ach:3,none:4};
+const NAMES={erk51:'VION LFP EK 51105',erk64:'VION LFP EK 64105',b12160:'VION LFP 12160',b12240:'VION LFP 12240',b12320:'VION LFP 12320',b25160:'VION LFP 25160',ps1:'VION PowerStack 1.0 (W)',ps2:'VION PowerStack 2.0 (W)',ress100:'RESS 51V 100 AH',ress300:'RESS 51V 300 AH',x5:'Other 5kWh+ pack'};
+const FSET={bat:['b12160','b12240','b12320','b25160'],erk:['erk51','erk64'],ersc:['erk51'],pd:['b12160','b12240','b12320','b25160','erk51','erk64','ps1','ps2','ress100','ress300','x5']};
+const DEFP={bat:'b12160',erk:'erk51',ersc:'erk51',pd:'b12160'};
+const PDF={erk51:2,ress100:2};
+const USEPLAN=false;
+let sM=null,sF='bat',sSt='all',sS='all',sA='all',sQ='',sO='gap';
+let LNI={},PR={},PRATE={};
+const pkOf=l=>{const n=String(l.m||'');if(/charger|chg/i.test(n)||/ERK Charger/i.test(String(l.s||'')))return null;
+ if(/ek\s?51105|erk 51\.2v 105/i.test(n))return 'erk51';if(/ek\s?64105/i.test(n))return 'erk64';
+ if(/12160/.test(n))return 'b12160';if(/12240/.test(n))return 'b12240';if(/12320/.test(n))return 'b12320';if(/25160/.test(n))return 'b25160';
+ if(/power ?stack 1\.0/i.test(n))return 'ps1';if(/power ?stack 2\.0/i.test(n))return 'ps2';
+ if(/ress 51v 100/i.test(n))return 'ress100';if(/ress 51v 300/i.test(n))return 'ress300';
+ return String(l.s||'')==='5kWh+'?'x5':null};
+const pkName=n=>pkOf({m:n,s:''});
+const mi=k=>D.mkeys.indexOf(k);
+const mlabel=k=>{const i=mi(k);return i>=0?D.months[i]:k};
+const curM=()=>D.mstart.slice(0,7);
+function levels(f){
+ if(f==='bat')return D.price.bat.map(s=>({lo:s[0],v:s[2],m:0}));
+ if(f==='erk')return D.price.erk.map(s=>({lo:s[0],v:s[2],m:0}));
+ if(f==='ersc')return D.price.scheme.slabs.map(s=>({lo:s[0],v:s[1],m:1,per:s[2]}));
+ const sl=D.slabs||[300,500,700],pay=D.pay||[];return sl.map((x,i)=>({lo:x,v:pay[i]||0,m:1}));
+}
+function earned(lv,u){if(u<=0)return 0;let c=null;for(const s of lv)if(u>=s.lo)c=s;if(!c)return 0;return c.m?c.v:c.v*u}
+function rng(f,M){
+ const SC=D.price.scheme;
+ if(f==='ersc')return ml=>ml>=SC.from.slice(0,7)&&ml<=M&&ml<=SC.to.slice(0,7);
+ if(f==='pd')return ml=>ml>='2026-07'&&ml<=M&&ml<='2026-12';
+ return ml=>ml===M;
+}
+const unitsOf=(f,l,k)=>{const q=+l.q||0;if(f==='pd')return q>0?q*(PDF[k]||1):0;return q};
+function planBy(code){const r=PR[code],o={};if(!r)return o;D.plan.prods.forEach((p,i)=>{const k=pkOf({m:p.n,s:''});const q=+(r.q[i]||0);if(k&&q>0)o[k]=(o[k]||0)+q});return o}
+function calc(d,f,M){
+ const L=LNI[d.code]||[],inr=rng(f,M),set=FSET[f],lv=levels(f);
+ let B=0;const by={},mon={};
+ L.forEach(l=>{const k=pkOf(l);if(!k||set.indexOf(k)<0)return;const ml=String(l.d).slice(0,7);if(inr(ml)){const u=unitsOf(f,l,k);B+=u;by[k]=(by[k]||0)+u}});
+ if(f==='pd'&&M>=D.asof.slice(0,7))B=+d.units||0;
+ B=Math.max(0,B);
+ const isPM=USEPLAN&&D.plan&&M===D.plan.m,pl=isPM?planBy(d.code):{},rem={};let R=0;
+ if(isPM){const bm={};L.forEach(l=>{const k=pkOf(l);if(k&&String(l.d).slice(0,7)===M)bm[k]=(bm[k]||0)+(+l.q||0)});
+  Object.keys(pl).forEach(k=>{if(set.indexOf(k)<0)return;const r=Math.max(0,pl[k]-Math.max(0,bm[k]||0));if(r>0){rem[k]=r;R+=r*(f==='pd'?(PDF[k]||1):1)}})}
+ const P=B+R;let cur=-1;lv.forEach((s,i)=>{if(B>=s.lo)cur=i});
+ const nx=lv.find(s=>s.lo>B),nxP=lv.find(s=>s.lo>P),top=!nx;
+ const gapNow=nx?nx.lo-B:0,gapPlan=nx?Math.max(0,nx.lo-P):0;
+ let st;
+ if(top)st='ach';else if(B<=0&&R<=0)st='none';else if(P>=nx.lo)st='plan';else if(gapPlan<=Math.max(2,Math.ceil(nx.lo*.2)))st='near';else st='risk';
+ const eB=earned(lv,B),eP=earned(lv,P),extra=nxP?earned(lv,nxP.lo)-eP:0;
+ // history for products and suggestion
+ const hist={};L.forEach(l=>{const k=pkOf(l);if(k&&set.indexOf(k)>=0&&k!=='x5'){const q=+l.q||0;if(q>0)hist[k]=(hist[k]||0)+q}});
+ let sg=DEFP[f],bq=-1;Object.keys(hist).forEach(k=>{if(hist[k]>bq){bq=hist[k];sg=k}});
+ const need=st==='near'||st==='risk'?gapPlan:0,rate=PRATE[sg]||0;
+ // last month (monthly slabs only)
+ let pB=null,pRate=null;if(f==='bat'||f==='erk'){const i=mi(M);if(i>0){const pm=D.mkeys[i-1];pB=0;L.forEach(l=>{const k=pkOf(l);if(k&&set.indexOf(k)>=0&&String(l.d).slice(0,7)===pm)pB+=(+l.q||0)});const c=lv.filter(s=>pB>=s.lo).pop();pRate=c?c.v:0}}
+ const cr=cur>=0?lv[cur].v:0;
+ const mly=f==='bat'||f==='erk';let btdCur=0,amtCur=0,nx2=null,curLo=null,curHi=null;
+ if(cur>=0){curLo=lv[cur].lo;const h=lv[cur+1]?lv[cur+1].lo-1:null;curHi=h;if(mly&&h!==null){btdCur=h-B;amtCur=btdCur*cr}nx2=lv[cur+1]||null}
+ else{btdCur=lv[0].lo-B;amtCur=earned(lv,lv[0].lo);nx2=lv[1]||null}
+ const btdNext=nx2?nx2.lo-B:0,amtNext=nx2?earned(lv,nx2.lo)-eB:0;
+ return {d,f,B,R,P,by,rem,cur,curV:cr,mly,btdCur,amtCur,nx2,btdNext,amtNext,curLo,curHi,nx,nxP,top,gapNow,gapPlan,st,eB,eP,extra,sg,need,opp:need*rate,pB,pRate,lose:pRate!==null&&pRate>cr,pct:nx?Math.min(100,B/nx.lo*100):100,lv}
+}
+const fI=v=>f0(Math.round(v));
+const money=v=>{v=Math.round(v);return '₹'+(Math.abs(v)>=1e5?(v/1e5).toFixed(2)+' L':v.toLocaleString('en-IN'))};
+function rows(){
+ const M=sM,f=sF,out=[];
+ D.dist.filter(d=>d.code&&(scope==='All'||d.asm===scope)).forEach(d=>{
+  if(sS!=='all'&&(d.state||'')!==sS)return;if(sA!=='all'&&d.asm!==sA)return;
+  if(sQ&&(d.name+' '+d.code).toLowerCase().indexOf(sQ.toLowerCase())<0)return;
+  out.push(calc(d,f,M))});
+ const key=r=>r.st==='none'?1e9:r.st==='ach'?1e8:r.st==='plan'?1e7:r.gapPlan;
+ if(sO==='opp')out.sort((a,b)=>(b.opp+b.extra)-(a.opp+a.extra));else out.sort((a,b)=>key(a)-key(b)||b.B-a.B);
+ return out;
+}
+function monthSeries(d,f){
+ const L=LNI[d.code]||[],set=FSET[f];return D.mkeys.map(m=>{let u=0;L.forEach(l=>{const k=pkOf(l);if(k&&set.indexOf(k)>=0&&String(l.d).slice(0,7)===m)u+=unitsOf(f,l,k)});return u})}
+function css(){if(document.getElementById('p41css'))return;const c=document.createElement('style');c.id='p41css';c.textContent=`
+.p41 .sl-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:4px 18px 10px}
+.p41 .sl-top label{display:flex;flex-direction:column;gap:3px;font:600 11px var(--body,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.p41 select,.p41 input[type=text]{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:9px;padding:8px 10px;font:600 13px var(--body,inherit);min-width:130px}
+.p41 .sl-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px}
+.p41 .sl-tabs button,.p41 .sl-so button{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 14px;font:600 12.5px var(--body,inherit);cursor:pointer}
+.p41 .sl-tabs button.on,.p41 .sl-so button.on{background:linear-gradient(135deg,#2563EB,#06b6d4);color:#fff;border-color:transparent}
+.p41 .sl-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0 18px 14px}
+.p41 .sl-k>button,.p41 .sl-k>div{text-align:left;border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:14px;padding:12px 14px;cursor:default;font-family:inherit;border-left:4px solid var(--c,#64748B)}
+.p41 .sl-k>button{cursor:pointer}.p41 .sl-k>button.on{outline:2px solid var(--c);outline-offset:1px}
+.p41 .sl-k small{display:block;font:600 11px var(--body,inherit);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.p41 .sl-k b{display:block;font:700 24px var(--disp,inherit);margin-top:2px;color:var(--hi,var(--txt))}
+.p41 .sl-k i{font-style:normal;font-size:11.5px;color:var(--txt2,var(--mut))}
+.p41 .sl-n{margin:0 18px 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#3B82F6 10%,transparent);border:1px solid color-mix(in srgb,#3B82F6 30%,transparent);font-size:12.5px;color:var(--txt2,var(--txt))}
+.p41 .sl-h{padding:12px 18px 4px;font:700 14px var(--body,inherit);color:var(--hi,var(--txt))}.p41 .sl-h small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.p41 .abs{overflow-x:auto;padding:0 18px 12px}.p41 table{width:100%;border-collapse:collapse;font-size:12.5px}
+.p41 th{background:var(--card2,rgba(255,255,255,.06));color:var(--txt2,var(--txt));text-align:left;padding:8px 9px;font:600 11px var(--body,inherit);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;position:sticky;top:0}
+.p41 td{padding:8px 9px;border-bottom:1px solid var(--line2);vertical-align:top}.p41 td.n,.p41 th.n{text-align:right;font-variant-numeric:tabular-nums}
+.p41 td small{display:block;color:var(--mut);font-size:11px;margin-top:1px}
+.p41 .sl-pill{display:inline-block;padding:3px 10px;border-radius:999px;font:700 11.5px var(--body,inherit);color:#fff;background:var(--c);white-space:nowrap}
+.p41 .sl-bar{height:7px;border-radius:5px;background:var(--line2);min-width:70px;overflow:hidden}.p41 .sl-bar i{display:block;height:100%;background:var(--c)}
+.p41 .sl-lose{color:#DC2626;font-weight:700}.p41 .sl-ok{color:#16A34A;font-weight:700}
+.p41 .sl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:0 18px 14px}.p41 .sl-two .abs{padding:0}
+.p41 .sl-two h4{margin:0 0 6px;font:700 13px var(--body,inherit);color:var(--hi,var(--txt))}
+.p41 .sl-so{display:flex;gap:6px;padding:0 18px 10px}
+@media(max-width:700px){.p41 .sl-top,.p41 .sl-tabs,.p41 .sl-k,.p41 .abs,.p41 .sl-two{padding-left:12px;padding-right:12px}}
+`;document.head.appendChild(c)}
+function pill(s){const x=ST[s];return `<span class="sl-pill" style="--c:${x[3]}">${x[0]} ${tt(x[1],x[2])}</span>`}
+function action(r){
+ const nm=NAMES[r.sg]||r.sg;
+ if(r.st==='ach')return tt('Maintain volume','वॉल्यूम बनाए रखें');
+ if(r.st==='none')return tt('Create an order plan','ऑर्डर प्लान बनाएँ');
+ if(r.st==='plan')return tt('Bill the planned '+fI(r.R)+' units','प्लान के '+fI(r.R)+' यूनिट बिल करें');
+ return tt('Add '+fI(r.gapPlan)+' × '+nm,fI(r.gapPlan)+' × '+nm+' जोड़ें');
+}
+function body(){
+ const M=sM,f=sF,isPM=D.plan&&M===D.plan.m,lv=levels(f),unit=f==='pd'||f==='ersc'?tt('units','यूनिट'):tt('units','यूनिट');
+ const all=rows(),cnt={};Object.keys(ST).forEach(k=>cnt[k]=0);all.forEach(r=>cnt[r.st]++);
+ const list=sSt==='all'?all:all.filter(r=>r.st===sSt);
+ const gap=sum(all.filter(r=>r.st==='near'||r.st==='risk').map(r=>r.gapPlan)),opp=sum(all.map(r=>r.opp)),ext=sum(all.filter(r=>r.st==='near'||r.st==='risk').map(r=>r.extra));
+ const states=[...new Set(D.dist.filter(d=>d.code&&d.state).map(d=>d.state))].sort(),asms=[...new Set(D.dist.filter(d=>d.code&&(scope==='All'||d.asm===scope)).map(d=>d.asm))].sort();
+ const top=`<div class="sl-top"><label>${tt('Month','माह')}<select id="slM">${D.mkeys.map((k,i)=>`<option value="${k}"${k===M?' selected':''}>${esc(D.months[i])}${k===curM()?' · '+tt('current','चालू'):''}</option>`).join('')}</select></label>
+ <label>${tt('State','राज्य')}<select id="slS"><option value="all">${tt('All','सभी')}</option>${states.map(x=>`<option${x===sS?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <label>ASM<select id="slA"><option value="all">${tt('All','सभी')}</option>${asms.map(x=>`<option${x===sA?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+ <label>${tt('Distributor','डिस्ट्रीब्यूटर')}<input type="text" id="slQ" value="${esc(sQ)}" placeholder="${tt('name or code, press Enter','नाम या कोड, Enter दबाएँ')}"></label></div>`;
+ const tabs=`<div class="sl-tabs">${FAMS.map(x=>`<button type="button" data-slf="${x[0]}" class="${x[0]===f?'on':''}">${tt(x[1],x[2])}</button>`).join('')}</div>`;
+ const slabTxt=f==='bat'||f==='erk'?lv.map((s,i)=>{const nx=lv[i+1];return (nx?s.lo+'–'+(nx.lo-1):s.lo+'+')+': ₹'+f0(s.v)+'/unit'}).join(' · '):lv.map(s=>s.lo+' → '+money(s.v)).join(' · ');
+ const srcTxt=f==='bat'?tt('Battery slab (VION Order Planning sheet): per-unit discount on the combined quantity of LFP 12160, 12240, 12320 and 25160 in the month. ','बैटरी स्लैब (VION Order Planning शीट)।'):f==='erk'?tt('ERK slab (VION Order Planning sheet): per-unit discount on 51.2V and 64V batteries together in the month; chargers excluded. ','ERK स्लैब।'):f==='ersc'?tt('ERK scheme (51.2V batteries, '+D.price.scheme.from+' to '+D.price.scheme.to+'): payout on cumulative units; 64V and chargers not counted. ','ERK स्कीम।'):tt('PowerDrive scheme Jul-Dec 2026: cumulative points, credit notes not counted, ERK 51.2V and RESS 51V 100Ah count 2 each. ','पावरड्राइव स्कीम।');
+ const note=`<div class="sl-n"><b>${tt('Slabs','स्लैब')}:</b> ${slabTxt}<br>${srcTxt}${tt('Based on confirmed billing only (net of credit notes); the order plan is not used. BTD = balance to do in units; Amount losing = incentive not earned yet.','केवल पुष्ट बिलिंग पर आधारित; ऑर्डर प्लान उपयोग नहीं। BTD = बाकी यूनिट; Amount losing = अभी न मिला इंसेंटिव।')}</div>`;
+ const kp=Object.keys(ST).filter(k=>USEPLAN||k!=='plan').map(k=>`<button type="button" data-slst="${k}" class="${sSt===k?'on':''}" style="--c:${ST[k][3]}"><small>${ST[k][0]} ${tt(ST[k][1],ST[k][2])}</small><b>${cnt[k]}</b><i>${tt('distributors','डिस्ट्रीब्यूटर')}</i></button>`).join('')
+  +`<div style="--c:#8B5CF6"><small>${tt('Units to next slab','अगले स्लैब तक यूनिट')}</small><b>${fI(gap)}</b><i>${tt('balance to do, all short distributors','सभी कम वाले डिस्ट्रीब्यूटर')}</i></div><div style="--c:#06B6D4"><small>${tt('Business opportunity','बिज़नेस अवसर')}</small><b>${money(opp)}</b><i>${tt('basic price, ex-GST','बेसिक प्राइस, GST के बिना')}</i></div><div style="--c:#F59E0B"><small>${tt('Incentive at stake','दांव पर इंसेंटिव')}</small><b>${money(ext)}</b><i>${tt('extra if next slab is reached','अगला स्लैब मिलने पर अतिरिक्त')}</i></div>`;
+ const monthly=f==='bat'||f==='erk';
+ const pcols=monthly?FSET[f].filter(k=>k!=='x5'):[];
+ const sub=f==='pd'?tt('points','पॉइंट'):unit;
+ const hd=`<tr><th>#</th><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th>ASM</th>${pcols.map(k=>`<th class="n">${esc((NAMES[k]||k).replace('VION ',''))}<br><small>MTD</small></th>`).join('')}<th class="n">${tt(monthly?'MTD volume':'Volume (cum.)','MTD वॉल्यूम')}</th><th>${tt('Current slab','मौजूदा स्लैब')}</th><th class="n">${tt('BTD in current slab','मौजूदा स्लैब में BTD')}</th><th class="n">${tt('Amount losing','गंवा रहे')}</th><th>${tt('Next slab','अगला स्लैब')}</th><th class="n">${tt('BTD to next slab','अगले स्लैब तक BTD')}</th><th class="n">${tt('Amount losing','गंवा रहे')}</th><th>${tt('Progress','प्रगति')}</th><th>${tt('Status','स्थिति')}</th>${monthly?`<th>${tt('Vs last month','पिछले माह से')}</th>`:''}<th>${tt('Action','कार्रवाई')}</th></tr>`;
+ const prodTxt=r=>{const ks=Object.keys(r.by).filter(k=>r.by[k]);return ks.map(k=>`${esc(NAMES[k]||k)}: ${fI(r.by[k])}`).join(' · ')};
+ const slabName=(lvl,lo,hi,mly)=>mly?lo+(hi!==null&&hi!==undefined?'–'+hi:'+')+' · ₹'+f0(lvl)+'/'+tt('unit','यूनिट'):lo+' '+sub+' → '+money(lvl);
+ const tr=list.map((r,i)=>{
+  const curTxt=r.cur>=0?'✔ '+slabName(r.curV,r.curLo,r.curHi,r.mly):`<span style="color:var(--mut)">${tt('Below slab 1','स्लैब 1 से नीचे')}</span>`;
+  const btdC=r.cur>=0?(r.mly&&r.curHi!==null?fI(r.btdCur):'–'):fI(r.btdCur);
+  const amtC=r.amtCur>0?`<span class="sl-lose">${money(r.amtCur)}</span>`:'–';
+  const nxTxt=r.nx2?slabName(r.nx2.v,r.nx2.lo,r.nx2.lo+0,r.mly).replace(/–\d+/,'+'):tt('Top slab reached','टॉप स्लैब मिला');
+  const btdN=r.nx2?`<b>${fI(r.btdNext)}</b>`:'–';
+  const amtN=r.nx2&&r.amtNext>0?`<span class="sl-lose">${money(r.amtNext)}</span>`:'–';
+  const loseTxt=r.pB===null?'':r.lose?`<span class="sl-lose">⬇ ${tt('Losing','घाटा')} ₹${f0(r.pRate)}→₹${f0(r.curV)}</span><small>${tt('last month','पिछला माह')} ${fI(r.pB)} ${unit}</small>`:r.pB>0?`<span class="sl-ok">${tt('Holding','बरकरार')}</span><small>${tt('last month','पिछला माह')} ${fI(r.pB)} ${unit}</small>`:'<small>–</small>';
+  return `<tr><td>${i+1}</td><td><b>${esc(r.d.name)}</b><small>${esc(r.d.code)} · ${esc(r.d.state||'')}</small>${monthly?'':`<small>${prodTxt(r)}</small>`}</td><td>${esc(r.d.asm)}</td>${pcols.map(k=>`<td class="n">${r.by[k]?fI(r.by[k]):'–'}</td>`).join('')}<td class="n"><b>${fI(r.B)}</b></td><td>${curTxt}</td><td class="n">${btdC}</td><td class="n">${amtC}</td><td>${nxTxt}</td><td class="n">${btdN}</td><td class="n">${amtN}</td><td><div class="sl-bar" style="--c:${ST[r.st][3]}"><i style="width:${r.pct.toFixed(0)}%"></i></div><small>${r.pct.toFixed(0)}% ${tt('of next','अगले का')}</small></td><td>${pill(r.st)}</td>${monthly?`<td>${loseTxt}</td>`:''}<td>${esc(action(r))}</td></tr>`}).join('');
+ const main=`<div class="sl-h">${tt('Distributor slab performance and next slab gap','डिस्ट्रीब्यूटर स्लैब प्रदर्शन और अगला स्लैब गैप')}<small>${list.length} ${tt('distributors','डिस्ट्रीब्यूटर')} · ${tt('lowest additional volume first','सबसे कम अतिरिक्त वॉल्यूम पहले')}</small></div>
+ <div class="sl-so"><button type="button" data-slso="gap" class="${sO==='gap'?'on':''}">${tt('Lowest gap first','सबसे कम गैप पहले')}</button><button type="button" data-slso="opp" class="${sO==='opp'?'on':''}">${tt('Highest opportunity first','सबसे बड़ा अवसर पहले')}</button></div>
+ <div class="abs"><table><thead>${hd}</thead><tbody>${tr||`<tr><td colspan="20" style="color:var(--mut)">${tt('No distributors match these filters.','इन फ़िल्टर से कोई डिस्ट्रीब्यूटर नहीं।')}</td></tr>`}</tbody></table></div>`;
+ // priority actions
+ const act=all.filter(r=>r.st==='near'||r.st==='risk');
+ const prio=r=>r.st==='near'?'HIGH':r.gapPlan<=(r.nx?r.nx.lo*.5:0)?'MEDIUM':'LOW';
+ const pr=act.slice(0,12).map(r=>`<tr><td><b>${esc(r.d.name)}</b><small>${esc(r.d.asm)}</small></td><td class="n">${fI(r.B)}</td><td class="n">${r.nx.lo}</td><td class="n"><b>${fI(r.gapPlan)}</b></td><td>${esc(NAMES[r.sg]||r.sg)}</td><td><span class="sl-pill" style="--c:${prio(r)==='HIGH'?'#DC2626':prio(r)==='MEDIUM'?'#F59E0B':'#64748B'}">${prio(r)}</span></td></tr>`).join('');
+ const act2=act.slice().sort((a,b)=>(b.opp+b.extra)-(a.opp+a.extra)).slice(0,12).map(r=>`<tr><td><b>${esc(r.d.name)}</b><small>${esc(r.d.asm)}</small></td><td class="n">${fI(r.gapPlan)}</td><td class="n">${money(r.opp)}</td><td class="n">${money(r.extra)}</td></tr>`).join('');
+ const two=`<div class="sl-two"><div><h4>${tt('Priority action list: lowest additional volume','प्राथमिकता सूची: सबसे कम अतिरिक्त वॉल्यूम')}</h4><div class="abs"><table><thead><tr><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th class="n">${tt('MTD','MTD')}</th><th class="n">${tt('Next slab','अगला स्लैब')}</th><th class="n">${tt('Add','जोड़ें')}</th><th>${tt('Suggested product','सुझाया प्रोडक्ट')}</th><th>${tt('Priority','प्राथमिकता')}</th></tr></thead><tbody>${pr||`<tr><td colspan="6" style="color:var(--mut)">${tt('No distributor is short of a slab.','कोई डिस्ट्रीब्यूटर स्लैब से पीछे नहीं।')}</td></tr>`}</tbody></table></div></div>
+ <div><h4>${tt('Highest business opportunity','सबसे बड़ा बिज़नेस अवसर')}</h4><div class="abs"><table><thead><tr><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th class="n">${tt('Add units','यूनिट जोड़ें')}</th><th class="n">${tt('Billing opportunity','बिलिंग अवसर')}</th><th class="n">${tt('Extra incentive','अतिरिक्त इंसेंटिव')}</th></tr></thead><tbody>${act2||`<tr><td colspan="4" style="color:var(--mut)">–</td></tr>`}</tbody></table></div></div></div>`;
+ // product-wise shortfall
+ const keys=FSET[f].filter(k=>k!=='x5'),pw=keys.map(k=>{const bl=sum(all.map(r=>r.by[k]||0)),pl=sum(all.map(r=>r.rem[k]||0)),sh=act.filter(r=>r.sg===k),q=sum(sh.map(r=>r.need));return `<tr><td><b>${esc(NAMES[k])}</b></td><td class="n">${fI(bl)}</td><td class="n">${sh.length}</td><td class="n"><b>${fI(q)}</b></td></tr>`}).join('');
+ const prodT=`<div class="sl-h">${tt('Product-wise volume and shortfall','प्रोडक्ट-वार वॉल्यूम और कमी')}<small>${tt('Combined-volume schemes: any eligible product below can close a distributor gap; the suggestion is each distributor\'s own best-selling eligible product.','कंबाइंड स्कीम: नीचे का कोई भी योग्य प्रोडक्ट गैप भर सकता है।')}</small></div><div class="abs"><table><thead><tr><th>${tt('Eligible product','योग्य प्रोडक्ट')}</th><th class="n">${tt('Billed','बिल')}</th><th class="n">${tt('Distributors to push','पुश करने वाले')}</th><th class="n">${tt('Suggested extra units','सुझाए अतिरिक्त यूनिट')}</th></tr></thead><tbody>${pw}</tbody></table></div>`;
+ // month history
+ const ms=D.mkeys,hr=all.map(r=>({r,s:monthSeries(r.d,f)})).filter(x=>x.s.some(v=>v!==0)).sort((a,b)=>sum(b.s)-sum(a.s));
+ const hist=`<div class="sl-h">${tt('Month-wise history','माह-वार इतिहास')}<small>${tt(monthly?'Units in the slab family each month':'Units / points contributed each month','हर माह के यूनिट')}${tt(' · selected month highlighted',' · चुना माह हाइलाइट')}</small></div><div class="abs"><table><thead><tr><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th>${ms.map((k,i)=>`<th class="n"${k===M?' style="color:#06B6D4"':''}>${esc(D.months[i])}</th>`).join('')}<th class="n">${tt('Total','कुल')}</th></tr></thead><tbody>${hr.map(x=>`<tr><td><b>${esc(x.r.d.name)}</b></td>${x.s.map((v,i)=>`<td class="n"${ms[i]===M?' style="background:color-mix(in srgb,#06B6D4 14%,transparent)"':''}>${v?fI(v):'–'}</td>`).join('')}<td class="n"><b>${fI(sum(x.s))}</b></td></tr>`).join('')||`<tr><td colspan="${ms.length+2}" style="color:var(--mut)">–</td></tr>`}</tbody></table></div>`;
+ // data checks
+ const codes=new Set(D.dist.filter(d=>d.code).map(d=>d.code)),unk=new Set(),unmatchedPlan=D.plan.rows.filter(r=>!r.c||!codes.has(r.c)),other=new Set();
+ (D.ln||[]).forEach(l=>{if(!codes.has(l.c))unk.add(l.c);if(!pkOf(l)&&!/charger|chg/i.test(String(l.m||'')))other.add(l.m)});
+ const chk=`<div class="sl-n"><b>${tt('Data checks','डेटा जाँच')}:</b> ${unk.size} ${tt('billed codes are not in the distributor list','बिल किए गए कोड सूची में नहीं')} · ${other.size?tt('products outside every slab: ','किसी स्लैब से बाहर प्रोडक्ट: ')+[...other].slice(0,6).map(esc).join(', '):tt('every billed product is mapped','सभी बिल प्रोडक्ट मैप हैं')} · ${tt('data to','डेटा तक')} ${esc(D.asof)}</div>`;
+ return top+tabs+note+`<div class="sl-k">${kp}</div>`+main+two+prodT+hist+chk;
+}
+function reg(){
+ if(!(D&&D.plan&&D.price&&D.ln))return false;let ch=false;
+ if(!PAGES.some(z=>z[0]===PG)){const i=PAGES.findIndex(z=>z[0]==='schemeerk'),j=PAGES.findIndex(z=>z[0]==='scheme');const at=i>=0?i+1:j>=0?j+1:PAGES.length;PAGES.splice(at,0,[PG,'Slab Intelligence','स्लैब इंटेलिजेंस',PG]);PGOF['s-'+PG]=PG;IC[PG]='<path d="M3 20h18"/><path d="M5 20v-5h4v5"/><path d="M10 20v-9h4v9"/><path d="M15 20V6h4v14"/><path d="M16.5 3.5l1.5-1.5 1.5 1.5"/>';ch=true}
+ try{const g=GROUPS.find(x=>x[0]==='sch');if(g&&g[3].indexOf(PG)<0){g[3].push(PG);ch=true}}catch(e){}
+ return ch;
+}
+function build(){
+ const main=document.getElementById('main');if(!main||!D||!D.plan||!D.ln)return;
+ main.querySelectorAll('.p41').forEach(e=>e.remove());
+ if(!PAGES.some(z=>z[0]===PG))return;
+ LNI={};D.ln.forEach(l=>{(LNI[l.c]=LNI[l.c]||[]).push(l)});PR={};D.plan.rows.forEach(r=>{if(r.c)PR[r.c]=r});
+ PRATE={};D.plan.prods.forEach(p=>{const k=pkOf({m:p.n,s:''});if(k&&!PRATE[k])PRATE[k]=p.r});
+ if(!sM||mi(sM)<0)sM=curM();
+ css();
+ const n=String(PAGES.findIndex(z=>z[0]===PG)+1).padStart(2,'0');
+ const t=document.createElement('div');
+ t.innerHTML=`<section class="sec rvs p41 pgx" id="s-${PG}" data-pg="${PG}"><div class="rvh"><span class="n">${n}</span><h3>🏆 VION ${tt('SLAB INTELLIGENCE','स्लैब इंटेलिजेंस')}<small>${tt('Which distributors will miss their next slab, by how many units, and what to order to close it','कौन सा डिस्ट्रीब्यूटर अगला स्लैब चूकेगा, कितने यूनिट से, और क्या ऑर्डर करें')}</small></h3></div><div class="rvu"></div>${body()}</section>`;
+ main.appendChild(t.firstElementChild);
+ if(typeof applyPage==='function')applyPage();
+}
+document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
+ const a=T.closest('#s-slabi [data-slf]');if(a){sF=a.dataset.slf;sSt='all';build();return}
+ const b=T.closest('#s-slabi [data-slst]');if(b){sSt=sSt===b.dataset.slst?'all':b.dataset.slst;build();return}
+ const c=T.closest('#s-slabi [data-slso]');if(c){sO=c.dataset.slso;build();return}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
+ if(t.id==='slM'){sM=t.value;build()}else if(t.id==='slS'){sS=t.value;build()}else if(t.id==='slA'){sA=t.value;build()}else if(t.id==='slQ'){sQ=t.value.trim();build()}});
+const _r=render;render=function(){try{reg()}catch(e){console.error('p41 reg',e)}const r=_r.apply(this,arguments);try{build()}catch(e){console.error('p41',e)}return r};
+try{if(reg())render()}catch(e){console.error('p41',e)}
 })();
 </script>
 <script>
