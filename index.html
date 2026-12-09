@@ -5093,6 +5093,34 @@ try{if(reg())render()}catch(e){console.error('p38',e)}
 #vlog input:focus{outline:2px solid #facc15}
 #vlog .vgo{border-radius:12px;background:linear-gradient(135deg,#EBCB7A,#B8912F);color:#1a1204;font-weight:800;box-shadow:0 0 30px rgba(250,204,21,.4)}
 #vlog .vpw button{color:#facc15}
+/* aurora login */
+#vlog{background:#02050d;overflow:hidden}
+#vlog:before,#vlog:after{display:none}
+#vlog .vwmk{display:none}
+#vlog #vaur{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#vlog .vcard{max-width:372px;padding:30px 28px 24px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 30px 90px rgba(0,0,0,.5),0 0 80px rgba(80,230,200,.16);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);transition:box-shadow .8s,opacity .8s,transform .8s}
+#vlog .vbr .vphl{height:34px;box-shadow:0 0 22px rgba(120,240,220,.35)}
+#vlog .vwm,#vlog .vwm b{color:#fff;font-size:15px;letter-spacing:.16em}
+#vlog .vtg{background:linear-gradient(90deg,#7CF3D6,#A78BFA);-webkit-background-clip:text;background-clip:text}
+#vlog h1{font-size:26px;margin-top:4px}
+#vlog label{color:rgba(220,240,255,.78)}
+#vlog input{background:rgba(4,12,28,.55);border:1px solid rgba(255,255,255,.2);border-radius:12px;transition:border-color .3s,box-shadow .3s}
+#vlog input:focus{outline:0;border-color:#7CF3D6;box-shadow:0 0 0 3px rgba(124,243,214,.22)}
+#vlog .vpw button{color:#BFE9FF}
+#vlog .vgo{background:linear-gradient(135deg,#67E8C8,#7DB6FF 55%,#A78BFA);color:#04111f;box-shadow:0 10px 36px rgba(103,232,200,.35);transition:transform .2s,filter .2s}
+#vlog .vgo:hover:not([disabled]){transform:translateY(-1px);filter:brightness(1.08)}
+#vlog .verr{color:#FFC2B8}
+#vlog .vhelp,#vlog .vsub,#vlog .vlang{color:rgba(220,235,255,.72)}
+#vlog.storm .vcard{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 30px 90px rgba(0,0,0,.5),0 0 90px rgba(255,90,70,.35)}
+#vlog.shake .vcard{animation:vshk .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes vshk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+#vlog .vwel{position:fixed;inset:0;z-index:3;display:grid;place-content:center;text-align:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .7s;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.45)}
+#vlog .vwel b{font:700 clamp(26px,6vw,46px)/1.15 'Inter',system-ui,sans-serif;letter-spacing:.01em}
+#vlog .vwel span{font:600 13px 'Inter',sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+#vlog.won .vcard{opacity:0;transform:scale(.94) translateY(10px);pointer-events:none}
+#vlog.won .vwel{opacity:1}
+#vlog.out{opacity:0;transition:opacity .7s}
+@media (prefers-reduced-motion:reduce){#vlog.shake .vcard{animation:none}}
 #vadm{position:fixed;inset:0;z-index:2147482000;background:rgba(3,8,20,.62);display:grid;place-items:start center;overflow:auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
 #vadm .vbox{width:100%;max-width:860px;background:var(--card,#0F1B33);color:var(--fg,#E6ECF7);border:1px solid var(--line,rgba(148,163,184,.25));border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.4);font:14px 'Inter',system-ui,sans-serif}
 #vadm h2{margin:0;font:700 18px 'Inter',sans-serif;color:var(--hi,#fff)}#vadm h3{margin:22px 0 8px;font:600 14px 'Inter',sans-serif;color:var(--hi,#fff)}
@@ -5129,6 +5157,66 @@ try{if(reg())render()}catch(e){console.error('p38',e)}
    <p class="vhelp">${T('Forgot your password? Ask your Zonal Manager to reset it.','पासवर्ड भूल गए? अपने ज़ोनल मैनेजर से रीसेट करवाएँ।')}</p>
    <button type="button" class="vlang" id="vlang">${hi()?'English':'हिन्दी'}</button></form>`;
   document.body.appendChild(w);
+  /* ---- aurora scene (visual only; sign-in logic untouched) ---- */
+  const cv=document.createElement('canvas');cv.id='vaur';cv.setAttribute('aria-hidden','true');w.insertBefore(cv,w.firstChild);
+  const wel=document.createElement('div');wel.className='vwel';wel.setAttribute('aria-live','polite');w.appendChild(wel);
+  const MOODS={calm:{h:160,sp:40,top:280,k:2.1,sp2:1},storm:{h:6,sp:40,top:35,k:2.3,sp2:2.6},flood:{h:0,sp:360,top:200,k:3.3,sp2:1.6}};
+  let cur=Object.assign({},MOODS.calm),tgt=MOODS.calm,raf=0,alive=true,T0=0;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const cx=cv.getContext('2d'),off=document.createElement('canvas'),ox=off.getContext('2d');
+  let W=0,H=0,SH=0,ridge=[],ridge2=[],stars=[];
+  const rnd=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
+  function build(){
+   W=cv.width=Math.max(320,innerWidth);H=cv.height=Math.max(480,innerHeight);SH=Math.round(H*.66);
+   off.width=Math.ceil(W/5);off.height=Math.ceil(SH/5);
+   const mk=(n,amp,base,rough)=>{const p=[];let y=0;for(let i=0;i<=n;i++){y+=(rnd()-.5)*rough;y*=.93;p.push(base-amp*(Math.abs(Math.sin(i*.37+base))*.6+Math.abs(y)/rough*.9))}return p};
+   ridge=mk(90,SH*.2,SH*.9,SH*.18);ridge2=mk(70,SH*.11,SH*.93,SH*.1);
+   stars=Array.from({length:Math.round(W*SH/9000)},()=>({x:rnd()*W,y:rnd()*SH*.72,r:rnd()*1.2+.3,p:rnd()*6}));
+  }
+  const yAt=(r,x)=>{const f=x/W*(r.length-1),i=Math.min(r.length-2,Math.floor(f)),t=f-i;return r[i]*(1-t)+r[i+1]*t};
+  function sky(t){
+   ox.globalCompositeOperation='source-over';ox.fillStyle='#02050d';ox.fillRect(0,0,off.width,off.height);
+   ox.globalCompositeOperation='lighter';
+   const ow=off.width,oh=off.height,s=cur.sp2;
+   for(let x=0;x<ow;x++){
+    const u=x/ow,n=Math.sin(u*9+t*.35*s)+Math.sin(u*23-t*.6*s)*.6+Math.sin(u*47+t*.9*s)*.3;
+    const hgt=(.5+.22*n)*oh*(cur.k>3?1.1:1);if(hgt<4)continue;
+    const hue=cur.h+cur.sp*u+30*Math.sin(t*.4+u*5);
+    const ray=.55+.45*Math.sin(u*160+t*s*1.5+n);
+    const g=ox.createLinearGradient(0,oh*.86,0,oh*.86-hgt);
+    g.addColorStop(0,'hsla('+hue+',90%,62%,'+(.5*cur.k*ray).toFixed(3)+')');
+    g.addColorStop(.45,'hsla('+(hue*.8+cur.top*.2)+',85%,58%,'+(.28*cur.k*ray).toFixed(3)+')');
+    g.addColorStop(1,'hsla('+cur.top+',80%,60%,0)');
+    ox.fillStyle=g;ox.fillRect(x,oh*.86-hgt,1.3,hgt);
+   }
+  }
+  function draw(ts){
+   if(!alive)return;T0=T0||ts;const t=(reduce?0:(ts-T0)/1000)+12;
+   for(const k of ['h','sp','top','k','sp2'])cur[k]+=(tgt[k]-cur[k])*.1;
+   sky(t);
+   cx.globalCompositeOperation='source-over';cx.fillStyle='#02050d';cx.fillRect(0,0,W,H);
+   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+   cx.globalAlpha=1;cx.drawImage(off,0,0,W,SH);
+   cx.globalCompositeOperation='lighter';cx.globalAlpha=.55;cx.filter='blur(14px)';cx.drawImage(off,0,0,W,SH);cx.filter='none';
+   cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+   for(const s of stars){cx.fillStyle='rgba(255,255,255,'+(.35+.4*Math.sin(t*1.3+s.p)).toFixed(2)+')';cx.fillRect(s.x,s.y,s.r,s.r)}
+   const ridgePath=(r,fill)=>{cx.beginPath();cx.moveTo(0,SH);for(let x=0;x<=W;x+=6)cx.lineTo(x,yAt(r,x));cx.lineTo(W,SH);cx.closePath();cx.fillStyle=fill;cx.fill()};
+   let g=cx.createLinearGradient(0,SH*.55,0,SH);g.addColorStop(0,'#3a4458');g.addColorStop(1,'#0b101b');ridgePath(ridge,g);
+   g=cx.createLinearGradient(0,SH*.75,0,SH);g.addColorStop(0,'#232b3b');g.addColorStop(1,'#070a12');ridgePath(ridge2,g);
+   // water reflection: mirror the scene with a ripple
+   const wh=H-SH;
+   for(let y=0;y<wh;y+=2){const sy=SH-1-y*(SH*.9/wh);if(sy<0)break;const dx=Math.sin(y*.35+t*1.6)*(1+y*.045);
+    cx.globalAlpha=Math.max(.05,.55*(1-y/wh));cx.drawImage(cv,0,sy,W,1.4,dx,SH+y,W,2)}
+   cx.globalAlpha=1;g=cx.createLinearGradient(0,SH,0,H);g.addColorStop(0,'rgba(2,5,13,.15)');g.addColorStop(1,'rgba(2,5,13,.78)');cx.fillStyle=g;cx.fillRect(0,SH,W,wh);
+   if(cur.k>2.6){cx.globalCompositeOperation='lighter';g=cx.createRadialGradient(W/2,SH*.45,0,W/2,SH*.45,W*.55);g.addColorStop(0,'rgba(255,255,255,'+Math.min(.45,(cur.k-2.6)*.6)+')');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over'}
+   raf=requestAnimationFrame(draw);
+  }
+  build();raf=requestAnimationFrame(draw);
+  const onr=()=>{build()};addEventListener('resize',onr);
+  const stop=()=>{alive=false;cancelAnimationFrame(raf);removeEventListener('resize',onr)};
+  const mood=m=>{tgt=MOODS[m]};
+  const _rm=w.remove.bind(w);w.remove=()=>{stop();_rm()};
+  w.__mood=mood;
   const id=$('vid'),pw=$('vpw');id.focus();
   $('vshow').onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('vshow').textContent=s?T('Hide','छिपाएँ'):T('Show','दिखाएँ')};
   $('vlang').onclick=()=>{try{localStorage.setItem('vion-lang',JSON.stringify(hi()?'en':'hi'))}catch(e){}w.remove();showLogin()};
@@ -5137,8 +5225,11 @@ try{if(reg())render()}catch(e){console.error('p38',e)}
    if(Date.now()<wait){err.textContent=T('Too many tries. Wait a few seconds and try again.','बहुत बार गलत। कुछ सेकंड रुककर फिर कोशिश करें।');return}
    if(!id.value.trim()||!pw.value){err.textContent=T('Enter your login ID and password.','लॉगिन ID और पासवर्ड डालें।');return}
    const b=$('vgo');b.disabled=true;b.textContent=T('Checking…','जाँच हो रही है…');err.textContent='';
-   try{await signIn(id.value,pw.value);w.remove()}
-   catch(x){fails++;if(fails>=5){wait=Date.now()+30000;fails=0}
+   try{await signIn(id.value,pw.value);
+    try{const nm=((window.__AUTH&&window.__AUTH.name)||id.value||'').toString().trim().split(/\s+/)[0];wel.innerHTML='<b></b><span></span>';wel.firstChild.textContent=T('Welcome to the sky, ','आसमान में स्वागत है, ')+nm;wel.lastChild.textContent='PowerHive Sales Intelligence';w.classList.remove('storm');w.classList.add('won');w.__mood('flood');
+     await new Promise(r=>setTimeout(r,reduce?400:2100));w.classList.add('out');await new Promise(r=>setTimeout(r,650))}catch(_e){}
+    w.remove()}
+   catch(x){fails++;if(fails>=5){wait=Date.now()+30000;fails=0}w.classList.remove('shake');void w.offsetWidth;w.classList.add('storm','shake');w.__mood('storm');clearTimeout(w.__st);w.__st=setTimeout(()=>{w.classList.remove('storm','shake');w.__mood('calm')},2200);
     err.textContent=x&&x.net?T('Could not reach the server. Check your internet and try again.','सर्वर से जुड़ नहीं पाए। इंटरनेट देखें और फिर कोशिश करें।'):T('Login ID or password is not correct.','लॉगिन ID या पासवर्ड सही नहीं है।');
     b.disabled=false;b.textContent=T('Sign in','साइन इन');pw.select()}};
  }
