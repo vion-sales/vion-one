@@ -569,7 +569,7 @@ body.board #boardv{display:flex;flex-direction:column;position:fixed;inset:0;z-i
 /* ===== core: state, data, helpers ===== */
 const $=id=>document.getElementById(id);
 const EMBED=JSON.parse($('data').textContent);
-const HUPS_RX=/ikva|hups|inverter\s*1\.2|fusion/i;function tagHups(d){try{((d&&d.ln)||[]).forEach(l=>{if(HUPS_RX.test(String(l.m||'')+' '+String(l.s||'')))l.s='IKVA HUPS'})}catch(e){}return d}
+const HUPS_RX=/ikva|1\s?kva|hups|inverter\s*1\.2|fusion/i;function tagHups(d){try{((d&&d.ln)||[]).forEach(l=>{if(HUPS_RX.test(String(l.m||'')+' '+String(l.s||'')))l.s='IKVA HUPS'})}catch(e){}return d}
 tagHups(EMBED);
 let D=EMBED, PREV=null, lang='en', theme='dark', scope='All', per='T', mode='normal', page='score', growth=10, charts=[], C={}, ASMC={}, SRC='Published workbook (v8.4)';
 const NOPERSIST=/^vion-(cur|prev|src)$/;
