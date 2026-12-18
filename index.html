@@ -5300,6 +5300,31 @@ try{if(reg())render()}catch(e){console.error('p41',e)}
 #vlog.won .vcard{opacity:0;transform:scale(.94) translateY(10px);pointer-events:none}
 #vlog.won .vwel{opacity:1}
 #vlog.out{opacity:0;transition:opacity .7s}
+/* vault unlock */
+#vlog .vvt{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .45s;--c:#22E1FF;text-align:center;color:#fff;font-family:'Inter',system-ui,sans-serif}
+#vlog .vvt.on{opacity:1;pointer-events:auto}
+#vlog .vvt:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(2,8,20,.78),rgba(2,5,13,.92));z-index:-1}
+#vlog .vvt svg{width:min(290px,72vw);height:auto;overflow:visible;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+#vlog .vvt.ok{--c:#26E07F}#vlog .vvt.no{--c:#FF3B4D}
+#vlog .vvt .vtx{margin-top:6px;min-height:50px}#vlog .vvt .vtx b{display:block;font:700 20px 'Inter',sans-serif;letter-spacing:.01em}
+#vlog .vvt .vtx i{display:block;margin-top:3px;font:500 12.5px 'Inter',sans-serif;font-style:normal;letter-spacing:.04em;color:rgba(220,235,255,.7)}
+#vlog .vvt.ok .vtx b{color:#7CF5B0}#vlog .vvt.no .vtx b{color:#FF8A96}
+#vlog .vvt .rg{fill:none;stroke:var(--c);stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 7px var(--c));transform-box:fill-box;transform-origin:center;stroke-dasharray:96 482;transition:stroke .4s,stroke-dasharray .6s}
+#vlog .vvt.auth .rg{animation:vtr 1.15s linear infinite}
+#vlog .vvt.ok .rg,#vlog .vvt.no .rg{animation:none;stroke-dasharray:578 0}
+#vlog .vvt .rt{fill:none;stroke:rgba(34,225,255,.12);stroke-width:8}
+#vlog .vvt .whl{transform-box:fill-box;transform-origin:center}
+#vlog .vvt.auth .whl{animation:vtw 5s linear infinite}
+#vlog .vvt.ok .whl{animation:vtk 1s cubic-bezier(.2,.8,.2,1) forwards}
+#vlog .vvt .hub{stroke:var(--c);transition:stroke .4s}#vlog .vvt .lk{stroke:var(--c);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s}
+#vlog .vvt .hl,#vlog .vvt .hr{transition:transform .85s cubic-bezier(.2,.8,.2,1) .55s}
+#vlog .vvt.ok .hl{transform:translateX(-78px)}#vlog .vvt.ok .hr{transform:translateX(78px)}
+#vlog .vvt .gr{opacity:0;transform:scale(.86);transform-box:fill-box;transform-origin:center;transition:opacity .5s .7s,transform .6s .7s cubic-bezier(.2,.8,.2,1)}
+#vlog .vvt.ok .gr{opacity:1;transform:none}
+#vlog .vvt.no svg{animation:vshk .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes vtr{to{transform:rotate(360deg)}}@keyframes vtw{to{transform:rotate(360deg)}}@keyframes vtk{to{transform:rotate(200deg)}}
+#vlog.chk .vcard{opacity:0;transform:scale(.94);pointer-events:none}
+@media (prefers-reduced-motion:reduce){#vlog .vvt .rg,#vlog .vvt .whl{animation:none!important}#vlog .vvt .hl,#vlog .vvt .hr,#vlog .vvt .gr{transition-duration:.01s;transition-delay:0s}}
 @media (prefers-reduced-motion:reduce){#vlog.shake .vcard{animation:none}}
 #vadm{position:fixed;inset:0;z-index:2147482000;background:rgba(3,8,20,.62);display:grid;place-items:start center;overflow:auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
 #vadm .vbox{width:100%;max-width:860px;background:var(--card,#0F1B33);color:var(--fg,#E6ECF7);border:1px solid var(--line,rgba(148,163,184,.25));border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.4);font:14px 'Inter',system-ui,sans-serif}
@@ -5400,16 +5425,29 @@ try{if(reg())render()}catch(e){console.error('p41',e)}
   const id=$('vid'),pw=$('vpw');id.focus();
   $('vshow').onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('vshow').textContent=s?T('Hide','छिपाएँ'):T('Show','दिखाएँ')};
   $('vlang').onclick=()=>{try{localStorage.setItem('vion-lang',JSON.stringify(hi()?'en':'hi'))}catch(e){}w.remove();showLogin()};
+
+  /* ---- vault unlock animation (visual only) ---- */
+  const vt=document.createElement('div');vt.className='vvt';vt.setAttribute('aria-hidden','true');
+  const vg=()=>{let b='';for(let i=0;i<12;i++)b+=`<circle cx="120" cy="${120-104}" r="3.2" fill="#2a323b" stroke="#0a0e13" transform="rotate(${i*30} 120 120)"/>`;let sp='';for(let i=0;i<8;i++)sp+=`<g transform="rotate(${i*45} 120 120)"><line x1="120" y1="120" x2="120" y2="66" stroke="#b9c2ca" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="62" r="6.5" fill="#d7dde2" stroke="#6b757e"/></g>`;
+   return `<circle cx="120" cy="120" r="112" fill="url(#vhm)" stroke="#080b10" stroke-width="2"/>${b}<circle class="rt" cx="120" cy="120" r="92"/><circle class="rg" cx="120" cy="120" r="92"/><circle cx="120" cy="120" r="78" fill="url(#vpl)" stroke="#05080c"/><g class="whl">${sp}</g><circle class="hub" cx="120" cy="120" r="21" fill="#0d131a" stroke-width="2.5"/><g class="lk"><rect x="112" y="118" width="16" height="12" rx="2.5"/><path d="M115.5 118v-4.5a4.5 4.5 0 0 1 9 0V118"/></g>`};
+  vt.innerHTML=`<svg viewBox="0 0 240 240"><defs><radialGradient id="vhm" cx="40%" cy="32%" r="85%"><stop offset="0" stop-color="#58636e"/><stop offset=".55" stop-color="#232b34"/><stop offset="1" stop-color="#0c1117"/></radialGradient><radialGradient id="vpl" cx="45%" cy="35%" r="80%"><stop offset="0" stop-color="#3b444d"/><stop offset="1" stop-color="#10161d"/></radialGradient><clipPath id="vcl"><rect x="-20" y="-20" width="140" height="280"/></clipPath><clipPath id="vcr"><rect x="120" y="-20" width="140" height="280"/></clipPath></defs>
+   <g class="gr"><rect x="62" y="58" width="116" height="124" rx="16" fill="#0b2418" stroke="#26E07F" stroke-width="2"/><path d="M120 78l26 9v18c0 16-11 28-26 34-15-6-26-18-26-34V87z" fill="none" stroke="#26E07F" stroke-width="4" stroke-linejoin="round"/><path d="M108 108l9 9 16-18" fill="none" stroke="#7CF5B0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="120" y="164" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700" fill="#BFFFD9">Access Granted</text></g>
+   <g class="hl" clip-path="url(#vcl)">${vg()}</g><g class="hr" clip-path="url(#vcr)">${vg()}</g></svg><div class="vtx"><b></b><i></i></div>`;
+  w.appendChild(vt);
+  const vset=(st,a,b2)=>{vt.className='vvt on '+st;vt.querySelector('b').textContent=a;vt.querySelector('i').textContent=b2};
+  const vhide=()=>{vt.className='vvt'};
   let fails=0,wait=0;
   $('vform').onsubmit=async e=>{e.preventDefault();const err=$('verr');
    if(Date.now()<wait){err.textContent=T('Too many tries. Wait a few seconds and try again.','बहुत बार गलत। कुछ सेकंड रुककर फिर कोशिश करें।');return}
    if(!id.value.trim()||!pw.value){err.textContent=T('Enter your login ID and password.','लॉगिन ID और पासवर्ड डालें।');return}
    const b=$('vgo');b.disabled=true;b.textContent=T('Checking…','जाँच हो रही है…');err.textContent='';
-   try{await signIn(id.value,pw.value);
-    try{const nm=((window.__AUTH&&window.__AUTH.name)||id.value||'').toString().trim().split(/\s+/)[0];wel.innerHTML='<b></b><span></span>';wel.firstChild.textContent=T('Welcome to the sky, ','आसमान में स्वागत है, ')+nm;wel.lastChild.textContent='PowerHive Sales Intelligence';w.classList.remove('storm');w.classList.add('won');w.__mood('flood');
+   const t0=Date.now();w.classList.add('chk');vset('auth',T('Authenticating…','प्रमाणित हो रहा है…'),T('Verifying your credentials','आपके क्रेडेंशियल जाँचे जा रहे हैं'));
+   const vwait=async ms=>{const r=ms-(Date.now()-t0);if(r>0)await new Promise(q=>setTimeout(q,r))};
+   try{await signIn(id.value,pw.value);await vwait(reduce?200:1300);vset('ok',T('Vault unlocked','वॉल्ट खुल गया'),T('Opening your dashboard','आपका डैशबोर्ड खुल रहा है'));await new Promise(q=>setTimeout(q,reduce?300:1900));
+    try{const nm=((window.__AUTH&&window.__AUTH.name)||id.value||'').toString().trim().split(/\s+/)[0];wel.innerHTML='<b></b><span></span>';wel.firstChild.textContent=T('Welcome to the sky, ','आसमान में स्वागत है, ')+nm;wel.lastChild.textContent='PowerHive Sales Intelligence';w.classList.remove('storm');vhide();w.classList.add('won');w.__mood('flood');
      await new Promise(r=>setTimeout(r,reduce?400:2100));w.classList.add('out');await new Promise(r=>setTimeout(r,650))}catch(_e){}
     w.remove()}
-   catch(x){fails++;if(fails>=5){wait=Date.now()+30000;fails=0}w.classList.remove('shake');void w.offsetWidth;w.classList.add('storm','shake');w.__mood('storm');clearTimeout(w.__st);w.__st=setTimeout(()=>{w.classList.remove('storm','shake');w.__mood('calm')},2200);
+   catch(x){await vwait(reduce?200:1000);vset('no',T('Access denied','प्रवेश अस्वीकृत'),x&&x.net?T('Could not reach the server','सर्वर से जुड़ नहीं पाए'):T('Login ID or password is not correct','लॉगिन ID या पासवर्ड सही नहीं है'));await new Promise(q=>setTimeout(q,reduce?300:1300));vhide();w.classList.remove('chk');fails++;if(fails>=5){wait=Date.now()+30000;fails=0}w.classList.remove('shake');void w.offsetWidth;w.classList.add('storm','shake');w.__mood('storm');clearTimeout(w.__st);w.__st=setTimeout(()=>{w.classList.remove('storm','shake');w.__mood('calm')},2200);
     err.textContent=x&&x.net?T('Could not reach the server. Check your internet and try again.','सर्वर से जुड़ नहीं पाए। इंटरनेट देखें और फिर कोशिश करें।'):T('Login ID or password is not correct.','लॉगिन ID या पासवर्ड सही नहीं है।');
     b.disabled=false;b.textContent=T('Sign in','साइन इन');pw.select()}};
  }
