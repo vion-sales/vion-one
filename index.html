@@ -2089,7 +2089,7 @@ Object.assign(IC,{
  dists:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
  custs:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.6"/><path d="M17.5 14.5A5.5 5.5 0 0 1 21 19"/>'});
 const at=PAGES.findIndex(z=>z[0]==='psales')+1;
-PAGES.splice(at,0,['prods','Product Performance','प्रोडक्ट परफॉर्मेंस','prods'],['docs','Documents','दस्तावेज़','docs'],['dists','Districts','ज़िले','dists'],['custs','Customers','ग्राहक','custs']);
+PAGES.splice(at,0,['prods','Product Performance','प्रोडक्ट परफॉर्मेंस','prods'],['docs','Documents','दस्तावेज़','docs'],['dists','Districts','ज़िले','dists'],['custs','Customers (Appointment)','ग्राहक (नियुक्ति)','custs']);
 
 const st=document.createElement('style');st.id='lnCss';st.textContent=`
 .lnb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
@@ -2201,7 +2201,7 @@ function distsHTML(){
 const BK=[['hi',tt('More than ₹10 L','₹10 L से ज़्यादा'),'#16A34A'],['mid',tt('₹5–10 L','₹5–10 L'),'#2563EB'],['lo',tt('Below ₹5 L','₹5 L से कम'),'#F59E0B'],['no',tt('Not billed','बिल नहीं'),'#64748B']];
 const bkOf=v=>v>10?'hi':v>=5?'mid':v>0?'lo':'no';
 function custsHTML(){
- if(!(D.ln&&D.ln.length))return nodata('s-custs',tt('Customers','ग्राहक'));
+ if(!(D.ln&&D.ln.length))return nodata('s-custs',tt('Customers (Appointment)','ग्राहक (नियुक्ति)'));
  const L=scoped(),dm=dmap();
  const m=new Map();L.forEach(l=>{const o=m.get(l.c)||{c:l.c,v:0,docs:new Set(),last:''};o.v+=l.n;o.docs.add(l.i);if(l.d>o.last)o.last=l.d;m.set(l.c,o)});
  (D.dist||[]).filter(d=>d.code&&(scope==='All'||d.asm===scope)).forEach(d=>{if(!m.has(String(d.code)))m.set(String(d.code),{c:String(d.code),v:0,docs:new Set(),last:''})});
@@ -2212,7 +2212,7 @@ function custsHTML(){
  const rows=a.map((o,i)=>{cum+=o.v;const b=BK.find(z=>z[0]===bkOf(o.L));return `<tr><td class="n">${i+1}</td><td class="t">${esc(o.nm)}<small>${[o.city,(o.asm||'').split(' ')[0]].filter(Boolean).map(esc).join(' · ')}</small></td><td class="n">₹${f2(o.L)} L</td><td class="n">${tot>0?(o.v/tot*100).toFixed(1):'0.0'}%</td><td class="n">${tot>0?(cum/tot*100).toFixed(0):'0'}%</td><td class="n">${o.docs.size}</td><td>${o.last?esc(o.last):'–'}</td><td><span class="lnp" style="--c:${b[2]}">${esc(b[1])}</span></td></tr>`}).join('');
  const body=`${bar()}<div class="lnk">${bt}</div><div class="tw"><table class="tbl"><thead><tr><th class="n">#</th><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th class="n">NSV</th><th class="n">${tt('Share','हिस्सा')}</th><th class="n">${tt('Cumulative','कुल जोड़')}</th><th class="n">${tt('Invoices','इनवॉइस')}</th><th>${tt('Last billed','आख़िरी बिल')}</th><th>${tt('Bucket','बकेट')}</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="lnn">${tt('Buckets use each distributor’s NSV in the selected period: more than ₹10 L, ₹5 to 10 L, below ₹5 L, or not billed. NSV is signed net sales before GST.','बकेट चुनी हुई अवधि के NSV पर हैं: ₹10 L से ज़्यादा, ₹5–10 L, ₹5 L से कम या बिल नहीं। NSV GST से पहले का नेट है।')}</p>`;
- return sec('s-custs',tt('Customers','ग्राहक'),tt('Distributor buckets and ranking','डिस्ट्रीब्यूटर बकेट और रैंकिंग'),body);
+ return sec('s-custs',tt('Customers (Appointment)','ग्राहक (नियुक्ति)'),tt('Distributor buckets and ranking','डिस्ट्रीब्यूटर बकेट और रैंकिंग'),body);
 }
 
 /* ---------- hook into render ---------- */
@@ -5202,6 +5202,124 @@ body.sbc #sbx .sxscb{width:28px;height:22px;margin-left:-14px}`;
  const _r=render;render=function(){const r=_r.apply(this,arguments);try{setTimeout(upd,80);setTimeout(upd,600)}catch(e){}return r};
  try{new MutationObserver(()=>{clearTimeout(upd.t);upd.t=setTimeout(upd,60)}).observe(document.body,{childList:true,subtree:false,attributes:true,attributeFilter:['class']})}catch(e){}
  setTimeout(upd,400);setInterval(upd,2500);
+})();
+
+/* ===== p43: Appointments by Month — distributor appointment month (from the Powerhive Customer data), hover a month to see distributor names and their billed product-wise volume ===== */
+(function(){
+const PG='appm';
+let sBasis='since',sS='all',sA='all',sel=null;
+const SEGS=[['RESS','RESS','RESS'],['5kWh+','5kWh+','5kWh+'],['Integrated','Integrated','इंटीग्रेटेड'],['ERK','ERK','ERK'],['ERK Charger','ERK Charger','ERK चार्जर'],['Inverter','Inverter','इन्वर्टर'],['SPG','SPG','SPG']];
+const COL={'RESS':'#2563EB','5kWh+':'#06B6D4','Integrated':'#8B5CF6','ERK':'#F59E0B','ERK Charger':'#F97316','Inverter':'#10B981','SPG':'#64748B','Other':'#94A3B8'};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mlab=k=>{const y=k.slice(0,4),m=+k.slice(5,7);return MN[m-1]+" '"+y.slice(2)};
+const fI=v=>Math.round(v).toLocaleString('en-IN');
+function calc(){
+ const L={};(D.ln||[]).forEach(l=>{(L[l.c]=L[l.c]||[]).push(l)});
+ const rows=[];
+ D.dist.forEach(d=>{
+  if(!d.ap)return;
+  if(sS!=='all'&&d.state!==sS)return;if(sA!=='all'&&d.asm!==sA)return;
+  const am=d.ap.slice(0,7),by={},nsv={v:0};let tot=0;
+  (L[d.code]||[]).forEach(l=>{
+   const ml=String(l.d).slice(0,7);
+   if(sBasis==='month'&&ml!==am)return;if(l.d<d.ap&&sBasis==='since')return;
+   const s=String(l.s||'');if(/package/i.test(s))return;
+   const k=COL[s]&&s!=='Other'?s:'Other';by[k]=(by[k]||0)+(+l.q||0);nsv.v+=(+l.n||0)/1e5});
+  Object.keys(by).forEach(k=>{by[k]=Math.max(0,by[k]);tot+=by[k]});
+  rows.push({d,am,by,tot,nsv:Math.max(0,nsv.v)});
+ });
+ return rows;
+}
+function css(){if(document.getElementById('p43css'))return;const c=document.createElement('style');c.id='p43css';c.textContent=`
+.p43 .ap-sh{padding:18px 18px 8px;font:700 18px var(--disp,inherit);color:var(--hi,var(--txt));border-top:1px solid var(--line2);margin-top:18px}.p43 .ap-sh small{display:block;font:500 12.5px var(--body,inherit);color:var(--mut);margin-top:2px}
+.p43 .ap-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:4px 18px 10px}
+.p43 .ap-top label{display:flex;flex-direction:column;gap:3px;font:600 11px var(--body,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.p43 select{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:9px;padding:8px 10px;font:600 13px var(--body,inherit);min-width:130px}
+.p43 .ap-tabs{display:flex;gap:6px;padding:0 18px 12px;flex-wrap:wrap}
+.p43 .ap-tabs button{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:999px;padding:7px 14px;font:600 12.5px var(--body,inherit);cursor:pointer}
+.p43 .ap-tabs button.on{background:linear-gradient(135deg,#2563EB,#06b6d4);color:#fff;border-color:transparent}
+.p43 .ap-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:0 18px 14px}
+.p43 .ap-k div{border:1px solid var(--line2);background:var(--card);border-radius:14px;padding:12px 14px;border-left:4px solid var(--c,#2563EB)}
+.p43 .ap-k small{display:block;font:600 11px var(--body,inherit);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.p43 .ap-k b{display:block;font:700 24px var(--disp,inherit);margin-top:2px;color:var(--hi,var(--txt))}
+.p43 .ap-ch{display:flex;align-items:flex-end;gap:10px;height:230px;margin:0 18px 6px;padding:26px 6px 0;border-bottom:1px solid var(--line2);position:relative;overflow-x:auto}
+.p43 .ap-col{flex:1 0 54px;min-width:54px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;position:relative;outline:none}
+.p43 .ap-bar{width:70%;max-width:46px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#38bdf8,#2563EB);transition:filter .15s,transform .15s;min-height:3px;position:relative}
+.p43 .ap-col:hover .ap-bar,.p43 .ap-col:focus .ap-bar,.p43 .ap-col.on .ap-bar{filter:brightness(1.2);transform:scaleX(1.08)}
+.p43 .ap-col.on .ap-bar{background:linear-gradient(180deg,#22d3ee,#0891b2)}
+.p43 .ap-n{position:absolute;top:-20px;left:0;right:0;text-align:center;font:700 13px var(--disp,inherit);color:var(--hi,var(--txt))}
+.p43 .ap-ml{display:flex;gap:10px;margin:0 18px 14px;padding:6px 6px 0;overflow-x:auto}
+.p43 .ap-ml span{flex:1 0 54px;min-width:54px;text-align:center;font:600 11.5px var(--body,inherit);color:var(--mut)}
+.p43 .ap-ml span.on{color:#06B6D4}
+.ap-tip{position:fixed;z-index:9999;pointer-events:none;max-width:min(380px,92vw);background:var(--card);border:1px solid var(--line2);color:var(--txt);border-radius:14px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.45);font:500 12.5px var(--body,inherit);display:none}
+.ap-tip h5{margin:0 0 6px;font:700 14px var(--disp,inherit);color:var(--hi,var(--txt))}
+.ap-tip .r{padding:6px 0;border-top:1px solid var(--line2)}
+.ap-tip .r b{display:block}
+.ap-tip .r small{color:var(--mut);display:block;margin-bottom:3px}
+.ap-chip{display:inline-block;margin:2px 4px 0 0;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--txt);font:600 11.5px var(--body,inherit);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.p43 .ap-h{padding:4px 18px 8px;font:700 15px var(--disp,inherit);color:var(--hi,var(--txt))}.p43 .ap-h small{display:block;font:500 12px var(--body,inherit);color:var(--mut)}
+.p43 .abs{margin:0 18px 16px;overflow-x:auto}.p43 table{border-collapse:collapse;width:100%;font-size:12.5px}
+.p43 th,.p43 td{padding:8px 10px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}.p43 th{font:700 11px var(--body,inherit);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}.p43 td.n,.p43 th.n{text-align:right}
+.p43 td small{display:block;color:var(--mut)}
+.p43 .ap-lg{display:flex;flex-wrap:wrap;gap:12px;padding:0 18px 12px;font:600 11.5px var(--body,inherit);color:var(--mut)}.p43 .ap-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+`;document.head.appendChild(c)}
+function chips(r){const ks=Object.keys(r.by).filter(k=>r.by[k]>0).sort((a,b)=>r.by[b]-r.by[a]);return ks.length?ks.map(k=>`<span class="ap-chip" style="--c:${COL[k]}">${esc(k)} ${fI(r.by[k])}</span>`).join(''):`<span style="color:var(--mut)">${tt('No billing yet','अभी बिलिंग नहीं')}</span>`}
+function body(){
+ const all=calc(),months=[];
+ const mk=D.dist.filter(d=>d.ap).map(d=>d.ap.slice(0,7));
+ const lo=mk.reduce((a,b)=>a<b?a:b,'9999-99'),hi=D.asof.slice(0,7);
+ for(let y=+lo.slice(0,4),m=+lo.slice(5,7);;){const k=y+'-'+String(m).padStart(2,'0');months.push(k);if(k>=hi)break;m++;if(m>12){m=1;y++}}
+ const by={};months.forEach(m=>by[m]=[]);all.forEach(r=>{(by[r.am]=by[r.am]||[]).push(r)});
+ const mx=Math.max(1,...months.map(m=>by[m].length));
+ const states=[...new Set(D.dist.filter(d=>d.ap).map(d=>d.state))].sort(),asms=[...new Set(D.dist.filter(d=>d.ap).map(d=>d.asm))].sort();
+ const nOf=m=>by[m].length;
+ if(!sel||months.indexOf(sel)<0)sel=null;
+ const tot=all.length,billed=all.filter(r=>r.tot>0).length,vol=all.reduce((a,r)=>a+r.tot,0),nsv=all.reduce((a,r)=>a+r.nsv,0);
+ const best=months.slice().sort((a,b)=>nOf(b)-nOf(a))[0];
+ const top=`<div class="ap-top"><label>${tt('State','राज्य')}<select id="apS"><option value="all">${tt('All states','सभी राज्य')}</option>${states.map(s=>`<option${s===sS?' selected':''}>${esc(s)}</option>`).join('')}</select></label><label>ASM<select id="apA"><option value="all">${tt('All ASMs','सभी ASM')}</option>${asms.map(s=>`<option${s===sA?' selected':''}>${esc(s)}</option>`).join('')}</select></label></div>
+ <div class="ap-tabs"><button data-apb="since" class="${sBasis==='since'?'on':''}">${tt('Billed since appointment','नियुक्ति के बाद बिल')}</button><button data-apb="month" class="${sBasis==='month'?'on':''}">${tt('Billed in appointment month only','सिर्फ नियुक्ति माह में बिल')}</button></div>
+ <div class="ap-k"><div style="--c:#2563EB"><small>${tt('Distributors appointed','नियुक्त डिस्ट्रीब्यूटर')}</small><b>${tot}</b></div><div style="--c:#10B981"><small>${tt('Billed so far','अब तक बिल किया')}</small><b>${billed}</b></div><div style="--c:#8B5CF6"><small>${tt('Units billed','बिल यूनिट')}</small><b>${fI(vol)}</b></div><div style="--c:#F59E0B"><small>${tt('Net sales (₹ L)','नेट सेल (₹ L)')}</small><b>${nsv.toFixed(1)}</b></div><div style="--c:#06B6D4"><small>${tt('Busiest month','सबसे व्यस्त माह')}</small><b>${best?esc(mlab(best)):'–'}</b></div></div>`;
+ const chart=`<div class="ap-h">${tt('Distributors appointed, month-wise','माह-वार नियुक्त डिस्ट्रीब्यूटर')}<small>${tt('Hover a month to see who was appointed and their product-wise billed volume. Click a month to pin it below.','माह पर कर्सर ले जाएँ: नियुक्त डिस्ट्रीब्यूटर और प्रोडक्ट-वार बिल वॉल्यूम। नीचे पिन करने के लिए क्लिक करें।')}</small></div>
+ <div class="ap-ch" id="apCh">${months.map(m=>`<div class="ap-col${sel===m?' on':''}" tabindex="0" data-apm="${m}"><div class="ap-bar" style="height:${Math.round(nOf(m)/mx*100)}%"><span class="ap-n">${nOf(m)}</span></div></div>`).join('')}</div>
+ <div class="ap-ml">${months.map(m=>`<span class="${sel===m?'on':''}">${esc(mlab(m))}</span>`).join('')}</div>
+ <div class="ap-lg">${Object.keys(COL).filter(k=>k!=='Other').map(k=>`<span><i style="background:${COL[k]}"></i>${esc(k)}</span>`).join('')}</div>`;
+ const show=sel?[sel]:months.filter(m=>nOf(m));
+ const tb=show.map(m=>`<tr><td colspan="6" style="background:color-mix(in srgb,var(--c,#2563EB) 8%,transparent);font-weight:700">${esc(mlab(m))} · ${nOf(m)} ${tt('distributors','डिस्ट्रीब्यूटर')}</td></tr>`+by[m].sort((a,b)=>a.d.ap<b.d.ap?-1:1).map(r=>`<tr><td><b>${esc(r.d.name)}</b><small>${esc(r.d.city||'')}, ${esc(r.d.state||'')}</small></td><td>${esc(r.d.asm)}</td><td>${esc(new Date(r.d.ap+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}))}</td><td style="white-space:normal;min-width:240px">${chips(r)}</td><td class="n"><b>${fI(r.tot)}</b></td><td class="n">${r.nsv.toFixed(2)}</td></tr>`).join('')).join('');
+ const tbl=`<div class="ap-h">${sel?esc(mlab(sel)):tt('All months','सभी माह')}<small>${sel?tt('Click the same month again to show all months.','सभी माह देखने के लिए उसी माह पर फिर क्लिक करें।'):tt('Click a month bar to focus on it.','किसी माह के बार पर क्लिक करें।')}</small></div><div class="abs"><table><thead><tr><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th>ASM</th><th>${tt('Appointed','नियुक्ति')}</th><th>${tt('Billed volume by product','प्रोडक्ट-वार बिल वॉल्यूम')}</th><th class="n">${tt('Units','यूनिट')}</th><th class="n">${tt('NSV ₹ L','NSV ₹ L')}</th></tr></thead><tbody>${tb||`<tr><td colspan="6" style="color:var(--mut)">${tt('No distributors match.','कोई डिस्ट्रीब्यूटर नहीं।')}</td></tr>`}</tbody></table></div>
+ <div class="sl-n" style="margin:0 18px 12px;color:var(--mut);font-size:12px">${tt('Appointment dates come from the Powerhive site (Customer data). Packaged products are excluded from volume. Data to ','नियुक्ति तिथि Powerhive साइट से। पैकेज प्रोडक्ट वॉल्यूम से बाहर। डेटा तक ')}${esc(D.asof)}.</div>`;
+ window.__apData={by,months};
+ return top+chart+tbl;
+}
+function build(){
+ const sec=document.getElementById('s-custs');if(!sec||!D||!D.dist||!D.dist.some(d=>d.ap))return;
+ if(sec.querySelector('.apmbox'))return;
+ css();
+ const w=document.createElement('div');w.className='p43 apmbox';w.id='s-appm';
+ w.innerHTML=`<div class="ap-sh">📅 ${tt('Appointments by month','माह-वार नियुक्ति')}<small>${tt('When each distributor was appointed, and what they have billed product-wise','हर डिस्ट्रीब्यूटर कब नियुक्त हुआ और प्रोडक्ट-वार कितना बिल किया')}</small></div>${body()}`;
+ sec.appendChild(w);
+}
+function rebuild(){const o=document.querySelector('#s-custs .apmbox');if(o)o.remove();build()}
+let tip=null;
+function tipEl(){if(!tip||!tip.isConnected){tip=document.createElement('div');tip.className='ap-tip p43x';document.body.appendChild(tip)}return tip}
+function showTip(col,ev){
+ const m=col.dataset.apm,d=window.__apData;if(!d)return;const rs=d.by[m]||[];const t=tipEl();
+ t.innerHTML=`<h5>${esc(mlab(m))} · ${rs.length} ${tt('appointed','नियुक्त')}</h5>`+(rs.length?rs.map(r=>`<div class="r"><b>${esc(r.d.name)}</b><small>${esc(r.d.city||'')} · ${esc(r.d.asm)} · ${fI(r.tot)} ${tt('units','यूनिट')}</small>${chips(r)}</div>`).join(''):`<div class="r" style="color:var(--mut)">${tt('No distributor appointed this month.','इस माह कोई नियुक्ति नहीं।')}</div>`);
+ t.style.display='block';const w=t.offsetWidth,h=t.offsetHeight,b=col.getBoundingClientRect();
+ let x=b.left+b.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=b.top-h-10;if(y<8)y=Math.min(innerHeight-h-8,b.bottom+10);
+ t.style.left=x+'px';t.style.top=y+'px';
+}
+const hideTip=()=>{if(tip)tip.style.display='none'};
+document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-col');if(c)showTip(c,e)});
+document.addEventListener('mouseout',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-col');if(c&&!c.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-col');if(c)showTip(c,e)});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;
+ const c=T.closest('#s-appm .ap-col');if(c){sel=sel===c.dataset.apm?null:c.dataset.apm;hideTip();rebuild();return}
+ const b=T.closest('#s-appm [data-apb]');if(b){sBasis=b.dataset.apb;rebuild();return}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;if(t.id==='apS'){sS=t.value;rebuild()}else if(t.id==='apA'){sA=t.value;rebuild()}});
+const _r=render;render=function(){const r=_r.apply(this,arguments);try{build()}catch(e){console.error('p43',e)}return r};
+try{let T;new MutationObserver(()=>{clearTimeout(T);T=setTimeout(()=>{try{build()}catch(e){}},80)}).observe(document.getElementById('main')||document.body,{childList:true,subtree:true})}catch(e){}
+try{build()}catch(e){console.error('p43',e)}
 })();
 </script>
 <script>
