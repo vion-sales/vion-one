@@ -2132,6 +2132,7 @@ const st=document.createElement('style');st.id='lnCss';st.textContent=`
 
 const _ck=()=>{try{return String(D.asof||'').slice(0,7)||D.mkeys[D.mkeys.length-1]}catch(e){return ''}};
 let lnY=(_ck()||'ALL').slice(0,4)||'ALL',lnT='MTD',lnP=(()=>{const i=(D.mkeys||[]).indexOf(_ck());return i>=0?String(i):'ALL'})(),lnM='q',dQ='',dPg=0,cSort='n';
+window.__lnSet=o=>{if(o.y!==undefined)lnY=o.y;if(o.p!==undefined)lnP=o.p;if(o.t)lnT=o.t;dPg=0};
 const PK='Package Product';
 const SEG=['RESS','Integrated','ERK','ERK Charger','5kWh+','IKVA HUPS'];
 const SC=()=>({RESS:C.cyan,Integrated:C.purple,ERK:C.orange,'ERK Charger':C.pink,'5kWh+':C.green,'IKVA HUPS':C.blue});
@@ -3908,18 +3909,26 @@ function sel(){
 function paint(){const el=document.getElementById('pbar');if(!el||!D||!D.mkeys)return;
  const r=sel(),K=D.mkeys;let h='';
  const lab=k=>String(D.months[K.indexOf(k)]||MS[+k.slice(5,7)-1]).split("'")[0]+"'"+k.slice(2,4);
- let chips='';const st0=page==='schemeerk'?Math.max(first,K.indexOf('2026-11')):page==='scheme'?Math.max(first,K.indexOf('2026-07')):first;K.forEach((k,i)=>{if(i<st0)return;const on=!r.all&&r.key===k;chips+=`<button class="chip" type="button" data-pb="${k}" aria-pressed="${on}">${esc(lab(k))}</button>`});
+ const YRS=[...new Set(K.map(k=>k.slice(0,4)))];if(!window.__PY)window.__PY=String(D.asof||K[cur]||'').slice(0,4)||YRS[YRS.length-1];const PYs=window.__PY,noPer=(page==='acbal'||page==='jcp');
+ let yh='';if(!noPer){yh=`<span class="pc" style="margin-right:10px">${YRS.map(y=>`<button class="chip" type="button" data-py="${y}" aria-pressed="${PYs===y}">${y}</button>`).join('')}<button class="chip" type="button" data-py="ALL" aria-pressed="${PYs==='ALL'}">${tt('All years','सभी वर्ष')}</button></span><span class="pc" style="margin-right:10px"><button class="chip" type="button" data-pt="MTD" aria-pressed="${!r.all}" title="${tt('Month to date: the selected month','माह-से-आज: चुना हुआ महीना')}">MTD</button><button class="chip" type="button" data-pt="YTD" ${(!r.all&&!r.cur)?'disabled':''} aria-pressed="${r.all&&PYs!=='ALL'}" title="${tt('Year to date: January up to the latest month (only when the current month is selected)','वर्ष-से-आज: जनवरी से नवीनतम माह तक (केवल चालू माह चुनने पर)')}">YTD</button></span>`}
+ let chips='';const st0=page==='schemeerk'?Math.max(first,K.indexOf('2026-11')):page==='scheme'?Math.max(first,K.indexOf('2026-07')):first;K.forEach((k,i)=>{if(i<st0)return;if(!noPer&&PYs!=='ALL'&&k.slice(0,4)!==PYs)return;const on=!r.all&&r.key===k;chips+=`<button class="chip" type="button" data-pb="${k}" aria-pressed="${on}">${esc(lab(k))}</button>`});
  chips+=`<button class="chip" type="button" data-pb="ALL" aria-pressed="${r.all}">${tt('All months','सभी महीने')}</button>`;
  let info='';
  if(r.all){const d1=new Date(K[st0]+'-01T00:00:00'),b=K[K.length-1];let d2=new Date(+b.slice(0,4),+b.slice(5,7),0);if(page==='scheme')d2=new Date(2026,12,0);else if(page==='schemeerk')d2=new Date(2027,3,0);info=`${f2(d1)} – ${f2(d2)}`}
  else{const y=+r.key.slice(0,4),m=+r.key.slice(5,7),d1=new Date(y,m-1,1),d2=new Date(y,m,0);info=`${tt('Business period','व्यावसायिक अवधि')} ${f2(d1)} – ${f2(d2)}`;
   if(r.cur&&D.asof){const a=new Date(D.asof+'T00:00:00');if(a<d2)info+=` · ${tt('sales data up to ','बिक्री डेटा ')}${f2(a)}`}}
- h=`<b>${tt('PERIOD','अवधि')}</b><span class="pc">${chips}</span><span class="pd">${esc(info)}</span>${r.sub?`<span class="pn">· ${r.sub}</span>`:''}`;
+ h=`<b>${tt('YEAR','वर्ष')}</b>${yh}<b>${tt('MONTH','माह')}</b><span class="pc">${chips}</span><span class="pd">${esc(info)}</span>${r.sub?`<span class="pn">· ${r.sub}</span>`:''}`;
  if(h!==last){last=h;el.innerHTML=h}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pbar [data-py],#pbar [data-pt]');if(!t||t.disabled)return;
+ const li=D.mkeys.map((k,i)=>[k,i]).filter(([k])=>(D.ln||[]).some(l=>l.d.slice(0,7)===k)).map(z=>z[1]).pop();
+ if(t.dataset.py!==undefined){window.__PY=t.dataset.py;if(t.dataset.py==='ALL'){per='ALL';window.__lnSet&&__lnSet({y:'ALL',p:'ALL',t:'MTD'})}else{per='T';window.__lnSet&&__lnSet({y:t.dataset.py,p:String(cur),t:'MTD'})}}
+ else if(t.dataset.pt==='YTD'){per='ALL';if(window.__PY==='ALL')window.__PY=String(D.asof||'').slice(0,4);window.__lnSet&&__lnSet({y:window.__PY,p:String(li),t:'YTD'})}
+ else{per='T';if(window.__PY==='ALL')window.__PY=String(D.asof||'').slice(0,4);window.__lnSet&&__lnSet({y:window.__PY,p:String(cur),t:'MTD'})}
+ render()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pbar [data-pb]');if(!t)return;const v=t.dataset.pb;
  if(page==='acbal'){const b=document.querySelector('#s-acbal [data-abp="'+v+'"]');if(b)b.click();return}
  if(page==='jcp'){const e2=document.getElementById('jcpMon');if(e2){const i=D.mkeys.indexOf(v);const val=v==='ALL'?'ALL':String(i);if([...e2.options].some(o=>o.value===val)){e2.value=val;e2.dispatchEvent(new Event('change',{bubbles:true}))}}return}
- per=v==='ALL'?'ALL':(D.mkeys.indexOf(v)===cur?'T':String(D.mkeys.indexOf(v)));render()});
+ per=v==='ALL'?'ALL':(D.mkeys.indexOf(v)===cur?'T':String(D.mkeys.indexOf(v)));try{window.__lnSet&&__lnSet(v==='ALL'?{p:'ALL',t:'MTD'}:{y:v.slice(0,4),p:String(D.mkeys.indexOf(v)),t:'MTD'})}catch(er){}render()});
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 setInterval(()=>{try{paint()}catch(e){window.__pe=String(e)}},350);
 })();
