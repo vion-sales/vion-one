@@ -5218,19 +5218,30 @@ function calc(){
  D.dist.forEach(d=>{
   if(!d.ap)return;
   if(sS!=='all'&&d.state!==sS)return;if(sA!=='all'&&d.asm!==sA)return;
-  const am=d.ap.slice(0,7),by={},nsv={v:0};let tot=0;
+  const am=d.ap.slice(0,7),by={},nsv={v:0},pr={},cn={};let tot=0;
   (L[d.code]||[]).forEach(l=>{
    const ml=String(l.d).slice(0,7);
    if(sBasis==='month'&&ml!==am)return;if(l.d<d.ap&&sBasis==='since')return;
    const s=String(l.s||'');if(/package/i.test(s))return;
-   const k=COL[s]&&s!=='Other'?s:'Other';by[k]=(by[k]||0)+(+l.q||0);nsv.v+=(+l.n||0)/1e5});
+   const k=COL[s]&&s!=='Other'?s:'Other';by[k]=(by[k]||0)+(+l.q||0);nsv.v+=(+l.n||0)/1e5;const pm=String(l.m||'Other'),pk=k+'||'+pm;pr[pk]=(pr[pk]||0)+(+l.q||0);cn[k]=(cn[k]||0)+(+l.n||0)/1e5});
   Object.keys(by).forEach(k=>{by[k]=Math.max(0,by[k]);tot+=by[k]});
-  rows.push({d,am,by,tot,nsv:Math.max(0,nsv.v)});
+  rows.push({d,am,by,pr,cn,tot,nsv:Math.max(0,nsv.v)});
  });
  return rows;
 }
+
+function catBlock(rs,label){
+ const cats={};
+ rs.forEach(r=>{Object.keys(r.pr||{}).forEach(pk=>{const [k,m]=pk.split('||'),q=r.pr[pk];if(q<=0)return;const c=cats[k]||(cats[k]={q:0,n:0,pm:{},dm:{}});c.q+=q;c.pm[m]=(c.pm[m]||0)+q;c.dm[r.d.name]=(c.dm[r.d.name]||0)+q});
+  Object.keys(r.cn||{}).forEach(k=>{if(cats[k])cats[k].n+=Math.max(0,r.cn[k])})});
+ const ORD=['RESS','Integrated','5kWh+','ERK','ERK Charger','Inverter','SPG','Other'],ks=Object.keys(cats).sort((a,b)=>(ORD.indexOf(a)<0?9:ORD.indexOf(a))-(ORD.indexOf(b)<0?9:ORD.indexOf(b))),mx=Math.max(1,...ks.map(k=>cats[k].q)),tot=ks.reduce((a,k)=>a+cats[k].q,0);
+ window.__apCat=cats;
+ const rows=ks.map(k=>`<div class="ap-cr" tabindex="0" data-apc="${esc(k)}"><span class="ap-cn"><i style="background:${COL[k]||'#94A3B8'}"></i>${esc(k)}</span><span class="ap-cb"><b style="width:${Math.max(2,Math.round(cats[k].q/mx*100))}%;background:${COL[k]||'#94A3B8'}"></b></span><span class="ap-cq">${fI(cats[k].q)}</span><span class="ap-cp">${tot?Math.round(cats[k].q/tot*100):0}%</span><span class="ap-cv">₹${cats[k].n.toFixed(2)} L</span></div>`).join('');
+ return `<div class="ap-h">${tt('Category-wise billing','कैटेगरी-वार बिलिंग')} · ${esc(label)}<small>${tt('Hover a category to see its products and volume.','कैटेगरी पर कर्सर ले जाएँ: प्रोडक्ट और वॉल्यूम दिखेगा।')}</small></div><div class="ap-cat">${rows||`<div style="color:var(--mut);padding:6px 4px">${tt('No billing yet for these distributors.','इन डिस्ट्रीब्यूटर की अभी कोई बिलिंग नहीं।')}</div>`}</div>`;
+}
 function css(){if(document.getElementById('p43css'))return;const c=document.createElement('style');c.id='p43css';c.textContent=`
 .p43 .ap-sh{padding:18px 18px 8px;font:700 18px var(--disp,inherit);color:var(--hi,var(--txt));border-top:1px solid var(--line2);margin-top:18px}.p43 .ap-sh small{display:block;font:500 12.5px var(--body,inherit);color:var(--mut);margin-top:2px}
+.p43 .ap-cat{margin:0 18px 16px;display:flex;flex-direction:column;gap:6px}.p43 .ap-cr{display:grid;grid-template-columns:130px 1fr 64px 44px 92px;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line2);border-radius:11px;background:var(--card);cursor:default;outline:none;font:600 12.5px var(--body,inherit)}.p43 .ap-cr:hover,.p43 .ap-cr:focus{border-color:#06B6D4;background:color-mix(in srgb,#06B6D4 8%,var(--card))}.p43 .ap-cn{display:flex;align-items:center;gap:7px;white-space:nowrap}.p43 .ap-cn i{width:10px;height:10px;border-radius:3px;display:inline-block}.p43 .ap-cb{height:9px;border-radius:6px;background:color-mix(in srgb,var(--mut) 18%,transparent);overflow:hidden;display:block}.p43 .ap-cb b{display:block;height:100%;border-radius:6px}.p43 .ap-cq,.p43 .ap-cp,.p43 .ap-cv{text-align:right;white-space:nowrap}.p43 .ap-cp,.p43 .ap-cv{color:var(--mut);font-weight:500}@media(max-width:640px){.p43 .ap-cr{grid-template-columns:100px 1fr 52px;}.p43 .ap-cp,.p43 .ap-cv{display:none}}
 .p43 .ap-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:4px 18px 10px}
 .p43 .ap-top label{display:flex;flex-direction:column;gap:3px;font:600 11px var(--body,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .p43 select{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:9px;padding:8px 10px;font:600 13px var(--body,inherit);min-width:130px}
@@ -5287,7 +5298,8 @@ function body(){
  const tbl=`<div class="ap-h">${sel?esc(mlab(sel)):tt('All months','सभी माह')}<small>${sel?tt('Click the same month again to show all months.','सभी माह देखने के लिए उसी माह पर फिर क्लिक करें।'):tt('Click a month bar to focus on it.','किसी माह के बार पर क्लिक करें।')}</small></div><div class="abs"><table><thead><tr><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th>ASM</th><th>${tt('Appointed','नियुक्ति')}</th><th>${tt('Billed volume by product','प्रोडक्ट-वार बिल वॉल्यूम')}</th><th class="n">${tt('Units','यूनिट')}</th><th class="n">${tt('NSV ₹ L','NSV ₹ L')}</th></tr></thead><tbody>${tb||`<tr><td colspan="6" style="color:var(--mut)">${tt('No distributors match.','कोई डिस्ट्रीब्यूटर नहीं।')}</td></tr>`}</tbody></table></div>
  <div class="sl-n" style="margin:0 18px 12px;color:var(--mut);font-size:12px">${tt('Appointment dates come from the Powerhive site (Customer data). Packaged products are excluded from volume. Data to ','नियुक्ति तिथि Powerhive साइट से। पैकेज प्रोडक्ट वॉल्यूम से बाहर। डेटा तक ')}${esc(D.asof)}.</div>`;
  window.__apData={by,months};
- return top+chart+tbl;
+ const cbk=catBlock(sel?(by[sel]||[]):all,sel?mlab(sel):tt('All months','सभी माह'));
+ return top+chart+cbk+tbl;
 }
 function build(){
  const sec=document.getElementById('s-custs');if(!sec||!D||!D.dist||!D.dist.some(d=>d.ap))return;
@@ -5308,6 +5320,17 @@ function showTip(col,ev){
  t.style.left=x+'px';t.style.top=y+'px';
 }
 const hideTip=()=>{if(tip)tip.style.display='none'};
+function showCat(row){
+ const k=row.dataset.apc,c=(window.__apCat||{})[k];if(!c)return;const t=tipEl();
+ const pm=Object.entries(c.pm).sort((a,b)=>b[1]-a[1]),dm=Object.entries(c.dm).sort((a,b)=>b[1]-a[1]);
+ t.innerHTML=`<h5>${esc(k)} · ${fI(c.q)} ${tt('units','यूनिट')}</h5><div class="r"><small>${tt('Products','प्रोडक्ट')}</small>${pm.map(x=>`<div style="display:flex;justify-content:space-between;gap:14px"><span>${esc(x[0])}</span><b style="display:inline">${fI(x[1])}</b></div>`).join('')}</div><div class="r"><small>${tt('Distributors','डिस्ट्रीब्यूटर')}</small>${dm.map(x=>`<div style="display:flex;justify-content:space-between;gap:14px"><span>${esc(x[0])}</span><b style="display:inline">${fI(x[1])}</b></div>`).join('')}</div>`;
+ t.style.display='block';const w=t.offsetWidth,h=t.offsetHeight,b=row.getBoundingClientRect();
+ let x=b.left+Math.min(b.width-w,b.width/2-w/2);x=Math.max(8,Math.min(innerWidth-w-8,x));let y=b.top-h-8;if(y<8)y=Math.min(innerHeight-h-8,b.bottom+8);
+ t.style.left=x+'px';t.style.top=y+'px';
+}
+document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-cr');if(c)showCat(c)});
+document.addEventListener('mouseout',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-cr');if(c&&!c.contains(e.relatedTarget))hideTip()});
+document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-cr');if(c)showCat(c)});
 document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-col');if(c)showTip(c,e)});
 document.addEventListener('mouseout',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-col');if(c&&!c.contains(e.relatedTarget))hideTip()});
 document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('#s-appm .ap-col');if(c)showTip(c,e)});
