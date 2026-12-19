@@ -4690,7 +4690,7 @@ function readMenu(){
 }
 function dataItems(){
  const it=[],g=(id,label,icon)=>{const b=$(id);if(!b)return;const sv=b.querySelector('svg');it.push({id,t:label,svg:sv?sv.outerHTML.replace(/width="\d+"|height="\d+"/g,''):ic(icon)})};
- g('bUpload','Upload Excel','upload');g('bUsers','Team logins','users');
+ g('bUsers','Team logins','users');
  return it;
 }
 function itemHtml(i,opt){
