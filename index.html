@@ -1586,7 +1586,7 @@ function scoreHTML(x){
  ${acts.length?`<div class="scx-g">${acts.map((r,i)=>{const k=r.d.name,dn=!!done[k];return `<label class="scx-c${dn?' dn':''}" style="--ac:${ASMC[r.d.asm]||C.cyan}"><input type="checkbox" data-scx="${esc(k)}"${dn?' checked':''}><span class="scx-n">${i+1}</span>
   <div class="scx-b"><b>${esc(k)}</b><p>${actOf(r)}</p><small><span class="adot" style="--c:${ASMC[r.d.asm]||C.mut}"></span>${esc(r.d.asm||'—')} · ${tt('due','नियत')} ${fmtD(due.toISOString().slice(0,10),{day:'2-digit',month:'short'})}</small></div><span class="scx-g2">${L_(r.gap)}</span></label>`}).join('')}</div>`:`<p class="mut">${tt('No open gaps.','कोई अंतर नहीं।')}</p>`}</section>`;
  X.SC=z;
- return kpis+asm+bridge+tbl;
+ return kpis+asm+tbl+bridge;
 }
 function afterScore(x){
  const z=x.SC;if(!z)return;
