@@ -3937,7 +3937,7 @@ function paint(){const el=document.getElementById('pbar');if(!el||!D||!D.mkeys)r
  if(!noPer){const mk=K.filter((k,i)=>i>=st0&&(PYs==='ALL'||k.slice(0,4)===PYs)),cK=r.all?'ALL':r.key,bt=`<span class="pc" style="margin-right:10px"><button class="chip" type="button" data-pt="MTD" aria-pressed="${window.__BS!=='YTD'&&!r.all}" title="${tt('Month to date: the selected month','माह-से-आज: चुना हुआ महीना')}">MTD</button><button class="chip" type="button" data-pt="YTD" aria-pressed="${window.__BS==='YTD'}" title="${tt('Year to date: January up to the selected month','वर्ष-से-आज: जनवरी से चुने महीने तक')}">YTD</button></span>`;
   yh=`<select class="pbs" data-pys aria-label="${tt('Year','वर्ष')}">${YRS.map(y=>`<option value="${y}"${PYs===y?' selected':''}>${y}</option>`).join('')}<option value="ALL"${PYs==='ALL'?' selected':''}>${tt('All years','सभी वर्ष')}</option></select>`+bt;
   chips=`<select class="pbs" data-pms aria-label="${tt('Month','माह')}">${mk.map(k=>`<option value="${k}"${cK===k?' selected':''}>${esc(lab(k))}</option>`).join('')}<option value="ALL"${(r.all&&window.__BS!=='YTD')?' selected':''}>${tt('All months','सभी महीने')}</option></select>`}
- h=`<b>${tt('YEAR','वर्ष')}</b>${yh}<b>${tt('MONTH','माह')}</b><span class="pc">${chips}</span><span class="pd">${esc(info)}</span>${r.sub?`<span class="pn">· ${r.sub}</span>`:''}<span class="vvseg" role="tablist" aria-label="${tt('Value or Volume','वैल्यू या वॉल्यूम')}"><button type="button" role="tab" data-vvs="val" aria-pressed="${!VV.vol()}">₹ ${tt('Value','वैल्यू')}</button><button type="button" role="tab" data-vvs="vol" aria-pressed="${VV.vol()}">${tt('Volume / Unit','वॉल्यूम / यूनिट')}</button></span>`;
+ h=`<b>${tt('YEAR','वर्ष')}</b>${yh}<b>${tt('MONTH','माह')}</b><span class="pc">${chips}</span><span class="pd">${esc(info)}</span>${r.sub?`<span class="pn">· ${r.sub}</span>`:''}${window.__NW?__NW.btn():''}<span class="vvseg" role="tablist" aria-label="${tt('Value or Volume','वैल्यू या वॉल्यूम')}"><button type="button" role="tab" data-vvs="val" aria-pressed="${!VV.vol()}">₹ ${tt('Value','वैल्यू')}</button><button type="button" role="tab" data-vvs="vol" aria-pressed="${VV.vol()}">${tt('Volume / Unit','वॉल्यूम / यूनिट')}</button></span>`;
  if(h!==last){last=h;el.innerHTML=h}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pbar [data-py],#pbar [data-pt]');if(!t||t.disabled)return;
  const asY=String((window.__ORIGD||D).asof||'').slice(0,4);
@@ -5432,20 +5432,17 @@ const _r=render;render=function(){_r.apply(this,arguments);try{vvu()}catch(e){co
 try{vvu()}catch(e){}
 })();
 
-/* p47: "What's new" box on the Dashboard: latest business activity + system updates */
+/* p47: "What's new" button (top right) with a dropdown panel: latest business activity + system updates */
 (function(){
-let open=false;
 const CHG=[
- ['19 Dec 2026',['Year and Month dropdowns with MTD / YTD on every tab','Value and Volume / Unit tabs at the top right; Volume view on the Dashboard, Primary Sales, Team, Districts, Customers and the heatmap','Sidebar simplified, with + / − icons on every tab']],
+ ['19 Dec 2026',['Year and Month dropdowns with MTD / YTD on every tab','Value and Volume / Unit tabs at the top right; Volume view on the Dashboard, Primary Sales, Team, Districts, Customers and the heatmap','Sidebar simplified, with + / − icons on every tab','What\'s new button added at the top right']],
  ['19 Dec 2026',['Customers (Appointment): category-wise billing for a selected month, with products and volumes on hover','Product catalogue: off-grid inverters 1.2 / 3 / 5 kVA, new product order, RESS 51V 300 AH photo','Solar Requirements removed from Analytics']],
  ['18 Dec 2026',['Sales data refreshed to 18 Dec, account balances to 16 Dec','New distributor added: Naresh Battery House (Narsinghpur)']]
 ];
-const st=document.createElement('style');st.textContent='#s-new .nw-b{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;background:none;border:0;color:var(--hi);font:700 15px Inter,sans-serif;padding:2px 0}#s-new .nw-n{background:var(--cyan);color:#fff;border-radius:999px;padding:2px 10px;font:800 12px Inter,sans-serif}#s-new .nw-pm{margin-left:auto;width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:17px}#s-new .nw-d{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}#s-new .nw-c{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--card2)}#s-new .nw-c h4{margin:0 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}#s-new .nw-c ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--hi)}#s-new .nw-c small{color:var(--mut)}';
+const st=document.createElement('style');st.textContent='.nwb+.vvseg{margin-left:10px}.nwb{display:inline-flex;align-items:center;gap:8px;margin-left:auto;border:1px solid var(--line2);border-radius:999px;background:var(--card2);color:var(--hi);font:800 12px Inter,sans-serif;padding:8px 14px;cursor:pointer;white-space:nowrap}.nwb .nw-n{background:var(--cyan);color:#fff;border-radius:999px;padding:1px 8px;font:800 11px Inter,sans-serif}#nwP{position:fixed;z-index:9999;width:min(760px,94vw);max-height:72vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:14px 16px}#nwP .nw-h{display:flex;align-items:center;gap:10px;font:800 15px Inter,sans-serif;color:var(--hi);margin-bottom:10px}#nwP .nw-x{margin-left:auto;cursor:pointer;border:1px solid var(--line2);background:none;color:var(--hi);border-radius:50%;width:26px;height:26px;font-size:16px}#nwP .nw-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}#nwP .nw-c{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--card2)}#nwP .nw-c h4{margin:0 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}#nwP .nw-c ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--hi)}#nwP .nw-c small{color:var(--mut)}';
 document.head.appendChild(st);
 const fL=v=>'₹'+f2(v/1e5)+' L';
-function build(){
- const old=document.getElementById('s-new');if(old)old.remove();
- const ref=document.getElementById('s-p18strip')||document.getElementById('s-sck');if(!ref)return;
+function data(){
  const L=(D.ln||[]),dd=x=>String(x).slice(0,10),days=[...new Set(L.map(l=>dd(l.d)))].sort(),last=days[days.length-1],prev=days[days.length-2];
  const dm=new Map((D.dist||[]).map(d=>[String(d.code),d])),nm=c=>(dm.get(String(c))||{}).name||String(c);
  const sm=day=>{const z=L.filter(l=>dd(l.d)===day),u=z.filter(l=>!l.x&&l.s!=='Package Product').reduce((x,l)=>x+(+l.q||0),0),by=new Map();z.forEach(l=>{const o=by.get(String(l.c))||{n:0,q:0};o.n+=+l.n||0;if(!l.x&&l.s!=='Package Product')o.q+=+l.q||0;by.set(String(l.c),o)});return {day,inv:new Set(z.map(l=>l.i)).size,dist:by.size,u,n:z.reduce((x,l)=>x+(+l.n||0),0),by:[...by.entries()].sort((p,q)=>q[1].n-p[1].n)}};
@@ -5461,16 +5458,21 @@ function build(){
  if(B)biz.push(`<small>Previous billing day ${fmtD(B.day)}: ${B.inv} invoices, ${f0(B.u)} units, ${fL(B.n)} NSV</small>`);
  const top=A?A.by.slice(0,6).map(([c,o])=>`${esc(nm(c))} <small>· ${f0(o.q)} units · ${fL(o.n)}</small>`):[];
  const bal=[`Sales data up to <b>${fmtD(asof)}</b>`,D.abAsof?`Account balances as of <b>${fmtD(D.abAsof)}</b>: ${ab.length} open items, net ${abT<0?'−':''}${fL(Math.abs(abT))}`:null].filter(Boolean);
- const nBiz=(A?1:0)+firstBill.length+appt.length;
- const chgToday=CHG.slice(0,1);const nSys=CHG.reduce((x,c)=>x+c[1].length,0);
- const li=a=>a.length?'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<small>Nothing new.</small>';
- const sec=document.createElement('section');sec.id='s-new';sec.className='sec';sec.setAttribute('data-pg','score');
- sec.innerHTML=`<button type="button" class="nw-b" id="nwB" aria-expanded="${open}">🆕 ${tt("What's new today","आज क्या नया है")} <span class="nw-n">${nBiz+nSys}</span><small style="font-weight:500;color:var(--mut)">${A?esc(fmtD(A.day)):''}</small><span class="nw-pm">${open?'−':'+'}</span></button>${open?`<div class="nw-d"><div class="nw-c"><h4>${tt('Business · latest billing','बिज़नेस · ताज़ा बिलिंग')}</h4>${li(biz)}<h4 style="margin-top:12px">${tt('Top billers that day','उस दिन के टॉप')}</h4>${li(top)}</div><div class="nw-c"><h4>${tt('New distributors','नए डिस्ट्रीब्यूटर')}</h4>${li(firstBill.concat(appt))}<h4 style="margin-top:12px">${tt('Data refresh','डेटा अपडेट')}</h4>${li(bal)}</div><div class="nw-c"><h4>${tt('System updates','सिस्टम अपडेट')}</h4>${CHG.map(c=>`<small>${c[0]}</small>${li(c[1])}`).join('')}</div></div>`:''}`;
- ref.before(sec);
+ const n=(A?1:0)+firstBill.length+appt.length+CHG.reduce((x,c)=>x+c[1].length,0);
+ return {A,biz,top,newD:firstBill.concat(appt),bal,n,fmtD,sig:[asof,D.abAsof||'',last||'',CHG.length,CHG[0][1].length,n].join('|')};
 }
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nwB')){open=!open;try{build()}catch(er){console.error('p47',er)}}});
-const _r=render;render=function(){_r.apply(this,arguments);try{build()}catch(e){console.error('p47',e)}};
-try{build()}catch(e){}
+const seen=()=>{try{return localStorage.getItem('vnew_seen')||''}catch(e){return ''}};
+const mark=sg=>{try{localStorage.setItem('vnew_seen',sg)}catch(e){}};
+window.__NW={btn(){try{const d=data(),un=seen()!==d.sig;return `<button type="button" class="nwb" id="nwB" aria-haspopup="dialog" title="${tt("What's new","क्या नया है")}">🆕 ${tt("What's new","क्या नया है")}${un?`<span class="nw-n">${d.n}</span>`:''}</button>`}catch(e){return ''}}};
+const li=a=>a.length?'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<small>Nothing new.</small>';
+function close(){const p=document.getElementById('nwP');if(p)p.remove()}
+function open(){close();const d=data(),b=document.getElementById('nwB'),r=b?b.getBoundingClientRect():{bottom:70,right:innerWidth-16};
+ const p=document.createElement('div');p.id='nwP';p.setAttribute('role','dialog');p.style.top=Math.round(r.bottom+8)+'px';p.style.right='16px';
+ p.innerHTML=`<div class="nw-h">🆕 ${tt("What's new today","आज क्या नया है")}<small style="font-weight:500;color:var(--mut)">${d.A?esc(d.fmtD(d.A.day)):''}</small><button class="nw-x" type="button" aria-label="Close" id="nwX">×</button></div><div class="nw-d"><div class="nw-c"><h4>${tt('Business · latest billing','बिज़नेस · ताज़ा बिलिंग')}</h4>${li(d.biz)}<h4 style="margin-top:12px">${tt('Top billers that day','उस दिन के टॉप')}</h4>${li(d.top)}</div><div class="nw-c"><h4>${tt('New distributors','नए डिस्ट्रीब्यूटर')}</h4>${li(d.newD)}<h4 style="margin-top:12px">${tt('Data refresh','डेटा अपडेट')}</h4>${li(d.bal)}</div><div class="nw-c"><h4>${tt('System updates','सिस्टम अपडेट')}</h4>${CHG.map(c=>`<small>${c[0]}</small>${li(c[1])}`).join('')}</div></div>`;
+ document.body.appendChild(p);mark(d.sig);
+ const nb=document.querySelector('#nwB .nw-n');if(nb)nb.remove()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t.closest('#nwB')){document.getElementById('nwP')?close():open();return}if(t.closest('#nwX')){close();return}if(!t.closest('#nwP'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 </script>
 <script>
