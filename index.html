@@ -5175,6 +5175,34 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.id)return;
 const _r=render;render=function(){try{reg()}catch(e){console.error('p41 reg',e)}const r=_r.apply(this,arguments);try{build()}catch(e){console.error('p41',e)}return r};
 try{if(reg())render()}catch(e){console.error('p41',e)}
 })();
+
+/* ===== p42: sidebar scroll up / down buttons + visible slim scrollbar ===== */
+(function(){
+ const css=`#sbx .hx-spine{scrollbar-width:thin!important;scrollbar-color:rgba(120,140,170,.55) transparent}
+#sbx .hx-spine::-webkit-scrollbar{display:block!important;width:5px}#sbx .hx-spine::-webkit-scrollbar-thumb{background:rgba(120,140,170,.5);border-radius:9px}
+#sbx .sxscb{position:absolute;left:50%;z-index:6;width:34px;height:26px;margin-left:-17px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--line2,rgba(255,255,255,.18));background:color-mix(in srgb,var(--card,#12213a) 92%,transparent);color:var(--hi,#fff);cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .15s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#sbx .sxscb.on{opacity:.95;pointer-events:auto}#sbx .sxscb:hover{opacity:1;transform:scale(1.08)}
+#sbx .sxscb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+body.sbc #sbx .sxscb{width:28px;height:22px;margin-left:-14px}`;
+ const st=document.createElement('style');st.id='p42css';st.textContent=css;document.head.appendChild(st);
+ let up=null,dn=null,sc=null,sb=null;
+ const mk=(c,d,lab)=>{const b=document.createElement('button');b.type='button';b.className='sxscb '+c;b.setAttribute('aria-label',lab);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';return b};
+ function upd(){
+  sb=document.getElementById('sbx');sc=document.getElementById('sxSc');if(!sb||!sc)return;
+  if(!up||!up.isConnected){up=mk('up','M6 15l6-6 6 6','Scroll up');dn=mk('dn','M6 9l6 6 6-6','Scroll down');
+   up.onclick=()=>sc.scrollBy({top:-Math.max(120,sc.clientHeight*.7),behavior:'smooth'});dn.onclick=()=>sc.scrollBy({top:Math.max(120,sc.clientHeight*.7),behavior:'smooth'});
+   sb.appendChild(up);sb.appendChild(dn)}
+  if(!sc.__p42){sc.__p42=1;sc.addEventListener('scroll',upd,{passive:true})}
+  const top=sc.offsetTop,bot=sb.clientHeight-(sc.offsetTop+sc.offsetHeight);
+  up.style.top=(top+4)+'px';dn.style.bottom=(bot+4)+'px';
+  up.classList.toggle('on',sc.scrollTop>6);
+  dn.classList.toggle('on',sc.scrollTop+sc.clientHeight<sc.scrollHeight-6);
+ }
+ window.addEventListener('resize',()=>setTimeout(upd,60));
+ const _r=render;render=function(){const r=_r.apply(this,arguments);try{setTimeout(upd,80);setTimeout(upd,600)}catch(e){}return r};
+ try{new MutationObserver(()=>{clearTimeout(upd.t);upd.t=setTimeout(upd,60)}).observe(document.body,{childList:true,subtree:false,attributes:true,attributeFilter:['class']})}catch(e){}
+ setTimeout(upd,400);setInterval(upd,2500);
+})();
 </script>
 <script>
 /* ===== VION secure access: shared crypto core (browser + build script) =====
