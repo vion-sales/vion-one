@@ -4748,7 +4748,7 @@ function renderScroll(){
   if(n.items){body=single?'':n.items.map(i=>`<div class="hx-pgi${i.on?' on':''}" data-pg="${esc(i.pg)}" role="button" tabindex="0" title="${esc(i.full)}"><span>${esc(i.t)}${i.sub?`<small>${esc(i.sub)}</small>`:''}</span>${i.bd?`<b class="hx-bd">${esc(i.bd)}</b>`:''}</div>`).join('')}
   else body=setHtml();
   const attr=single?`data-pg="${esc(n.items[0].pg)}"`:`data-hx="${n.id}"`;
-  h+=`<div class="hx-n${isOpen?' open':''}${isAct?' on':''}${adj?' adj':''}" data-n="${n.id}"><div class="hx-box"><button type="button" class="hx-h" ${attr} aria-expanded="${isOpen}"><span class="hx-t">${n.t}</span>${sub?`<small>${sub}</small>`:''}</button>${body?`<div class="hx-pg"><div class="hx-pgin">${body}</div></div>`:''}</div></div>`;
+  h+=`<div class="hx-n${isOpen?' open':''}${isAct?' on':''}${adj?' adj':''}" data-n="${n.id}"><div class="hx-box"><button type="button" class="hx-h" ${attr} aria-expanded="${isOpen}"><span class="hx-t">${n.t}</span>${sub?`<small>${sub}</small>`:''}${(body&&!single)?`<span class="hx-pm" aria-hidden="true">${isOpen?'−':'+'}</span>`:''}</button>${body?`<div class="hx-pg"><div class="hx-pgin">${body}</div></div>`:''}</div></div>`;
  });
  h+='</div>';
  sc.innerHTML=h;sc.scrollTop=top;
@@ -6004,6 +6004,7 @@ html:root body #brand.brand{background:radial-gradient(420px 380px at 20% 30%,rg
 #sbx .hx-top .sx-fresh i{width:6px;height:6px;border-radius:50%;background:#34d399}#sbx .hx-top .sx-fresh.warn i{background:#f59e0b}#sbx .hx-top .sx-fresh.bad i{background:#ef4444}
 #sbx .hx-spine{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 14px 8px 14px;scrollbar-width:none}#sbx .hx-spine::-webkit-scrollbar{display:none}
 .hx-in{position:relative;padding-bottom:6px}
+.hx-pm{margin-left:auto;flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.45);color:#cbd5e1;font:700 16px/1 Inter,sans-serif}.hx-h small+.hx-pm{margin-left:8px}.hx-n.open .hx-pm{background:rgba(96,165,250,.28);border-color:#60A5FA;color:#fff}.hx-h:hover .hx-pm{border-color:#93C5FD}
 .hx-n{position:relative;margin:0}
 .hx-box{margin-left:0;border-radius:26px;transition:background .45s,box-shadow .45s,margin .45s;position:relative}
 #sbx .hx-h{display:flex;align-items:baseline;gap:8px;width:100%;height:44px;padding:0 16px 0 14px;align-items:center;background:none;border:0;border-radius:26px;color:#94A3B8;font:500 16px/1 Inter,sans-serif;text-align:left;transition:color .35s,transform .35s;cursor:pointer}
