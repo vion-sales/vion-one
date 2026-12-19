@@ -2691,7 +2691,7 @@ const pcol=r=>r>=1?C.green:r>=.5?C.orange:C.red;
 const pill=(r)=>`<span class="rvp" style="background:${pcol(r)}">${Math.round(r*100)}%</span>`;
 const pIdx=()=>per==='T'||per==='ALL'?cur:+per;
 const inPer=d=>per==='ALL'||String(d).startsWith(D.mkeys[pIdx()]);
-const perLbl=()=>per==='ALL'?tt('All months','सभी महीने'):per==='T'?D.months[cur]+tt(' (to date)',' (अब तक)'):D.months[+per];
+const perLbl=()=>window.__BS==='YTD'&&window.__MK?tt('Year to date · ','वर्ष-से-आज · ')+(D.months[D.mkeys.indexOf(window.__MK)]||''):per==='ALL'?tt('All months','सभी महीने'):per==='T'?D.months[cur]+tt(' (to date)',' (अब तक)'):D.months[+per];
 const head=(pg,title,sub)=>`<div class="rvh"><span class="n">${NUM[pg]||''}</span><h3>${title}${sub?`<small>${sub}</small>`:''}</h3></div><div class="rvu"></div>`;
 const tile=(k,v,s,c)=>`<div style="--c:${c||C.cyan}"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
 const shell=(pg,id,title,sub,body)=>`<section class="sec rvs" id="${id}" data-pg="${pg}">${head(pg,title,sub)}${body}</section>`;
@@ -2711,16 +2711,16 @@ function stats(){
 function empBody(S){
  const R=S.rows,tot={T:sum(R.map(r=>r.T)),nsv:sum(R.map(r=>r.nsv)),gross:sum(R.map(r=>r.gross)),ach:sum(R.map(r=>r.ach)),units:sum(R.map(r=>r.units)),billed:sum(R.map(r=>r.billed)),codes:sum(R.map(r=>r.codes))};
  const segs=[...new Set(S.lns.map(l=>l.s))].filter(Boolean).sort(),segTot=s=>sum(R.map(r=>r.segs[s]||0)),mx=Math.max(1,...R.flatMap(r=>segs.map(s=>r.segs[s]||0)));
- const showP=false,f=PR();
- const th=`<tr><th>${tt('Employee (ASM)','कर्मचारी (ASM)')}</th>${showP?`<th>${tt('Month target ₹ L','माह लक्ष्य ₹ L')}</th><th>${tt('Pro-rata target ₹ L','प्रो-राटा लक्ष्य ₹ L')}</th>`:''}${showP?`<th>${tt('Ach % vs pro-rata','उपलब्धि % (प्रो-राटा)')}</th>`:''}<th>${tt('Billed DT','बिल DT')}</th>${segs.map(s=>`<th>${esc(s)}</th>`).join('')}<th>${tt('Units','यूनिट')}</th></tr>`;
- const body=R.map(r=>{const p=r.T>0?r.ach/(r.T*f):0;return `<tr><td class="l"><span class="rvd"><i style="background:${ASMC[r.a]}"></i><b>${esc(r.a)}</b></span></td>${showP?`<td>${lakh(r.T)}</td><td>${lakh(r.T*f)}</td>`:''}${showP?`<td><span class="rvring" style="--p:${Math.min(100,p*100)};--c:${pcol(p)}"></span>${pill(p)}</td>`:''}<td>${r.billed} / ${r.codes}</td>${segs.map(s=>`<td><span class="rvseg" style="--w:${(r.segs[s]||0)/mx}">${f0(r.segs[s]||0)}</span></td>`).join('')}<td><b>${f0(r.units)}</b></td></tr>`}).join('');
+ const showP=false,f=PR(),V=!VV.vol();
+ const th=`<tr><th>${tt('Employee (ASM)','कर्मचारी (ASM)')}</th>${showP?`<th>${tt('Month target ₹ L','माह लक्ष्य ₹ L')}</th><th>${tt('Pro-rata target ₹ L','प्रो-राटा लक्ष्य ₹ L')}</th>`:''}${showP?`<th>${tt('Ach % vs pro-rata','उपलब्धि % (प्रो-राटा)')}</th>`:''}<th>${tt('Billed DT','बिल DT')}</th>${V?`<th>${tt('NSV ex-GST ₹ L','NSV (GST के बिना) ₹ L')}</th><th>${tt('Bill value ₹ L','बिल मूल्य ₹ L')}</th>`:segs.map(s=>`<th>${esc(s)}</th>`).join('')+`<th>${tt('Units','यूनिट')}</th>`}</tr>`;
+ const body=R.map(r=>{const p=r.T>0?r.ach/(r.T*f):0;return `<tr><td class="l"><span class="rvd"><i style="background:${ASMC[r.a]}"></i><b>${esc(r.a)}</b></span></td>${showP?`<td>${lakh(r.T)}</td><td>${lakh(r.T*f)}</td>`:''}${showP?`<td><span class="rvring" style="--p:${Math.min(100,p*100)};--c:${pcol(p)}"></span>${pill(p)}</td>`:''}<td>${r.billed} / ${r.codes}</td>${V?`<td>${lakh(r.nsv)}</td><td><b>${lakh(r.gross)}</b></td>`:segs.map(s=>`<td><span class="rvseg" style="--w:${(r.segs[s]||0)/mx}">${f0(r.segs[s]||0)}</span></td>`).join('')+`<td><b>${f0(r.units)}</b></td>`}</tr>`}).join('');
  const tp=tot.T>0?tot.ach/(tot.T*f):0;
- const trow=R.length>1?`<tr class="tot"><td class="l">${tt('Total','कुल')}</td>${showP?`<td>${lakh(tot.T)}</td><td>${lakh(tot.T*f)}</td>`:''}${showP?`<td>${pill(tp)}</td>`:''}<td>${tot.billed} / ${tot.codes}</td>${segs.map(s=>`<td>${f0(segTot(s))}</td>`).join('')}<td>${f0(tot.units)}</td></tr>`:'';
+ const trow=R.length>1?`<tr class="tot"><td class="l">${tt('Total','कुल')}</td>${showP?`<td>${lakh(tot.T)}</td><td>${lakh(tot.T*f)}</td>`:''}${showP?`<td>${pill(tp)}</td>`:''}<td>${tot.billed} / ${tot.codes}</td>${V?`<td>${lakh(tot.nsv)}</td><td>${lakh(tot.gross)}</td>`:segs.map(s=>`<td>${f0(segTot(s))}</td>`).join('')+`<td>${f0(tot.units)}</td>`}</tr>`:'';
  const best=[...R].sort((a,b)=>b.nsv-a.nsv)[0],sh=tot.nsv>0?best.nsv/tot.nsv:0;
  const cards=R.map(r=>{const p=r.T>0?r.ach/(r.T*f):0,c=showP?pcol(p):ASMC[r.a],share=tot.nsv>0?r.nsv/tot.nsv:0;
   return `<div style="--c:${c}"><b>${esc(r.a)}<em>${f0(r.units)} ${tt('units','यूनिट')}</em></b><p>${tt(`${Math.round(share*100)}% of the team NSV · ${r.billed} of ${r.codes} distributors billed · ${f0(r.units)} units.`,`टीम NSV का ${Math.round(share*100)}% · ${r.codes} में से ${r.billed} डिस्ट्रीब्यूटर बिल · ${f0(r.units)} यूनिट।`)}</p></div>`}).join('');
  const k=`<div class="rvk">${tile(tt('Team NSV ex-GST','टीम NSV (GST के बिना)'),'₹'+lakh(tot.nsv)+' L',perLbl(),C.cyan)}${tile(tt('Bill value incl. GST','कुल बिल (GST सहित)'),'₹'+lakh(tot.gross)+' L',tt('invoice value','इनवॉइस मूल्य'),C.blue)}${showP?tile(tt('Pro-rata target','प्रो-राटा लक्ष्य'),'₹'+lakh(tot.T*f)+' L',pct(tp)+tt(' achieved · ',' हासिल · ')+Math.round(f*100)+tt('% of month gone','% माह बीता'),pcol(tp)):tile(tt('Employees','कर्मचारी'),R.length,'ASM',C.purple)}${tile(tt('Units','यूनिट'),f0(tot.units),tt(`${tot.billed} distributors billed`,`${tot.billed} डिस्ट्रीब्यूटर बिल`),C.orange)}</div>`;
- return `<div class="rvt"><table>${th}${body}${trow}</table></div><div class="rvc">${cards}</div><div class="rvn">${tt('Targets and achievement % are on the Scorecard and Plan Tracker.','NSV = GST के बिना नेट सेल्स वैल्यू (इनवॉइस लाइन से)। प्रो-राटा लक्ष्य = माह लक्ष्य × बीते दिन ÷ माह के दिन; Ach % = इनवॉइस मूल्य ÷ प्रो-राटा लक्ष्य।')}</div>`;
+ return VV.btn()+`<div class="rvt"><table>${th}${body}${trow}</table></div><div class="rvc">${cards}</div><div class="rvn">${tt('Targets and achievement % are on the Scorecard and Plan Tracker.','NSV = GST के बिना नेट सेल्स वैल्यू (इनवॉइस लाइन से)। प्रो-राटा लक्ष्य = माह लक्ष्य × बीते दिन ÷ माह के दिन; Ach % = इनवॉइस मूल्य ÷ प्रो-राटा लक्ष्य।')}</div>`;
 }
 
 /* ---- distributor wise (Primary Sales) ---- */
@@ -2730,12 +2730,16 @@ function distBody(S){
  const L=(scope==='All'?D.dist:D.dist.filter(d=>d.asm===scope)).filter(d=>d.code);
  const rows=L.map(d=>{const o=g.get(String(d.code))||{n:0,g:0,i:0};return {d,n:o.n/1e5,g:o.g/1e5,i:o.i}}).filter(r=>r.g>0||(showP&&r.d.tgt>0)).sort((a,b)=>b.g-a.g||b.d.tgt-a.d.tgt);
  const T=sum(rows.map(r=>r.g)),N=sum(rows.map(r=>r.n)),TG=T-N,tg=sum(rows.map(r=>r.d.tgt));
+ if(VV.vol()){const uq=new Map();(D.ln||[]).forEach(l=>{if(l.x||l.s==='Package Product'||!inPer(String(l.d)))return;const c=String(l.c);uq.set(c,(uq.get(c)||0)+(+l.q||0))});
+  const U=L.map(d=>({d,u:uq.get(String(d.code))||0,i:(g.get(String(d.code))||{i:0}).i})).filter(r=>r.u!==0).sort((x,y)=>y.u-x.u),TU=sum(U.map(r=>r.u));
+  const ub=U.map(r=>`<tr class="cl" tabindex="0" data-d="${esc(r.d.name)}"><td class="l">${esc(r.d.code)}</td><td class="l"><b>${esc(r.d.name)}</b><small>${esc(r.d.city||'')}</small></td><td class="l">${esc((r.d.asm||'').split(' ')[0])}</td><td><b class="big">${f0(r.u)}</b></td><td>${TU?(r.u/TU*100).toFixed(1):'0.0'}%</td><td>${r.i||'–'}</td></tr>`).join('');
+  return VV.btn()+`<div class="rvk">${tile(tt('Units billed','बिल की गई यूनिट'),f0(TU),perLbl(),C.orange)}${tile(tt('Distributors billed','बिल किए डिस्ट्रीब्यूटर'),U.length,tt(`of ${L.length} on the list`,`सूची के ${L.length} में से`),C.green)}</div><div class="rvt rvscr"><table><tr><th>${tt('SAP code','SAP कोड')}</th><th class="l">${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th class="l">ASM</th><th>${tt('Units','यूनिट')}</th><th>${tt('Share','हिस्सा')}</th><th>${tt('Invoices','इनवॉइस')}</th></tr>${ub}<tr class="tot"><td class="l"></td><td class="l">${tt('Total','कुल')}</td><td></td><td>${f0(TU)}</td><td></td><td></td></tr></table></div><div class="rvn">${tt('Units exclude credit notes and packaging items.','यूनिट में क्रेडिट नोट और पैकेजिंग शामिल नहीं।')}</div>`}
  const th=`<tr><th>${tt('SAP code','SAP कोड')}</th><th class="l">${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th class="l">ASM</th>${showP?`<th>${tt('Month target ₹ L','माह लक्ष्य ₹ L')}</th><th>${tt('Pro-rata target ₹ L','प्रो-राटा लक्ष्य ₹ L')}</th>`:''}<th>${tt('NSV ex-GST ₹ L','NSV (GST के बिना) ₹ L')}</th><th>GST ₹ L</th><th>${tt('Total bill value incl. GST ₹ L','कुल बिल मूल्य (GST सहित) ₹ L')}</th>${showP?`<th>${tt('Ach % vs pro-rata','उपलब्धि % (प्रो-राटा)')}</th>`:''}<th>${tt('Invoices','इनवॉइस')}</th></tr>`;
  const body=rows.map(r=>{const p=r.d.tgt>0?r.d.ach/(r.d.tgt*f):null;return `<tr class="cl" tabindex="0" data-d="${esc(r.d.name)}" title="${tt('Click for month-wise product / category value & volume','मासिक प्रोडक्ट / श्रेणी वैल्यू व वॉल्यूम देखने के लिए क्लिक करें')}"><td class="l">${esc(r.d.code)}</td><td class="l"><b>${esc(r.d.name)}</b><small>${esc(r.d.city||'')}</small></td><td class="l">${esc((r.d.asm||'').split(' ')[0])}</td>${showP?`<td>${r.d.tgt>0?lakh(r.d.tgt):'–'}</td><td>${r.d.tgt>0?lakh(r.d.tgt*f):'–'}</td>`:''}<td>${r.n?lakh(r.n):'–'}</td><td>${r.g?lakh(r.g-r.n):'–'}</td><td><b class="big">${r.g?lakh(r.g):'0.00'}</b></td>${showP?`<td>${p===null?'–':pill(p)}</td>`:''}<td>${r.i||'–'}</td></tr>`}).join('');
  const trow=`<tr class="tot"><td class="l"></td><td class="l">${tt('Total','कुल')}</td><td></td>${showP?`<td>${lakh(tg)}</td><td>${lakh(tg*f)}</td>`:''}<td>${lakh(N)}</td><td>${lakh(TG)}</td><td>${lakh(T)}</td>${showP?`<td>${tg>0?pill(sum(rows.map(r=>r.d.ach))/(tg*f)):'–'}</td>`:''}<td>${sum(rows.map(r=>r.i))}</td></tr>`;
  const billed=rows.filter(r=>r.g>0).length;
  const k=`<div class="rvk">${tile(tt('Total bill value incl. GST','कुल बिल मूल्य (GST सहित)'),'₹'+lakh(T)+' L',perLbl(),C.blue)}${tile(tt('NSV ex-GST','NSV (GST के बिना)'),'₹'+lakh(N)+' L','',C.cyan)}${tile(tt('GST collected on bills','बिलों पर GST'),'₹'+lakh(TG)+' L',tt(`at ${Math.round((GST-1)*100)}%`,`${Math.round((GST-1)*100)}% पर`),C.orange)}${tile(tt('Distributors billed','बिल किए डिस्ट्रीब्यूटर'),billed,tt(`of ${L.length} on the list`,`सूची के ${L.length} में से`),C.green)}</div>`;
- return k+`<div class="rvt rvscr"><table>${th}${body}${trow}</table></div><div class="rvn">${tt('Total bill value = invoice value including GST. Pro-rata target = month target × working days gone (up to yesterday, Sundays excluded) ÷ working days in month; Ach % = invoice value ÷ pro-rata target. Distributors with no bill in the period show 0.','कुल बिल मूल्य = GST सहित इनवॉइस मूल्य। प्रो-राटा लक्ष्य = माह लक्ष्य × बीते दिन ÷ माह के दिन; Ach % = इनवॉइस मूल्य ÷ प्रो-राटा लक्ष्य। जिन डिस्ट्रीब्यूटर का बिल नहीं बना, वे 0 दिखते हैं।')}</div>`;
+ return VV.btn()+k+`<div class="rvt rvscr"><table>${th}${body}${trow}</table></div><div class="rvn">${tt('Total bill value = invoice value including GST. Pro-rata target = month target × working days gone (up to yesterday, Sundays excluded) ÷ working days in month; Ach % = invoice value ÷ pro-rata target. Distributors with no bill in the period show 0.','कुल बिल मूल्य = GST सहित इनवॉइस मूल्य। प्रो-राटा लक्ष्य = माह लक्ष्य × बीते दिन ÷ माह के दिन; Ach % = इनवॉइस मूल्य ÷ प्रो-राटा लक्ष्य। जिन डिस्ट्रीब्यूटर का बिल नहीं बना, वे 0 दिखते हैं।')}</div>`;
 }
 
 /* ---- JCP (visits) ---- */
@@ -3898,37 +3902,45 @@ wr(last);tick();
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const f2=d=>String(d.getDate()).padStart(2,'0')+' '+MS[d.getMonth()]+' '+d.getFullYear();
 let last='';
+function rstD(){if(window.__ORIGD){D=window.__ORIGD;window.__ORIGD=null}}
+function trunc(k){const O=D;window.__ORIGD=O;const ki=O.mkeys.indexOf(k),nd=Object.assign({},O);nd.dist=O.dist.map(d=>Object.assign({},d,{m:d.m.map((v,i)=>i<=ki?v:0)}));nd.tx=(O.tx||[]).filter(x=>String(x.d).slice(0,7)<=k);if(O.ln)nd.ln=O.ln.filter(l=>String(l.d).slice(0,7)<=k);return nd}
+function applyP(){rstD();const O=D,K=O.mkeys,cm=K[cur],MK=window.__MK||cm,BS=window.__BS||'MTD',PY=window.__PY,mi=K.indexOf(MK);
+ if(PY==='ALL'){per='ALL';window.__BS='MTD';window.__lnSet&&__lnSet({y:'ALL',p:'ALL',t:'MTD'})}
+ else if(BS==='YTD'){if(MK!==cm)D=trunc(MK);per='ALL';window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'YTD'})}
+ else{per=MK===cm?'T':String(mi);window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'MTD'})}
+ render()}
 function sel(){
  const K=D.mkeys||[];let key='',sub='',all=false;
  const cm=K[cur]||D.mstart.slice(0,7);
  if(page==='acbal'){const p=window.__abper||'ALL';if(p==='ALL')all=true;else key=p;sub=tt('Account balance · by document date','खाता शेष · दस्तावेज़ तिथि अनुसार')}
  else if(page==='jcp'){const e=document.getElementById('jcpMon');const v=e?e.value:null;if(v==='ALL')all=true;else if(v!==null&&K[+v])key=K[+v];else key=cm;sub=tt('JCP visits','JCP विज़िट')}
- else{if(per==='ALL')all=true;else if(per==='T')key=cm;else key=K[+per]||cm}
+ else{if(window.__BS==='YTD'&&per!=='ALL'){window.__BS='MTD';rstD();try{render()}catch(e){}}
+  if(window.__BS==='YTD'&&window.__MK)key=window.__MK;else if(per==='ALL')all=true;else if(per==='T')key=cm;else key=K[+per]||cm}
  if(page==='schemeerk'||page==='scheme'){const ei=K.indexOf(page==='scheme'?'2026-07':'2026-11');if(!all&&ei>=0&&K.indexOf(key)<ei){all=true;key=''}sub=page==='scheme'?tt('Power Drive scheme · Jul\'26 – Dec\'26','पावर ड्राइव स्कीम · जुल\'26 – दिस\'26'):tt('ERK scheme · Nov\'26 – Mar\'27','ERK स्कीम · नव\'26 – मार्च\'27')}
  return {key,all,sub,cur:key===cm}}
 function paint(){const el=document.getElementById('pbar');if(!el||!D||!D.mkeys)return;
  const r=sel(),K=D.mkeys;let h='';
  const lab=k=>String(D.months[K.indexOf(k)]||MS[+k.slice(5,7)-1]).split("'")[0]+"'"+k.slice(2,4);
  const YRS=[...new Set(K.map(k=>k.slice(0,4)))];if(!window.__PY)window.__PY=String(D.asof||K[cur]||'').slice(0,4)||YRS[YRS.length-1];const PYs=window.__PY,noPer=(page==='acbal'||page==='jcp');
- let yh='';if(!noPer){yh=`<span class="pc" style="margin-right:10px">${YRS.map(y=>`<button class="chip" type="button" data-py="${y}" aria-pressed="${PYs===y}">${y}</button>`).join('')}<button class="chip" type="button" data-py="ALL" aria-pressed="${PYs==='ALL'}">${tt('All years','सभी वर्ष')}</button></span><span class="pc" style="margin-right:10px"><button class="chip" type="button" data-pt="MTD" aria-pressed="${!r.all}" title="${tt('Month to date: the selected month','माह-से-आज: चुना हुआ महीना')}">MTD</button><button class="chip" type="button" data-pt="YTD" ${(!r.all&&!r.cur)?'disabled':''} aria-pressed="${r.all&&PYs!=='ALL'}" title="${tt('Year to date: January up to the latest month (only when the current month is selected)','वर्ष-से-आज: जनवरी से नवीनतम माह तक (केवल चालू माह चुनने पर)')}">YTD</button></span>`}
+ let yh='';if(!noPer){yh=`<span class="pc" style="margin-right:10px">${YRS.map(y=>`<button class="chip" type="button" data-py="${y}" aria-pressed="${PYs===y}">${y}</button>`).join('')}<button class="chip" type="button" data-py="ALL" aria-pressed="${PYs==='ALL'}">${tt('All years','सभी वर्ष')}</button></span><span class="pc" style="margin-right:10px"><button class="chip" type="button" data-pt="MTD" aria-pressed="${window.__BS!=='YTD'&&!r.all}" title="${tt('Month to date: the selected month','माह-से-आज: चुना हुआ महीना')}">MTD</button><button class="chip" type="button" data-pt="YTD" aria-pressed="${window.__BS==='YTD'}" title="${tt('Year to date: January up to the selected month','वर्ष-से-आज: जनवरी से चुने महीने तक')}">YTD</button></span>`}
  let chips='';const st0=page==='schemeerk'?Math.max(first,K.indexOf('2026-11')):page==='scheme'?Math.max(first,K.indexOf('2026-07')):first;K.forEach((k,i)=>{if(i<st0)return;if(!noPer&&PYs!=='ALL'&&k.slice(0,4)!==PYs)return;const on=!r.all&&r.key===k;chips+=`<button class="chip" type="button" data-pb="${k}" aria-pressed="${on}">${esc(lab(k))}</button>`});
- chips+=`<button class="chip" type="button" data-pb="ALL" aria-pressed="${r.all}">${tt('All months','सभी महीने')}</button>`;
+ chips+=`<button class="chip" type="button" data-pb="ALL" aria-pressed="${r.all&&window.__BS!=='YTD'}">${tt('All months','सभी महीने')}</button>`;
  let info='';
  if(r.all){const d1=new Date(K[st0]+'-01T00:00:00'),b=K[K.length-1];let d2=new Date(+b.slice(0,4),+b.slice(5,7),0);if(page==='scheme')d2=new Date(2026,12,0);else if(page==='schemeerk')d2=new Date(2027,3,0);info=`${f2(d1)} – ${f2(d2)}`}
+ else if(window.__BS==='YTD'&&!noPer){const y=+r.key.slice(0,4),m=+r.key.slice(5,7),d2=new Date(y,m,0);info=`${tt('Year to date','वर्ष-से-आज')} ${f2(new Date(y,0,1))} – ${f2(d2)}`;if(r.cur&&D.asof){const a=new Date(D.asof+'T00:00:00');if(a<d2)info+=` · ${tt('sales data up to ','बिक्री डेटा ')}${f2(a)}`}}
  else{const y=+r.key.slice(0,4),m=+r.key.slice(5,7),d1=new Date(y,m-1,1),d2=new Date(y,m,0);info=`${tt('Business period','व्यावसायिक अवधि')} ${f2(d1)} – ${f2(d2)}`;
   if(r.cur&&D.asof){const a=new Date(D.asof+'T00:00:00');if(a<d2)info+=` · ${tt('sales data up to ','बिक्री डेटा ')}${f2(a)}`}}
  h=`<b>${tt('YEAR','वर्ष')}</b>${yh}<b>${tt('MONTH','माह')}</b><span class="pc">${chips}</span><span class="pd">${esc(info)}</span>${r.sub?`<span class="pn">· ${r.sub}</span>`:''}`;
  if(h!==last){last=h;el.innerHTML=h}}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pbar [data-py],#pbar [data-pt]');if(!t||t.disabled)return;
- const li=D.mkeys.map((k,i)=>[k,i]).filter(([k])=>(D.ln||[]).some(l=>l.d.slice(0,7)===k)).map(z=>z[1]).pop();
- if(t.dataset.py!==undefined){window.__PY=t.dataset.py;if(t.dataset.py==='ALL'){per='ALL';window.__lnSet&&__lnSet({y:'ALL',p:'ALL',t:'MTD'})}else{per='T';window.__lnSet&&__lnSet({y:t.dataset.py,p:String(cur),t:'MTD'})}}
- else if(t.dataset.pt==='YTD'){per='ALL';if(window.__PY==='ALL')window.__PY=String(D.asof||'').slice(0,4);window.__lnSet&&__lnSet({y:window.__PY,p:String(li),t:'YTD'})}
- else{per='T';if(window.__PY==='ALL')window.__PY=String(D.asof||'').slice(0,4);window.__lnSet&&__lnSet({y:window.__PY,p:String(cur),t:'MTD'})}
- render()});
+ const asY=String((window.__ORIGD||D).asof||'').slice(0,4);
+ if(t.dataset.py!==undefined){window.__PY=t.dataset.py}
+ else{window.__BS=t.dataset.pt;if(window.__PY==='ALL')window.__PY=asY}
+ applyP()});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pbar [data-pb]');if(!t)return;const v=t.dataset.pb;
  if(page==='acbal'){const b=document.querySelector('#s-acbal [data-abp="'+v+'"]');if(b)b.click();return}
  if(page==='jcp'){const e2=document.getElementById('jcpMon');if(e2){const i=D.mkeys.indexOf(v);const val=v==='ALL'?'ALL':String(i);if([...e2.options].some(o=>o.value===val)){e2.value=val;e2.dispatchEvent(new Event('change',{bubbles:true}))}}return}
- per=v==='ALL'?'ALL':(D.mkeys.indexOf(v)===cur?'T':String(D.mkeys.indexOf(v)));try{window.__lnSet&&__lnSet(v==='ALL'?{p:'ALL',t:'MTD'}:{y:v.slice(0,4),p:String(D.mkeys.indexOf(v)),t:'MTD'})}catch(er){}render()});
+ if(v==='ALL'){window.__BS='MTD';rstD();per='ALL';try{window.__lnSet&&__lnSet({p:'ALL',t:'MTD'})}catch(er){}render()}else{window.__MK=v;window.__PY=v.slice(0,4);applyP()}});
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 setInterval(()=>{try{paint()}catch(e){window.__pe=String(e)}},350);
 })();
