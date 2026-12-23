@@ -1,0 +1,63 @@
+name: Solar snapshot
+on:
+  schedule:
+    - cron: '45 8 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/solar-snapshot.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch PM Surya Ghar figures
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+          BASE = "https://solentra.in/data/"
+          def get(p):
+              req = urllib.request.Request(BASE + p, headers={"User-Agent": "Mozilla/5.0 (VION solar snapshot)"})
+              return json.load(urllib.request.urlopen(req, timeout=60))
+          snap = get("pmsg-snapshot.json")
+          ctx = get("context/states.json")["rows"]
+          dates = get("history-index.json")["dates"]
+          old = json.load(open("solar.json")) if os.path.exists("solar.json") else {}
+          n = lambda v: int(round(float(v or 0)))
+          t = lambda v: re.sub(r"[<>&\x22\x27\x60\\|]", " ", str(v or "")).strip()[:90]
+          def part(x):
+              return [t(x.get("name")), n(x.get("applications")), n(x.get("installations")), n(x.get("capacityKW")), n(float(x.get("subsidy") or 0) / 1e5)]
+          states = []
+          for s in snap["states"]:
+              sid = str(s["stateId"])
+              m = s.get("monthAdds") or {}
+              name = re.sub(r"^The ", "", t(s.get("stateName")))
+              if sid != "NT" and name.isupper():
+                  name = " ".join("and" if w == "AND" else "of" if w == "OF" else w if w == "NCT" else w.capitalize() for w in name.split())
+              states.append([sid, name, n(s.get("applications")), n(s.get("installations")), n(s.get("capacityKW")),
+                             n(float(s.get("subsidyAmount") or 0) / 1e5), n(m.get("applications")), n(m.get("installations")),
+                             n(((ctx.get(sid) or {}).get("pop2026") or {}).get("v")),
+                             [part(x) for x in s.get("districts") or []], [part(x) for x in s.get("discoms") or []]])
+          if len(states) < 30 or not states[0][3]:
+              raise SystemExit("source looks incomplete, keeping the old file")
+          hist = old.get("history", {})
+          for d in dates:
+              if d in hist or not re.fullmatch(r"\d{4}-\d\d-\d\d", d):
+                  continue
+              try:
+                  day = get("history/%s.json" % d)
+                  hist[d] = {str(s["stateId"]): n(s.get("installations")) for s in day["states"]}
+              except Exception as e:
+                  print("skip", d, e)
+          hist[snap["date"]] = {s[0]: s[3] for s in states}
+          out = {"v": 1, "date": snap["date"], "capturedAt": snap.get("capturedAt"), "states": states,
+                 "history": {k: hist[k] for k in sorted(hist)}}
+          json.dump(out, open("solar.json", "w"), separators=(",", ":"))
+          PY
+      - name: Commit result
+        run: |
+          git config user.name "solar-snapshot"
+          git config user.email "solar-snapshot@users.noreply.github.com"
+          git add solar.json
+          git diff --cached --quiet || (git commit -m "Solar snapshot: daily update" && git pull --rebase && git push)
