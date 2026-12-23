@@ -5548,16 +5548,16 @@ function panelHTML(){
  const rank=DATA.states.slice().sort((a,b)=>b.inst-a.inst).findIndex(s=>s.id===st.id)+1;
  return `<button type="button" class="pm-back" data-pmst="">‹ Back to India</button><h4>${esc(st.n)} <small>rank ${rank} of ${DATA.states.length} by installations</small></h4><div class="pm-s">${MS.map(m=>{const v=m[2](st);return `<div><small>${m[1]}</small><b>${v===null?'–':m[3](v)}</b></div>`}).join('')}</div>`;
 }
-const kpi=(k,v,s)=>`<div class="pm-k"><small>${k}</small><b>${v}</b><span>${s||''}</span></div>`;
 function html(){
  if(!DATA)return `<div class="pm-w"><p class="pm-n">${ERR||'Loading the latest figures…'}</p>${ERR?'<button type="button" class="pm-back" data-pmre>Retry</button>':''}</div>`;
  const a=list(),t=total(a),st=S.st!==null&&DATA.states.find(s=>s.id===S.st);
  const bar=`<div class="pm-bar"><small>MEASURE</small><div class="pm-seg">${MS.map(m=>`<button type="button" data-pmm="${m[0]}" class="${S.m===m[0]?'on':''}">${m[1]}</button>`).join('')}</div><small>ZONE</small><select data-pmz>${Object.entries(ZONES).map(([k,z])=>`<option value="${k}" ${S.z===k?'selected':''}>${z[0]}</option>`).join('')}</select></div>`;
- const kpis=`<div class="pm-kp">${kpi('Installations',big(t.inst),ZONES[S.z][0])}${kpi('Applications',big(t.app))}${kpi('Conversion',pct(t.app?t.inst/t.app:0),'installed ÷ applied')}${kpi('Capacity',cap(t.kw),'avg '+(t.inst?(t.kw/t.inst).toFixed(2):'0')+' kW')}${kpi('Subsidy released',rs(t.sub))}${kpi('This month',big(t.mon),esc(DATA.month))}</div>`;
+ const sub={inst:ZONES[S.z][0],pc:'installations',app:ZONES[S.z][0],cap:ZONES[S.z][0],sub:'released',conv:'installed ÷ applied',avg:'per installation',mon:esc(DATA.month)};
+ const kpis=`<div class="pm-kp">${MS.map(m=>{const v=m[2](t);return `<button type="button" data-pmm="${m[0]}" class="pm-k${S.m===m[0]?' on':''}"><small>${m[1]}</small><b>${v===null?'–':m[3](v)}</b><span>${sub[m[0]]}</span></button>`}).join('')}</div>`;
  return `<div class="pm-w"><p class="pm-n">Snapshot <b>${esc(DATA.date)}</b> · ${a.length} states and UTs · source: pmsuryaghar.gov.in (MNRE), compiled by <a href="${SRC}/solar-dashboard.html" target="_blank" rel="noopener noreferrer">Solentra</a> · <button type="button" class="pm-lnk" data-pmre>Refresh</button></p>${bar}${kpis}
  <div class="pm-g"><div class="pm-c pm-map">${mapHTML()}</div><div class="pm-c">${panelHTML()}</div></div>
- <div class="pm-c"><h4>Last seven mornings <small>installations added between snapshots · ${ZONES[S.z][0]}</small></h4><div id="pm7">Loading…</div></div>
- <div class="pm-c"><h4>Trend <small>installations added · ${ZONES[S.z][0]}</small></h4><div class="pm-bar"><div class="pm-seg">${[['d','Daily'],['m','Monthly'],['q','Quarterly']].map(v=>`<button type="button" data-pmv="${v[0]}" class="${S.view===v[0]?'on':''}">${v[1]}</button>`).join('')}</div><select data-pmr>${[[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days'],[365,'Last 12 months'],[0,'All time']].map(o=>`<option value="${o[0]}" ${S.range===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><div id="pmtr">Loading…</div></div>
+ <div class="pm-c"><h4>Last seven mornings <small>${chartNote(' between snapshots')} · ${ZONES[S.z][0]}</small></h4><div id="pm7">Loading…</div></div>
+ <div class="pm-c"><h4>Trend <small>${chartNote('')} · ${ZONES[S.z][0]}</small></h4><div class="pm-bar"><div class="pm-seg">${[['d','Daily'],['m','Monthly'],['q','Quarterly']].map(v=>`<button type="button" data-pmv="${v[0]}" class="${S.view===v[0]?'on':''}">${v[1]}</button>`).join('')}</div><select data-pmr>${[[7,'Last 7 days'],[30,'Last 30 days'],[90,'Last 90 days'],[365,'Last 12 months'],[0,'All time']].map(o=>`<option value="${o[0]}" ${S.range===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><div id="pmtr">Loading…</div></div>
  ${st?`<div class="pm-c"><h4>${esc(st.n)}: districts <button type="button" class="pm-lnk" data-pmcsv="d">Download CSV</button></h4>${tableHTML(st.d,false,'District')}</div>${st.dc.length?`<div class="pm-c"><h4>${esc(st.n)}: electricity boards</h4>${tableHTML(st.dc,false,'DISCOM')}</div>`:''}`:''}
  <div class="pm-c"><h4>Every state, ranked <button type="button" class="pm-lnk" data-pmcsv="s">States CSV</button> <button type="button" class="pm-lnk" data-pmcsv="ad">Districts CSV</button></h4>${tableHTML(a,true,'State / UT')}</div></div>`;
 }
@@ -5566,15 +5566,24 @@ function paint(){
 }
 async function need(dates){
  const miss=dates.filter(d=>!HIST.has(d));
- for(let i=0;i<miss.length;i+=8)await Promise.all(miss.slice(i,i+8).map(d=>J('/data/history/'+d+'.json').then(h=>{HIST.set(d,new Map((h.states||[]).map(s=>[s.stateId==='NT'?'NT':+s.stateId,num(s.installations)])))}).catch(()=>{})));
+ for(let i=0;i<miss.length;i+=8)await Promise.all(miss.slice(i,i+8).map(d=>J('/data/history/'+d+'.json').then(h=>{HIST.set(d,new Map((h.states||[]).map(s=>[s.stateId==='NT'?'NT':+s.stateId,{inst:num(s.installations),app:num(s.applications),kw:num(s.capacityKW),sub:num(s.subsidyAmount!==undefined?s.subsidyAmount:s.subsidy)}])))}).catch(()=>{})));
 }
-function sumAt(d){const h=HIST.get(d);if(!h)return null;if(S.z==='all'&&h.has('NT'))return h.get('NT');let t=0;list().forEach(s=>t+=h.get(s.id)||0);return t}
+function sumAt(d){const h=HIST.get(d);if(!h)return null;if(S.z==='all'&&h.has('NT'))return h.get('NT');const t={inst:0,app:0,kw:0,sub:0};list().forEach(s=>{const r=h.get(s.id);if(r)for(const k in t)t[k]+=r[k]});return t}
+/* conversion and average size are ratios, so they are charted as the level on that date; the rest as amounts added */
+const isLevel=()=>S.m==='conv'||S.m==='avg';
+const chartNote=g=>isLevel()?meas()[1].toLowerCase()+' on each date':({inst:'installations',mon:'installations',pc:'installations per lakh people',app:'applications',cap:'capacity',sub:'subsidy'})[S.m]+(S.m==='sub'?' released':' added')+g;
+function point(a,b){
+ if(isLevel())return meas()[2](b);
+ if(S.m==='pc'){const p=total(list()).pop;return p?(b.inst-a.inst)/p*1e5:null}
+ const k={app:'app',cap:'kw',sub:'sub'}[S.m]||'inst';return b[k]-a[k];
+}
+const fmt=v=>{const x=Math.max(0,v);return S.m==='pc'?x.toFixed(x<10?2:0):S.m==='cap'?cap(x):S.m==='sub'?rs(x):isLevel()?meas()[3](x):big(x)};
 function barsHTML(pts){
  if(!pts.length)return '<p class="pm-n">No history for this range yet.</p>';
- const mx=Math.max(1,...pts.map(p=>p[1]));
- return `<div class="pm-v">${pts.map(p=>`<div title="${p[0]}: ${n0(p[1])}"><em>${pts.length<=14?big(Math.max(0,p[1])):''}</em><i style="height:${Math.max(1,p[1]/mx*120)}px"></i><small>${pts.length<=14?p[0]:''}</small></div>`).join('')}</div>${pts.length>14?`<p class="pm-n">${pts[0][0]} to ${pts[pts.length-1][0]} · peak ${n0(mx)} · hover a bar for its value</p>`:''}`;
+ const mx=Math.max(1e-9,...pts.map(p=>p[1]));
+ return `<div class="pm-v">${pts.map(p=>`<div title="${p[0]}: ${fmt(p[1])}"><em>${pts.length<=14?fmt(p[1]):''}</em><i style="height:${Math.max(1,p[1]/mx*120)}px"></i><small>${pts.length<=14?p[0]:''}</small></div>`).join('')}</div>${pts.length>14?`<p class="pm-n">${pts[0][0]} to ${pts[pts.length-1][0]} · peak ${fmt(mx)} · hover a bar for its value</p>`:''}`;
 }
-const diffs=ds=>{const o=[];for(let i=1;i<ds.length;i++){const a=sumAt(ds[i-1]),b=sumAt(ds[i]);if(a!==null&&b!==null)o.push([ds[i].slice(5),b-a])}return o};
+const diffs=ds=>{const o=[];for(let i=1;i<ds.length;i++){const a=sumAt(ds[i-1]),b=sumAt(ds[i]);if(a!==null&&b!==null){const v=point(a,b);if(v!==null)o.push([ds[i].slice(5),v])}}return o};
 let TK=0;
 async function trend(){
  if(!DATA||!IDX||!IDX.length)return;const k=++TK,last=IDX[IDX.length-1];
@@ -5582,7 +5591,7 @@ async function trend(){
  let ds=IDX.filter(d=>d>=from);
  if(S.view!=='d'){const per=d=>S.view==='m'?d.slice(0,7):d.slice(0,4)+' Q'+Math.ceil(+d.slice(5,7)/3);const end=new Map();ds.forEach(d=>end.set(per(d),d));ds=[ds[0],...end.values()].filter((d,i,a)=>a.indexOf(d)===i);
   await need(ds.concat(IDX.slice(-8)));if(k!==TK)return;
-  const pts=[];for(let i=1;i<ds.length;i++){const a=sumAt(ds[i-1]),b=sumAt(ds[i]);if(a!==null&&b!==null)pts.push([per(ds[i]),b-a])}
+  const pts=[];for(let i=1;i<ds.length;i++){const a=sumAt(ds[i-1]),b=sumAt(ds[i]);if(a!==null&&b!==null){const v=point(a,b);if(v!==null)pts.push([per(ds[i]),v])}}
   set('pmtr',barsHTML(pts))}
  else{await need(ds.concat(IDX.slice(-8)));if(k!==TK)return;set('pmtr',barsHTML(diffs(ds)))}
  set('pm7',barsHTML(diffs(IDX.slice(-8))));
@@ -5621,7 +5630,8 @@ const css=document.createElement('style');css.textContent=`
 #s-pmsg .pm-seg{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:14px;border:1px solid var(--line2);background:var(--card2)}
 #s-pmsg .pm-seg button{border:0;background:transparent;color:var(--txt2);font:600 13.5px Inter,sans-serif;padding:8px 14px;border-radius:10px;cursor:pointer}#s-pmsg .pm-seg button.on{background:#0f5132;color:#fff}
 #s-pmsg select{background:var(--card);color:var(--fg);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font:600 14px Inter,sans-serif}
-#s-pmsg .pm-kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#s-pmsg .pm-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:800px){#s-pmsg .pm-kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#s-pmsg button.pm-k{text-align:left;color:var(--fg);font-family:Inter,sans-serif;cursor:pointer}#s-pmsg button.pm-k.on{border-color:#3f9a5e;box-shadow:0 0 0 2px #3f9a5e}
 #s-pmsg .pm-k,#s-pmsg .pm-c{border:1px solid var(--line2);border-radius:16px;background:var(--card);padding:14px;min-width:0}
 #s-pmsg .pm-k{display:flex;flex-direction:column;gap:3px}#s-pmsg .pm-k b{font-size:23px}#s-pmsg .pm-k small,#s-pmsg .pm-k span,#s-pmsg h4 small,#s-pmsg .pm-n{color:var(--mut);font-size:12px;font-weight:500}
 #s-pmsg h4{margin:0 0 10px;font-size:15px}
