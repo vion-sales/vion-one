@@ -4964,10 +4964,14 @@ const segOf=r=>{if(/Panel|Bundle/.test(r.s))return /NDCR/i.test(r.m)?['SPGS – 
 {const st=document.createElement('style');st.textContent=`
 .abs tr.sg td{background:var(--c);color:#fff;font:800 14px Inter,sans-serif;letter-spacing:.08em;text-transform:none;padding:10px 12px;border-bottom:0;border-top:10px solid transparent;background-clip:padding-box}
 .abs tr.sgr td:first-child{border-left:5px solid var(--c);padding-left:10px}`;document.head.appendChild(st)}
+/* flat discount: applies per unit whatever the quantity; every 5kWh+ pack except the 200 AH one */
+const flatOf=(P,r)=>{if(r.k==='erk51'||r.k==='bat')return 0;if(r.s==='5 KW & Above')return /200 ?ah/i.test(r.m)?0:(+P.flat[r.k]||+P.flat.ress||0);return +P.flat[r.k]||0};
+/* display name: every 5kWh+ pack is shown as RESS (data names are unchanged) */
+const ressName=r=>r.s==='5 KW & Above'&&!/ress/i.test(r.m)?(/^vion /i.test(r.m)?r.m.replace(/^vion /i,'VION RESS '):'RESS '+r.m):r.m;
 function oCalc(){
  const P=D.price,R=P.rows,q=R.map((r,i)=>Math.max(0,+OQ[i]||0)),sm=k=>sum(R.map((r,i)=>r.k===k?q[i]:0));
  const erkQ=q[0]+q[2],batQ=sum(R.map((r,i)=>r.k==='bat'?q[i]:0));
- const out=R.map((r,i)=>{let d=0;if(q[i]>0){if(r.k==='erk51')d=slabOf(P.erk,erkQ);else if(r.k==='bat')d=slabOf(P.bat,batQ);else if(P.flat[r.k])d=P.flat[r.k]}
+ const out=R.map((r,i)=>{let d=flatOf(P,r);if(q[i]>0){if(r.k==='erk51')d=slabOf(P.erk,erkQ);else if(r.k==='bat')d=slabOf(P.bat,batQ)}
   const net=r.b-d,inv=net*(1+r.g);return{d,net,inv,v:inv*q[i],q:q[i]}});
  const val=sum(out.map(o=>o.v)),by=f=>sum(R.map((r,i)=>f(r)?q[i]:0)),vs=f=>sum(R.map((r,i)=>f(r)?out[i].v:0));
  const pn=sm('pn'),pd=sm('pd'),pbN=q[15],pbD=q[17];
@@ -4983,7 +4987,7 @@ function orderBody(){
  if(OB==null)OB=booked;
  let seg='',h='';
  R.forEach((r,i)=>{const g=segOf(r);if(g[0]!==seg){seg=g[0];h+=`<tr class="sg" style="--c:${g[1]}"><td colspan="9">${esc(g[0])}</td></tr>`}
-  h+=`<tr class="sgr" style="--c:${g[1]}"><td><b>${esc(r.m)}</b><br><small style="color:var(--mut)">${esc(r.c)}</small></td><td class="n">${f0(r.b)}</td><td class="n" id="od${i}">0</td><td class="n" id="on${i}">${f0(r.b)}</td><td class="n">${Math.round(r.g*100)}%</td><td class="n" id="oi${i}">${f0(r.b*(1+r.g))}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" class="p38q" data-oq="${i}" value="${OQ[i]||''}" placeholder="0" aria-label="${esc(r.m)} ${tt('quantity','मात्रा')}"></td><td class="n" id="ov${i}">–</td></tr>`});
+  h+=`<tr class="sgr" style="--c:${g[1]}"><td><b>${esc(ressName(r))}</b><br><small style="color:var(--mut)">${esc(r.c)}</small></td><td class="n">${f0(r.b)}</td><td class="n" id="od${i}">0</td><td class="n" id="on${i}">${f0(r.b)}</td><td class="n">${Math.round(r.g*100)}%</td><td class="n" id="oi${i}">${f0(r.b*(1+r.g))}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" class="p38q" data-oq="${i}" value="${OQ[i]||''}" placeholder="0" aria-label="${esc(r.m)} ${tt('quantity','मात्रा')}"></td><td class="n" id="ov${i}">–</td></tr>`});
  const kp=(id,a,b)=>`<div><small>${a}</small><b id="${id}">–</b>${b?`<small style="margin-top:3px;text-transform:none;letter-spacing:0">${b}</small>`:''}</div>`;
  const kpis=`<div class="abk">${kp('ok_val',tt('Total order value','कुल ऑर्डर वैल्यू'),tt('Invoice value incl. GST','इनवॉइस वैल्यू GST सहित'))}${kp('ok_spgs','SPGS',tt('Panels + PowerStack','पैनल + पावरस्टैक'))}${kp('ok_erk','ERK',tt('Incl. chargers','चार्जर सहित'))}${kp('ok_bat',tt('Battery','बैटरी'),'')}${kp('ok_int',tt('Integrated','इंटीग्रेटेड'),'PowerStack')}${kp('ok_big','5kWh+','51105(W) & RESS')}${kp('ok_hups','HUPS','1.2 KVA')}${kp('ok_all',tt('Total quantity','कुल मात्रा'),tt('Units, all products','यूनिट, सभी प्रोडक्ट'))}</div>`;
  const slabT=(t,u)=>t.map(s=>`${s[1]>=9999?s[0]+'+':s[0]+'–'+s[1]}: ₹${f0(s[2])}`).join(' · ');
@@ -5009,7 +5013,7 @@ function orderBody(){
  const erkD=card('#F97316',tt('ERK invoice discount slab','ERK इनवॉइस छूट स्लैब'),tt('51.2V discount; 64V quantity counts towards the slab','51.2V पर छूट'),tiers(P.erk,'erk'));
  const batC=card('#0EA5E9',tt('Battery slab','बैटरी स्लैब'),tt('All four battery models counted together','चारों बैटरी मॉडल साथ'),tiers(P.bat,'bat'));
  const intC=card('#8B5CF6',tt('Integrated (PowerStack)','इंटीग्रेटेड (PowerStack)'),tt('Flat discount, no quantity slab','फ़्लैट छूट, कोई स्लैब नहीं'),`<div class="sc-row">${box('PowerStack 1.0','₹'+f0(P.flat.ps1||0),tt('off per unit','प्रति यूनिट छूट'))}${box('PowerStack 2.0','₹'+f0(P.flat.ps2||0),tt('off per unit','प्रति यूनिट छूट'))}</div>`);
- const bigC=card('#16A34A','5kWh+',tt('Flat discount, no quantity slab','फ़्लैट छूट, कोई स्लैब नहीं'),`<div class="sc-row">${box('RESS 51V 100 AH','₹'+f0(P.flat.ress||0),tt('off per unit','प्रति यूनिट छूट'))}${box('RESS 51V 300 AH','₹'+f0(P.flat.ress||0),tt('off per unit','प्रति यूनिट छूट'))}${box('RESS 51V 200 AH','–',none)}${box('51105 (W)','–',none)}</div>`);
+ const bigC=card('#16A34A','5kWh+',tt('Flat discount, no quantity slab','फ़्लैट छूट, कोई स्लैब नहीं'),`<div class="sc-row">${P.rows.filter(r=>r.s==='5 KW & Above').map(r=>{const d=flatOf(P,r);return box(esc(ressName(r).replace(/ Battery Pack/i,'')),d?'₹'+f0(d):'–',d?tt('off per unit','प्रति यूनिट छूट'):none)}).join('')}</div>`);
  const pdC=card('#EC4899',tt("PowerDrive Rewards (Jul'26 – Dec'26)",'पावरड्राइव रिवार्ड्स'),tt('Ends 31 Dec 2026','31 दिसंबर 2026 तक'),`<div class="sc-row">${(D.slabs||[]).map((x,i)=>box(x+'+ '+tt('units','यूनिट'),'₹'+f0((D.pay||[])[i]||0),tt('payout','पेआउट'),` data-sl="pd" data-lo="${x}" data-hi="${(D.slabs[i+1]||1000000)-1}"`)).join('')}</div>`);
  const opt=[['all',tt('All schemes','सभी स्कीम')],['erk','ERK'],['bat',tt('Battery','बैटरी')],['int',tt('Integrated','इंटीग्रेटेड')],['big','5kWh+'],['pd',tt('PowerDrive','पावरड्राइव')]];
  const ssel=`<div class="gvh" style="padding:16px 2px 8px">${tt('Scheme slabs · choose what to see','स्कीम चुनें')}</div><div class="abt" role="group">${opt.map(o=>`<button type="button" data-osc="${o[0]}" aria-pressed="${SS===o[0]}">${o[1]}</button>`).join('')}</div>`;
