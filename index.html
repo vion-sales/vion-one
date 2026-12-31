@@ -4959,6 +4959,11 @@ function pdBlock(){
 let OQ={},OB=null,PI={t:'D',pq:'',nq:'',rt:'',tg:''};
 try{OQ=JSON.parse(localStorage.getItem('vion-oq')||'{}')||{}}catch(e){OQ={}}
 const slabOf=(t,q)=>{for(const s of t)if(q>=s[0]&&q<=s[1])return s[2];return 0};
+const segOf=r=>{if(/Panel|Bundle/.test(r.s))return /NDCR/i.test(r.m)?['SPGS – NDCR','#0F766E']:['SPGS – DCR','#B45309'];
+ return {'E-Rickshaw':['ERK (E-RICKSHAW)','#C2410C'],'Battery':['BATTERY','#0369A1'],'Integrated':['INTEGRATED','#6D28D9'],'5 KW & Above':['5kWh+ (5 KW & ABOVE)','#15803D'],'HUPS':['HUPS','#BE185D']}[r.s]||[r.s,'#475569']};
+{const st=document.createElement('style');st.textContent=`
+.abs tr.sg td{background:var(--c);color:#fff;font:800 14px Inter,sans-serif;letter-spacing:.08em;text-transform:none;padding:10px 12px;border-bottom:0;border-top:10px solid transparent;background-clip:padding-box}
+.abs tr.sgr td:first-child{border-left:5px solid var(--c);padding-left:10px}`;document.head.appendChild(st)}
 function oCalc(){
  const P=D.price,R=P.rows,q=R.map((r,i)=>Math.max(0,+OQ[i]||0)),sm=k=>sum(R.map((r,i)=>r.k===k?q[i]:0));
  const erkQ=q[0]+q[2],batQ=sum(R.map((r,i)=>r.k==='bat'?q[i]:0));
@@ -4977,8 +4982,8 @@ function orderBody(){
  const booked=sum(L.filter(l=>!/charger|chg/i.test(String(l.m||''))).map(l=>+l.q||0));
  if(OB==null)OB=booked;
  let seg='',h='';
- R.forEach((r,i)=>{if(r.s!==seg){seg=r.s;h+=`<tr class="ar"><td colspan="9"><b>${esc(r.s)}</b></td></tr>`}
-  h+=`<tr><td><b>${esc(r.m)}</b><br><small style="color:var(--mut)">${esc(r.c)}</small></td><td class="n">${f0(r.b)}</td><td class="n" id="od${i}">0</td><td class="n" id="on${i}">${f0(r.b)}</td><td class="n">${Math.round(r.g*100)}%</td><td class="n" id="oi${i}">${f0(r.b*(1+r.g))}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" class="p38q" data-oq="${i}" value="${OQ[i]||''}" placeholder="0" aria-label="${esc(r.m)} ${tt('quantity','मात्रा')}"></td><td class="n" id="ov${i}">–</td></tr>`});
+ R.forEach((r,i)=>{const g=segOf(r);if(g[0]!==seg){seg=g[0];h+=`<tr class="sg" style="--c:${g[1]}"><td colspan="9">${esc(g[0])}</td></tr>`}
+  h+=`<tr class="sgr" style="--c:${g[1]}"><td><b>${esc(r.m)}</b><br><small style="color:var(--mut)">${esc(r.c)}</small></td><td class="n">${f0(r.b)}</td><td class="n" id="od${i}">0</td><td class="n" id="on${i}">${f0(r.b)}</td><td class="n">${Math.round(r.g*100)}%</td><td class="n" id="oi${i}">${f0(r.b*(1+r.g))}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" class="p38q" data-oq="${i}" value="${OQ[i]||''}" placeholder="0" aria-label="${esc(r.m)} ${tt('quantity','मात्रा')}"></td><td class="n" id="ov${i}">–</td></tr>`});
  const kp=(id,a,b)=>`<div><small>${a}</small><b id="${id}">–</b>${b?`<small style="margin-top:3px;text-transform:none;letter-spacing:0">${b}</small>`:''}</div>`;
  const kpis=`<div class="abk">${kp('ok_val',tt('Total order value','कुल ऑर्डर वैल्यू'),tt('Invoice value incl. GST','इनवॉइस वैल्यू GST सहित'))}${kp('ok_spgs','SPGS',tt('Panels + PowerStack','पैनल + पावरस्टैक'))}${kp('ok_erk','ERK',tt('Incl. chargers','चार्जर सहित'))}${kp('ok_bat',tt('Battery','बैटरी'),'')}${kp('ok_int',tt('Integrated','इंटीग्रेटेड'),'PowerStack')}${kp('ok_big','5kWh+','51105(W) & RESS')}${kp('ok_hups','HUPS','1.2 KVA')}${kp('ok_all',tt('Total quantity','कुल मात्रा'),tt('Units, all products','यूनिट, सभी प्रोडक्ट'))}</div>`;
  const slabT=(t,u)=>t.map(s=>`${s[1]>=9999?s[0]+'+':s[0]+'–'+s[1]}: ₹${f0(s[2])}`).join(' · ');
