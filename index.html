@@ -4923,7 +4923,19 @@ function solBody(){
 /* ===== Order Planner & Price List (from VION Order Sheet, prices from 1 Oct'26) ===== */
 const IN=v=>'₹'+Math.round(+v||0).toLocaleString('en-IN');
 const SEGN={'E-Rickshaw':'ERK','Battery':'RESS','Integrated':'Integrated','5 KW & Above':'5kWh+','NDCR Panel':'SPGS','DCR Panel':'SPGS','SPGS Bundle':'SPGS','HUPS':'IKVA HUPS'};
-let OC='',SS='erk';
+let OC='',SS='all';
+{const st=document.createElement('style');st.textContent=`
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin:6px 0 14px}
+.sc-card{border:1px solid var(--line2);border-top:4px solid var(--c);border-radius:14px;padding:14px;background:var(--card2);min-width:0}
+.sc-card.wide{grid-column:1/-1}
+.sc-card .abs td,.sc-card .abs th{padding:6px 5px}
+.sc-h{font:800 15px Inter,sans-serif;color:var(--hi)}.sc-s{font:500 12px Inter,sans-serif;color:var(--mut);margin:3px 0 10px}
+.sc-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sc-box{border:1px solid var(--line2);border-radius:10px;padding:10px;text-align:center}
+.sc-box small{display:block;font:700 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.sc-box b{display:block;font:800 20px Inter,sans-serif;color:var(--hi);margin:5px 0 2px}
+.sc-box span{font:500 11.5px Inter,sans-serif;color:var(--txt2)}
+.sc-box.on{border:2px solid #16A34A;background:color-mix(in srgb,#16A34A 16%,transparent)}.sc-box.on b{color:#16A34A}`;document.head.appendChild(st)}
 try{OC=localStorage.getItem('vion-oc')||''}catch(e){}
 const accList=()=>{const m=new Map();(D.dist||[]).forEach(d=>{if(d.code&&(scope==='All'||d.asm===scope))m.set(String(d.code),d.name)});(D.ab||[]).forEach(r=>{if(scope==='All'||r.a===scope){const c=String(r.c);if(!m.has(c))m.set(c,r.n)}});return [...m].sort((a,b)=>String(a[1]).localeCompare(String(b[1])))};
 const accBal=c=>{const l=(D.ab||[]).filter(r=>String(r.c)===c);return l.length?-sum(l.map(r=>+r.amt||0)):null};
@@ -4984,11 +4996,25 @@ function orderBody(){
  const note=`<div class="abn">${tt('Source: VION Order Sheet, new pricing from 1 Oct\'26. Prices are basic (ex-GST). Invoice = (basic − discount) × (1 + GST). This is a planner: quantities typed here are not saved to the server.','स्रोत: VION ऑर्डर शीट, 1 अक्टूबर\'26 से नई कीमतें। यह केवल प्लानर है, मात्रा सर्वर पर सेव नहीं होती।')}</div>`;
  if(OC&&!accList().some(z=>z[0]===OC))OC='';
  const bsel=`<div class="abf"><label class="p38l" style="font-weight:700">${tt('Distributor','डिस्ट्रीब्यूटर')} <select id="o_dist"><option value="">${tt('Select distributor','डिस्ट्रीब्यूटर चुनें')}</option>${accList().map(z=>`<option value="${esc(z[0])}"${z[0]===OC?' selected':''}>${esc(z[1])}</option>`).join('')}</select></label></div><div id="o_bal">${balBox(0)}</div>`;
- const opt=[['erk',tt("ERK scheme (Nov–Mar)",'ERK स्कीम')],['pd',tt('PowerDrive (Jul–Dec)','पावरड्राइव')],['disc',tt('Discount slabs','डिस्काउंट स्लैब')],['all',tt('All schemes','सभी स्कीम')]];
- const ssel=`<div class="gvh" style="padding:16px 2px 8px">${tt('Schemes · choose what to see','स्कीम चुनें')}</div><div class="abt" role="group">${opt.map(o=>`<button type="button" data-osc="${o[0]}" aria-pressed="${SS===o[0]}">${o[1]}</button>`).join('')}</div>`;
- const erkS=`<div class="gvh" style="padding:6px 2px 8px">${tt("ERK scheme tracker (Nov'26 – Mar'27)",'ERK स्कीम ट्रैकर')}</div>${sch}${ssl}<div class="gvh" style="padding:16px 2px 8px">${tt('ERK scheme price chart · net landing price per battery','ERK स्कीम प्राइस चार्ट')}</div>${chartT}`;
- const pdS=`<div class="gvh" style="padding:6px 2px 8px">${tt("PowerDrive Rewards (Jul'26 – Dec'26)",'पावरड्राइव रिवार्ड्स')}</div>${pdBlock()}`;
- const view=SS==='erk'?erkS:SS==='pd'?pdS:SS==='disc'?slabs:erkS+pdS+slabs;
+ const box=(k,v,sub,attr)=>`<div class="sc-box"${attr||''}><small>${k}</small><b>${v}</b><span>${sub}</span></div>`;
+ const card=(c,h,sub,body,wide)=>`<div class="sc-card${wide?' wide':''}" style="--c:${c}"><div class="sc-h">${h}</div><div class="sc-s">${sub}</div>${body}</div>`;
+ const tiers=(t,f)=>`<div class="sc-row">${t.map(x=>box(x[1]>=9999?x[0]+'+ '+tt('qty','नग'):x[0]+'–'+x[1]+' '+tt('qty','नग'),'₹'+f0(x[2]),tt('off per unit','प्रति यूनिट छूट'),` data-sl="${f}" data-lo="${x[0]}" data-hi="${x[1]}"`)).join('')}</div>`;
+ const none=tt('No discount','कोई छूट नहीं');
+ const erkC=card('#F59E0B',tt("ERK scheme payout (Nov'26 – Mar'27)",'ERK स्कीम पेआउट'),tt('On total ERK batteries in the period. The slab reached turns green.','अवधि की कुल ERK बैटरी पर।'),`<div class="sc-row">${sc.slabs.map((x,i)=>box(x[0]+'+ '+tt('batteries','बैटरी'),'₹'+f0(x[1]),'₹'+f0(x[2])+tt(' per battery',' प्रति बैटरी'),` data-sl="ers" data-lo="${x[0]}" data-hi="${sc.slabs[i+1]?sc.slabs[i+1][0]-1:999999}"`)).join('')}</div>`,true);
+ const erkD=card('#F97316',tt('ERK invoice discount slab','ERK इनवॉइस छूट स्लैब'),tt('51.2V discount; 64V quantity counts towards the slab','51.2V पर छूट'),tiers(P.erk,'erk'));
+ const batC=card('#0EA5E9',tt('Battery slab','बैटरी स्लैब'),tt('All four battery models counted together','चारों बैटरी मॉडल साथ'),tiers(P.bat,'bat'));
+ const intC=card('#8B5CF6',tt('Integrated (PowerStack)','इंटीग्रेटेड (PowerStack)'),tt('Flat discount, no quantity slab','फ़्लैट छूट, कोई स्लैब नहीं'),`<div class="sc-row">${box('PowerStack 1.0','₹'+f0(P.flat.ps1||0),tt('off per unit','प्रति यूनिट छूट'))}${box('PowerStack 2.0','₹'+f0(P.flat.ps2||0),tt('off per unit','प्रति यूनिट छूट'))}</div>`);
+ const bigC=card('#16A34A','5kWh+',tt('Flat discount, no quantity slab','फ़्लैट छूट, कोई स्लैब नहीं'),`<div class="sc-row">${box('RESS 51V 100 AH','₹'+f0(P.flat.ress||0),tt('off per unit','प्रति यूनिट छूट'))}${box('RESS 51V 300 AH','₹'+f0(P.flat.ress||0),tt('off per unit','प्रति यूनिट छूट'))}${box('RESS 51V 200 AH','–',none)}${box('51105 (W)','–',none)}</div>`);
+ const pdC=card('#EC4899',tt("PowerDrive Rewards (Jul'26 – Dec'26)",'पावरड्राइव रिवार्ड्स'),tt('Ends 31 Dec 2026','31 दिसंबर 2026 तक'),`<div class="sc-row">${(D.slabs||[]).map((x,i)=>box(x+'+ '+tt('units','यूनिट'),'₹'+f0((D.pay||[])[i]||0),tt('payout','पेआउट'),` data-sl="pd" data-lo="${x}" data-hi="${(D.slabs[i+1]||1000000)-1}"`)).join('')}</div>`);
+ const opt=[['all',tt('All schemes','सभी स्कीम')],['erk','ERK'],['bat',tt('Battery','बैटरी')],['int',tt('Integrated','इंटीग्रेटेड')],['big','5kWh+'],['pd',tt('PowerDrive','पावरड्राइव')]];
+ const ssel=`<div class="gvh" style="padding:16px 2px 8px">${tt('Scheme slabs · choose what to see','स्कीम चुनें')}</div><div class="abt" role="group">${opt.map(o=>`<button type="button" data-osc="${o[0]}" aria-pressed="${SS===o[0]}">${o[1]}</button>`).join('')}</div>`;
+ const grid=h=>`<div class="sc-grid">${h}</div>`;
+ const erkX=`<div class="gvh" style="padding:6px 2px 8px">${tt('Your ERK scheme position','आपकी ERK स्कीम स्थिति')}</div>${sch}`;
+ const cols=['#64748B','#0EA5E9','#F59E0B','#16A34A'];
+ const chartG=sc.slabs.map((x,i)=>card(cols[i%4],x[0]+'+ '+tt('scheme slab','स्कीम स्लैब'),'₹'+f0(x[2])+tt(' payout per battery · landing price per battery',' प्रति बैटरी पेआउट'),`<div class="abs"><table><thead><tr><th>${tt('Order qty','ऑर्डर')}</th><th class="n">51.2V ${tt('net','नेट')}</th><th class="n">51.2V ${tt('kit','किट')}</th><th class="n">64V ${tt('net','नेट')}</th><th class="n">64V ${tt('kit','किट')}</th></tr></thead><tbody>${P.erk.map(e=>{const n1=e51-e[2]-x[2],n2=e64-x[2];return `<tr><td>${e[1]>=9999?e[0]+'+':e[0]+'–'+e[1]}</td><td class="n">${f0(n1)}</td><td class="n"><b>${f0(n1*1.18+c51)}</b></td><td class="n">${f0(n2)}</td><td class="n"><b>${f0(n2*1.18+c64)}</b></td></tr>`}).join('')}</tbody></table></div>`)).join('');
+ const chartX=`<div class="gvh" style="padding:16px 2px 8px">${tt('ERK scheme price chart · net is ex-GST; kit includes GST and charger','ERK स्कीम प्राइस चार्ट')}</div><div class="sc-grid">${chartG}</div>`;
+ const pdX=`<div class="gvh" style="padding:6px 2px 8px">${tt('Your PowerDrive position','पावरड्राइव स्थिति')}</div>${pdBlock()}`;
+ const view=SS==='erk'?grid(erkC+erkD)+erkX+chartX:SS==='bat'?grid(batC):SS==='int'?grid(intC):SS==='big'?grid(bigC):SS==='pd'?grid(pdC)+pdX:grid(erkC+erkD+batC+intC+bigC+pdC)+erkX+chartX;
  return `<div class="abw">${bsel}${kpis}<div class="gvh" style="padding:6px 2px 8px">${tt('Product order table · enter quantity only','प्रोडक्ट ऑर्डर टेबल · केवल मात्रा भरें')}</div>${tbl}<div id="o_bal2"></div>${ssel}${view}${note}</div>`;
 }
 function pcalBlock(){const pl=D.price.panel;
@@ -5001,7 +5027,7 @@ function oUpdate(){
  const P=D.price,c=oCalc(),$=id=>document.getElementById(id),T=(id,v)=>{const e=$(id);if(e)e.textContent=v};
  c.out.forEach((o,i)=>{T('od'+i,f0(o.d));T('on'+i,f0(o.net));T('oi'+i,f0(o.inv));T('ov'+i,o.q?f0(o.v):'–')});
  {const h=balBox(c.val),a=$('o_bal'),b=$('o_bal2');if(a)a.innerHTML=h;if(b)b.innerHTML=h;
-  const d=(D.dist||[]).find(x=>String(x.code)===OC),po=sum(P.rows.map((r,i)=>c.q[i]*pdW(r.m))),pt=(d?+d.units||0:0)+po,nx=(D.slabs||[]).find(x=>pt<x);T('pd_o',f0(po));T('pd_t',f0(pt));T('pd_n',nx?nx+'+ · '+f0(nx-pt)+tt(' more',' और'):tt('Top slab reached','शीर्ष स्लैब'))}
+  const d=(D.dist||[]).find(x=>String(x.code)===OC),po=sum(P.rows.map((r,i)=>c.q[i]*pdW(r.m))),pt=(d?+d.units||0:0)+po,nx=(D.slabs||[]).find(x=>pt<x);document.querySelectorAll('#s-order .sc-box[data-sl]').forEach(e=>{const k=e.dataset.sl,n=k==='bat'?c.batQ:k==='erk'?c.erkQ:k==='ers'?c.erkQ+Math.max(0,+(($('os_b')||{}).value)||0):pt;e.classList.toggle('on',n>0&&n>=+e.dataset.lo&&n<=+e.dataset.hi)});T('pd_o',f0(po));T('pd_t',f0(pt));T('pd_n',nx?nx+'+ · '+f0(nx-pt)+tt(' more',' और'):tt('Top slab reached','शीर्ष स्लैब'))}
  T('ot_q',f0(c.kp.all));T('ot_v',IN(c.val));T('ok_val',IN(c.val));T('ok_spgs',f0(c.kp.spgs));T('ok_erk',f0(c.kp.erk));T('ok_bat',f0(c.kp.bat));T('ok_int',f0(c.kp.integ));T('ok_big',f0(c.kp.big));T('ok_hups',f0(c.kp.hups));T('ok_all',f0(c.kp.all));
  const ck=[['NDCR',c.cn],['DCR',c.cd]].filter(x=>x[1]).map(x=>`${x[1].ok?'✔':'⚠'} ${x[0]}: ${x[1].t}`);
  const ce=$('o_chk');if(ce)ce.innerHTML=ck.length?`<b>${tt('Pack check','पैक चेक')}</b><br>${ck.map(esc).join('<br>')}`:tt('Pack check: max 3 panels per PowerStack 2.0 (parallel only). Enter panel and PowerStack quantities to check.','पैक चेक: प्रति PowerStack 2.0 अधिकतम 3 पैनल।');
