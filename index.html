@@ -904,7 +904,7 @@ function renderHeader(x){
 function renderNav(x){
  const open=x.acts.filter(a=>stOf(a)!=='done').length,qn=x.qa.warn+x.qa.bad,bd={risk:[x.crit,C.red],act:[open,C.blue],qa:[qn,x.qa.bad?C.red:C.orange]};
  $('tabs').innerHTML=PAGES.map((p,i)=>`<button data-pg="${p[0]}" title="${tt('Key','कुंजी')} ${i+1}" class="${p[0]===page?'on':''}">${ic(p[3])}${tt(p[1],p[2])}${bd[p[0]]&&bd[p[0]][0]?`<span class="bd2" style="--c:${bd[p[0]][1]}">${bd[p[0]][0]}</span>`:''}</button>`).join('');
- $('bnav').innerHTML=[['score','score',tt('Scorecard','स्कोरकार्ड')],['team','team',tt('Team','टीम')]].map(p=>`<button data-pg="${p[0]}" class="${p[0]===page?'on':''}">${ic(p[1])}<span>${p[2]}</span></button>`).join('');
+ $('bnav').innerHTML=[['today','today',tt('Actions','एक्शन')],['score','score',tt('Scorecard','स्कोरकार्ड')],['team','team',tt('Team','टीम')]].map(p=>`<button data-pg="${p[0]}" class="${p[0]===page?'on':''}">${ic(p[1])}<span>${p[2]}</span></button>`).join('');
 }
 function menuHTML(){
  const it=(id,icn,l,k='')=>`<button role="menuitem" id="${id}">${ic(icn)}<span>${l}</span>${k?`<small>${k}</small>`:''}</button>`;
@@ -3077,7 +3077,7 @@ try{
 }catch(e){console.error('p18 reg',e)}
 
 /* ---------- sidebar groups ---------- */
-const GROUPS=[['perf','Performance','परफॉर्मेंस',['score','psales','bkt','plan','dplan','team']],['sch','Schemes','स्कीम',['scheme','schemeerk']],['prod','Products','प्रोडक्ट',['prods','cat','order']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['mnre','smat','pmsg']]];
+const GROUPS=[['perf','Performance','परफॉर्मेंस',['today','score','psales','bkt','plan','dplan','team','pcard']],['sch','Schemes','स्कीम',['scheme','schemeerk']],['prod','Products','प्रोडक्ट',['prods','cat','order']],['mkt','Market','मार्केट',['dists','indmap','custs','d360','jcp']],['fin','Finance','फाइनेंस',['acbal','docs']],['gov','Government','सरकारी',['mnre','smat','pmsg']]];
 (function reorder(){const rank=id=>{for(let i=0;i<GROUPS.length;i++){const j=GROUPS[i][3].indexOf(id);if(j>=0)return i*100+j}return 900};PAGES.sort((a,b)=>rank(a[0])-rank(b[0]))})();
 function groupTabs(){
  const t=document.getElementById('tabs');if(!t)return;
@@ -4719,7 +4719,7 @@ function kpi(){
 function ageDays(){try{return Math.max(0,Math.round((Date.now()-new Date(D.asof+'T00:00:00Z'))/864e5))}catch(e){return 0}}
 function secOpen(k,hasActive){if(q)return true;if(k in OPEN)return !!OPEN[k];return hasActive||k==='Performance'}
 
-const NODES=[{id:'dash',t:'Dashboard',pg:['score']},{id:'perf',t:'Performance',pg:['psales','bkt','team']},{id:'plan',t:'Planning',pg:['plan','dplan','scheme','schemeerk','slabi','order']},{id:'dist',t:'Distribution',pg:['d360','custs','indmap','jcp']},{id:'anl',t:'Analytics',pg:['prods','cat']},{id:'pmsg',t:'PM Surya Ghar',pg:['pmsg']},{id:'rep',t:'Reports',pg:['acbal','docs','mnre','smat']}];
+const NODES=[{id:'today',t:'Action Centre',pg:['today']},{id:'dash',t:'Dashboard',pg:['score']},{id:'perf',t:'Performance',pg:['psales','bkt','team','pcard']},{id:'plan',t:'Planning',pg:['plan','dplan','scheme','schemeerk','slabi','order']},{id:'dist',t:'Distribution',pg:['d360','custs','indmap','jcp']},{id:'anl',t:'Analytics',pg:['prods','cat']},{id:'pmsg',t:'PM Surya Ghar',pg:['pmsg']},{id:'rep',t:'Reports',pg:['acbal','docs','mnre','smat']}];
 let EXP=null;
 function nodeList(){
  menu=readMenu();const all=menu.flatMap(s=>s.items),used=new Set(),out=[];
@@ -5032,6 +5032,171 @@ try{if(reg())render()}catch(e){console.error('p38',e)}
 
 
 
+
+/* ===== p50: Performance Card - share-ready ASM cards. Shown only for the 'sachindra' login. ===== */
+(function(){
+if(!(window.__AUTH&&window.__AUTH.id==='sachindra'))return;
+const L2=v=>'₹'+f2(v)+' L';
+function cardData(name){
+ const mk=D.mstart.slice(0,7),ds=name==='All'?D.dist:D.dist.filter(d=>d.asm===name);
+ const lines=(D.ln||[]).filter(l=>String(l.d).slice(0,7)===mk&&(name==='All'||l.a===name));
+ const unit=l=>!l.x&&l.s!=='Package Product';
+ const T=sum(ds.map(d=>+d.tgt||0))/GST,A=sum(ds.map(d=>+d.nsv||0)),bal=Math.max(0,T-A),left=Math.max(0,dimW-elW);
+ const seg={},byC={};
+ lines.filter(unit).forEach(l=>{seg[l.s]=(seg[l.s]||0)+(+l.q||0);byC[String(l.c)]=(byC[String(l.c)]||0)+(+l.q||0)});
+ const top=ds.filter(d=>(+d.ach||0)>0).sort((a,b)=>b.ach-a.ach).slice(0,5).map(d=>({n:d.name,g:+d.ach,u:d.code?byC[String(d.code)]||0:0}));
+ const segs=Object.entries(seg).filter(z=>z[1]!==0).sort((a,b)=>b[1]-a[1]);
+ return {name,title:name==='All'?'GJ & MP Team':name,T,A,bal,left,pct:T>0?A/T*100:null,units:sum(segs.map(z=>z[1])),segs,top,hasLines:!!(D.ln&&D.ln.length),asof:fmtD(D.asof,{day:'2-digit',month:'short',year:'numeric'})};
+}
+const need=c=>c.T<=0?'–':c.bal<=0?'Target met':c.left>0?L2(c.bal/c.left):'Month closed';
+function cardText(c){
+ return [`VION Performance Card | ${c.title} | MTD as on ${c.asof}`,
+  `Target (NSV): ${L2(c.T)}`,`Achieved (NSV): ${L2(c.A)}${c.pct===null?'':' ('+c.pct.toFixed(1)+'%)'}`,
+  `Balance: ${L2(c.bal)}`,`Needed per day: ${need(c)}${c.bal>0&&c.left>0?' ('+c.left+' working days left)':''}`,
+  c.hasLines?`Volume billed: ${f0(c.units)} units`:'Volume billed: not available',
+  ...c.segs.map(z=>`  ${z[0]}: ${f0(z[1])}`),'Top distributors (value incl. GST):',
+  ...(c.top.length?c.top.map((t,i)=>`${i+1}. ${t.n}: ${L2(t.g)}${c.hasLines?', '+f0(t.u)+' units':''}`):['No billing yet'])].join('\n');
+}
+function draw(cv,c){
+ const W=1080,sr=Math.max(1,c.segs.length),tr=Math.max(1,c.top.length),H=690+sr*46+tr*58+120;
+ cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const F=(w,s)=>g.font=`${w} ${s}px Inter, 'Segoe UI', Arial, sans-serif`;
+ const T=(t,x,y,col,al)=>{g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)};
+ const R=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()};
+ const fit=(t,max)=>{if(g.measureText(t).width<=max)return t;while(t.length>1&&g.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'};
+ const GR='#16A34A',INK='#0F172A',MUT='#64748B',LINE='#E2E8F0';
+ R(0,0,W,H,0,'#FFFFFF');R(0,0,W,210,0,'#0B1F3A');
+ F(700,28);T('VION · PERFORMANCE CARD',56,64,'#7DD3FC');
+ F(800,54);T(fit(c.title,968),56,134,'#FFFFFF');
+ F(500,28);T('Month to date as on '+c.asof,56,182,'#CBD5E1');
+ F(800,96);T(c.pct===null?'–':c.pct.toFixed(1)+'%',56,330,GR);
+ F(600,28);T('of NSV target achieved',60,372,MUT);
+ R(56,398,968,22,11,LINE);if(c.pct>0)R(56,398,Math.max(22,968*Math.min(1,c.pct/100)),22,11,GR);
+ [['TARGET (NSV)',L2(c.T),INK],['ACHIEVED (NSV)',L2(c.A),GR],['BALANCE',L2(c.bal),INK],['NEEDED / DAY',need(c),INK]].forEach((k,i)=>{const x=56+i*246;R(x,450,230,122,16,'#F1F5F9');F(600,20);T(k[0],x+18,490,MUT);let s=34;F(800,s);while(s>18&&g.measureText(k[1]).width>196)F(800,--s);T(k[1],x+18,544,k[2])});
+ let y=632;F(800,30);T('Segment-wise volume',56,y,INK);F(700,28);T(c.hasLines?f0(c.units)+' units':'Not available',1024,y,INK,'right');
+ y+=20;const mx=Math.max(1,...c.segs.map(z=>z[1]));
+ if(!c.segs.length){F(500,26);T('No units billed yet',56,y+32,MUT)}
+ c.segs.forEach((z,i)=>{const yy=y+i*46;F(500,26);T(fit(z[0],240),56,yy+32,INK);R(310,yy+15,590,18,9,LINE);R(310,yy+15,Math.max(18,590*Math.max(0,z[1])/mx),18,9,'#0EA5E9');F(700,26);T(f0(z[1]),1024,yy+32,INK,'right')});
+ y+=sr*46+56;F(800,30);T('Top 5 distributors',56,y,INK);F(600,20);T('BILL VALUE (WITH GST)',830,y,MUT,'right');T('UNITS',1024,y,MUT,'right');
+ y+=18;
+ if(!c.top.length){F(500,26);T('No billing yet',56,y+38,MUT)}
+ c.top.forEach((t,i)=>{const yy=y+i*58;g.fillStyle=LINE;g.fillRect(56,yy,968,1);F(700,26);T((i+1)+'.',56,yy+38,MUT);F(600,26);T(fit(t.n,500),100,yy+38,INK);F(700,26);T(L2(t.g),830,yy+38,INK,'right');T(c.hasLines?f0(t.u):'–',1024,yy+38,INK,'right')});
+ F(500,22);T('Achievement and target are NSV ex-GST. Volume excludes credit notes and packaging.',56,H-36,MUT);
+}
+let cards=[];
+const blobOf=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('no image')),'image/png'));
+const fileName=c=>'VION_'+c.title.replace(/[^A-Za-z0-9]+/g,'_')+'_'+D.asof+'.png';
+function save(cv,c){const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download=fileName(c);document.body.appendChild(a);a.click();a.remove()}
+function reg(){
+ if(PAGES.some(z=>z[0]==='pcard'))return false;
+ const i=PAGES.findIndex(z=>z[0]==='team');PAGES.splice(i>=0?i+1:PAGES.length,0,['pcard','Performance Card','परफॉर्मेंस कार्ड','pcard']);
+ PGOF['s-pcard']='pcard';IC.pcard='<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h5M7 16h8"/>';return true;
+}
+function build(){
+ const main=document.getElementById('main');if(!main||!D)return;main.querySelectorAll('.p50').forEach(e=>e.remove());
+ const names=(scope==='All'?['All',...ASMS]:[scope]);cards=names.map(cardData);
+ const n=String(PAGES.findIndex(z=>z[0]==='pcard')+1).padStart(2,'0');
+ const items=cards.map((c,i)=>`<div style="flex:1 1 300px;max-width:420px"><canvas data-pc="${i}" role="img" aria-label="${esc(c.title)} performance card" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line2)"></canvas><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="chip" data-pca="img" data-i="${i}">${tt('Copy image','इमेज कॉपी करें')}</button><button class="chip" data-pca="txt" data-i="${i}">${tt('Copy text','टेक्स्ट कॉपी करें')}</button><button class="chip" data-pca="dl" data-i="${i}">${tt('Download','डाउनलोड')}</button></div></div>`).join('');
+ const t=document.createElement('div');t.innerHTML=`<section class="sec rvs p50 pgx" id="s-pcard" data-pg="pcard"><div class="rvh"><span class="n">${n}</span><h3>${tt('Performance Card','परफॉर्मेंस कार्ड')}<small>${tt('Copy a card and share it with your team','कार्ड कॉपी करें और टीम के साथ साझा करें')}</small></h3></div><div class="rvu"></div><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">${items}</div></section>`;
+ main.appendChild(t.firstElementChild);
+ main.querySelectorAll('canvas[data-pc]').forEach(cv=>draw(cv,cards[+cv.dataset.pc]));
+ if(typeof applyPage==='function')applyPage();
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest&&e.target.closest('#s-pcard [data-pca]');if(!b)return;
+ const i=+b.dataset.i,c=cards[i],cv=document.querySelector('#s-pcard canvas[data-pc="'+i+'"]');
+ if(b.dataset.pca==='dl'){save(cv,c);return}
+ try{
+  if(b.dataset.pca==='txt'){await navigator.clipboard.writeText(cardText(c));toast(tt('Text copied','टेक्स्ट कॉपी हो गया'))}
+  else{await navigator.clipboard.write([new ClipboardItem({'image/png':blobOf(cv)})]);toast(tt('Image copied. Paste it in your message.','इमेज कॉपी हो गई।'))}
+ }catch(err){if(b.dataset.pca==='img'){save(cv,c);toast(tt('Copy is blocked here, so the image was downloaded.','कॉपी ब्लॉक है, इमेज डाउनलोड हो गई।'))}else toast(tt('Copy is blocked in this browser.','कॉपी ब्लॉक है।'),'err')}
+});
+const _r=render;render=function(){try{reg()}catch(e){console.error('p50 reg',e)}const r=_r.apply(this,arguments);try{build()}catch(e){console.error('p50',e)}return r};
+try{if(reg())render()}catch(e){console.error('p50',e)}
+})();
+
+/* ===== p51: Action Centre - health, ASM gaps, distributor actions, product focus (current month) ===== */
+(function(){
+{const st=document.createElement('style');st.textContent='@media(max-width:760px){#tabs .tg{display:none!important}#s-today .tbl th,#s-today .tbl td{padding:7px 4px;font-size:11.5px;letter-spacing:0;white-space:normal}#s-today .tbl td.n small{display:block}}';document.head.appendChild(st)}
+let fA=null,fT='all',more=false,landed=false;
+const L2=v=>'₹'+f2(v)+' L',mk=()=>D.mstart.slice(0,7);
+const prevKeys=n=>D.mkeys.filter(k=>k<mk()).slice(-n);
+const isU=l=>!l.x&&l.s!=='Package Product';
+const col={ok:'#16A34A',warn:'#F59E0B',bad:'#EF4444',mut:'#64748B'};
+function health(T,A){
+ if(!(T>0))return {s:tt('No target loaded','लक्ष्य लोड नहीं'),c:col.mut};
+ if(A>=T)return {s:tt('Target achieved','लक्ष्य पूरा'),c:col.ok};
+ const pace=dimW>0?elW/dimW:0;if(!(pace>0))return {s:tt('Month starting','महीना शुरू'),c:col.mut};
+ const r=(A/T)/pace;return r>=.95?{s:tt('On track','सही रफ़्तार'),c:col.ok}:r>=.75?{s:tt('At risk','जोखिम में'),c:col.warn}:{s:tt('Behind','पीछे'),c:col.bad};
+}
+function model(){
+ const inS=d=>scope==='All'||d.asm===scope,ds=D.dist.filter(inS),ln=D.ln||[],m=mk(),p3=prevKeys(3),p1=p3[p3.length-1];
+ const by={};ln.forEach(l=>{const c=String(l.c),k=String(l.d).slice(0,7),o=by[c]||(by[c]={now:{},old:{},pm:0});
+  if(k===m&&isU(l))o.now[l.s]=(o.now[l.s]||0)+(+l.q||0);
+  if(p3.includes(k)&&isU(l))o.old[l.s]=(o.old[l.s]||0)+(+l.q||0);
+  if(k===p1)o.pm+=(+l.g||0)/1e5});
+ const rows=ds.map(d=>{
+  const o=by[String(d.code)]||{now:{},old:{},pm:0},t=+d.tgt||0,a=+d.ach||0,gap=Math.max(0,t-a),silent=d.code&&d.last&&days(d.last)>=30;
+  const push=Object.entries(o.old).filter(z=>z[1]>0&&!(o.now[z[0]]>0)).sort((x,y)=>y[1]-x[1]).slice(0,2).map(z=>z[0]);
+  let type=null,act='';
+  if(!d.code&&t>0){type='new';act=tt('Appoint a distributor','डिस्ट्रीब्यूटर नियुक्त करें')}
+  else if(silent){type='silent';act=tt(`Visit: no bill for ${days(d.last)} days`,`विज़िट करें: ${days(d.last)} दिन से बिल नहीं`)}
+  else if(t>0&&a<=0){type='nb';act=tt('Take the first order of the month','महीने का पहला ऑर्डर लें')}
+  else if(t>0&&a/t<.7){type='low';act=tt('Push a repeat order','दोबारा ऑर्डर बढ़ाएँ')}
+  else if(t>0&&a<t){type='near';act=tt('Close the last gap','बाकी अंतर पूरा करें')}
+  const impact=gap>0?gap:(silent?o.pm:0);
+  return {n:d.name,asm:d.asm||'–',t,a,gap,type,act,push,impact,pm:o.pm};
+ }).filter(r=>r.type&&(r.impact>0||r.type==='silent')).sort((a,b)=>b.impact-a.impact);
+ const asm=(scope==='All'?ASMS:[scope]).map(n=>{const l=D.dist.filter(d=>d.asm===n),T=sum(l.map(d=>+d.tgt||0))/GST,A=sum(l.map(d=>+d.nsv||0));
+  return {n,T,A,gap:Math.max(0,T-A),nb:l.filter(d=>d.code&&d.tgt>0&&!(d.ach>0)).length}}).sort((a,b)=>b.gap-a.gap);
+ const segs={};ln.filter(l=>isU(l)&&(scope==='All'||l.a===scope)).forEach(l=>{const k=String(l.d).slice(0,7),o=segs[l.s]||(segs[l.s]={now:0,old:0});if(k===m)o.now+=+l.q||0;else if(p3.includes(k))o.old+=+l.q||0});
+ const prod=Object.entries(segs).map(([s,o])=>({s,now:o.now,avg:p3.length?o.old/p3.length:0})).filter(z=>z.now||z.avg).sort((a,b)=>(b.avg-b.now)-(a.avg-a.now));
+ return {T:sum(ds.map(d=>+d.tgt||0))/GST,A:sum(ds.map(d=>+d.nsv||0)),rows,asm,prod,n:p3.length};
+}
+const TYPES=()=>[['all',tt('All','सभी')],['nb',tt('Not billed','बिल नहीं')],['low',tt('Below 70%','70% से कम')],['near',tt('Close to target','लक्ष्य के पास')],['silent',tt('Silent 30+ days','30+ दिन चुप')],['new',tt('To appoint','नियुक्ति')]];
+let cur51=null;
+function build(){
+ const main=document.getElementById('main');if(!main||!D)return;main.querySelectorAll('.p51').forEach(e=>e.remove());
+ const x=model(),h=health(x.T,x.A),left=Math.max(0,dimW-elW),bal=Math.max(0,x.T-x.A),proj=elW>0?x.A/elW*dimW:0;
+ const need=x.T<=0?'–':bal<=0?tt('Target met','लक्ष्य पूरा'):left>0?L2(bal/left):tt('Month closed','महीना पूरा');
+ const kpi=(k,v,s,c)=>`<div class="kpi" style="--c:${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+ const pr=x.rows.slice(0,3),sent=x.T>0?tt(`${(x.A/x.T*100).toFixed(1)}% of target done with ${left} working day${left===1?'':'s'} left.`,`${(x.A/x.T*100).toFixed(1)}% लक्ष्य पूरा, ${left} कार्य-दिवस बाकी।`):'';
+ const banner=`<div style="border:1px solid ${h.c};border-left:8px solid ${h.c};border-radius:14px;padding:14px 18px;margin-bottom:14px"><div style="font:800 26px var(--body);color:${h.c}">${h.s}</div><div style="color:var(--txt2);margin-top:4px">${sent}${pr.length?' '+tt('Start with: ','पहले: ')+pr.map(r=>`<b style="color:var(--hi)">${esc(r.n)}</b>`).join(', ')+'.':''}</div></div>`;
+ const kpis=`<div class="lnk">${kpi(tt('Achieved (NSV)','प्राप्त (NSV)'),L2(x.A),tt('Target ','लक्ष्य ')+L2(x.T),'#16A34A')}${kpi(tt('Balance (NSV)','बाकी (NSV)'),L2(bal),tt('ex-GST','GST रहित'),h.c)}${kpi(tt('Needed per day','रोज़ चाहिए'),need,left+tt(left===1?' working day left':' working days left',' कार्य-दिवस बाकी'),h.c)}${kpi(tt('Month-end at this pace','इस रफ़्तार से महीना'),elW>0?L2(proj):'–',x.T>0&&elW>0?(proj/x.T*100).toFixed(0)+tt('% of target','% लक्ष्य'):'',h.c)}</div>`;
+ const asm=x.asm.map(a=>{const s=health(a.T,a.A),p=a.T>0?a.A/a.T*100:0;return `<tr data-ac-a="${esc(a.n)}" style="cursor:pointer"><td class="t">${esc(a.n)}<small>${a.nb} ${tt('not billed','बिल नहीं')}</small></td><td class="n">${L2(a.A)}<small>/ ${L2(a.T)}</small></td><td class="n">${a.T>0?p.toFixed(0)+'%':'–'}</td><td class="n">${L2(a.gap)}</td><td><span class="lnp" style="--c:${s.c}">${s.s}</span></td></tr>`}).join('');
+ if(fA&&!x.asm.some(a=>a.n===fA))fA=null;
+ let list=x.rows.filter(r=>(!fA||r.asm===fA)&&(fT==='all'||r.type===fT));cur51=list;
+ const shown=more?list:list.slice(0,10);
+ const chips=TYPES().map(t=>`<button class="chip" data-ac-t="${t[0]}" aria-pressed="${fT===t[0]}">${t[1]} (${x.rows.filter(r=>(!fA||r.asm===fA)&&(t[0]==='all'||r.type===t[0])).length})</button>`).join('');
+ const rows=shown.map((r,i)=>`<tr><td class="n">${i+1}</td><td class="t">${esc(r.n)}<small>${esc(r.asm)}</small></td><td class="t">${esc(r.act)}${r.push.length?`<small>${tt('Pitch: ','बेचें: ')}${esc(r.push.join(', '))}</small>`:''}</td><td class="n">${L2(r.a)}<small>/ ${L2(r.t)}</small></td><td class="n">${r.gap>0?L2(r.gap):'–'}</td></tr>`).join('')||`<tr><td colspan="5">${tt('Nothing pending here.','कोई काम बाकी नहीं।')}</td></tr>`;
+ const prod=x.prod.map(p=>{const low=p.avg>0&&p.now<p.avg;return `<tr><td class="t">${esc(p.s)}</td><td class="n">${f0(p.now)}</td><td class="n">${f0(Math.round(p.avg))}</td><td><span class="lnp" style="--c:${low?col.bad:col.ok}">${low?tt('Push','बढ़ाएँ'):tt('Good','ठीक')}</span></td></tr>`}).join('');
+ const t=document.createElement('div');t.innerHTML=`<section class="sec rvs p51 pgx" id="s-today" data-pg="today"><div class="rvh"><span class="n">01</span><h3>${tt('Action Centre','एक्शन सेंटर')}<small>${tt('Current month','चालू महीना')} · ${scope==='All'?tt('All territories','सभी क्षेत्र'):esc(scope)} · ${tt('data to ','डेटा ')}${fmtD(D.asof,{day:'2-digit',month:'short'})}</small></h3></div><div class="rvu"></div>${banner}${kpis}
+ <div class="lnh">${tt('ASM gaps (NSV) · tap a name to see that ASM’s actions','ASM अंतर (NSV) · नाम दबाएँ')}</div><div class="tw"><table class="tbl"><thead><tr><th>ASM</th><th class="n">${tt('Achieved / target','प्राप्त / लक्ष्य')}</th><th class="n">%</th><th class="n">${tt('Gap','अंतर')}</th><th>${tt('Status','स्थिति')}</th></tr></thead><tbody>${asm}</tbody></table></div>
+ <div class="lnh">${tt('Distributor action list (bill value with GST)','डिस्ट्रीब्यूटर एक्शन सूची (GST सहित)')}${fA?' · '+esc(fA):''}</div><div class="lnb">${chips}<span class="sp"></span>${fA?`<button class="chip" data-ac-a="">${tt('All ASMs','सभी ASM')}</button>`:''}<button class="chip" data-ac-copy>${tt('Copy list','सूची कॉपी करें')}</button></div>
+ <div class="tw"><table class="tbl"><thead><tr><th class="n">#</th><th>${tt('Distributor','डिस्ट्रीब्यूटर')}</th><th>${tt('Action','काम')}</th><th class="n">${tt('Billed / target','बिल / लक्ष्य')}</th><th class="n">${tt('Gap','अंतर')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+ ${list.length>10?`<div class="lnpg"><button class="chip" data-ac-more>${more?tt('Show top 10','टॉप 10'):tt(`Show all ${list.length}`,`सभी ${list.length} देखें`)}</button></div>`:''}
+ <div class="lnh">${tt('Products to push (units)','प्रोडक्ट (यूनिट)')}</div><div class="tw"><table class="tbl"><thead><tr><th>${tt('Segment','सेगमेंट')}</th><th class="n">${tt('This month','इस महीने')}</th><th class="n">${tt(`Average of last ${x.n} months`,`पिछले ${x.n} महीने का औसत`)}</th><th></th></tr></thead><tbody>${prod||`<tr><td colspan="4">${tt('No invoice detail loaded.','इनवॉइस विवरण नहीं।')}</td></tr>`}</tbody></table></div>
+ <p class="lnn">${tt('Health compares achievement with working days gone: On track 95% of pace or better, At risk 75–95%, Behind under 75%.','रफ़्तार की तुलना कार्य-दिवस से की गई है।')}</p></section>`;
+ main.insertBefore(t.firstElementChild,main.firstChild);
+ if(typeof applyPage==='function')applyPage();
+}
+document.addEventListener('click',async e=>{
+ const T=e.target.closest&&e.target.closest('#s-today [data-ac-a],#s-today [data-ac-t],#s-today [data-ac-more],#s-today [data-ac-copy]');if(!T)return;
+ if(T.hasAttribute('data-ac-a')){fA=T.getAttribute('data-ac-a')||null;more=false}
+ else if(T.hasAttribute('data-ac-t')){fT=T.getAttribute('data-ac-t');more=false}
+ else if(T.hasAttribute('data-ac-more'))more=!more;
+ else{const txt=['VION action list'+(fA?' | '+fA:'')+' | data to '+fmtD(D.asof),...(cur51||[]).slice(0,more?999:10).map((r,i)=>`${i+1}. ${r.n}: ${r.act}; billed ${L2(r.a)} of ${L2(r.t)} (with GST)${r.push.length?'; pitch '+r.push.join(', '):''}`)].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(tt('List copied','सूची कॉपी हो गई'))}catch(_){toast(tt('Copy is blocked in this browser.','कॉपी ब्लॉक है।'),'err')}return}
+ build();
+});
+function reg(){
+ if(PAGES.some(z=>z[0]==='today'))return false;
+ PAGES.unshift(['today','Action Centre','एक्शन सेंटर','today']);PGOF['s-today']='today';IC.today='<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>';return true;
+}
+const _r=render;render=function(){try{reg()}catch(e){console.error('p51 reg',e)}const r=_r.apply(this,arguments);try{build();
+ if(!landed){landed=true;setTimeout(()=>{try{setPage('today')}catch(e){}},60)}}catch(e){console.error('p51',e)}return r};
+try{if(reg())render()}catch(e){console.error('p51',e)}
+})();
 
 /* ===== p41: VION Slab Intelligence — distributor slab gap tracker. Slabs come from the VION Order Planning sheet (D.price: erk, bat, flat, scheme) and D.slabs/D.pay (PowerDrive); billed volume from the invoice lines (D.ln); planned volume from the order plan (D.plan). Works for any month. ===== */
 (function(){
