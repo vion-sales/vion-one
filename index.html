@@ -3190,7 +3190,7 @@ function build(){
   main.querySelectorAll('.p18').forEach(e=>e.remove());
   put('plan',shell('plan',mon(cur)+' '+tt('Plan Tracker',' प्लान ट्रैकर'),tt('Plan vs achievement, existing vs new towns, dormant revival, appointments','प्लान बनाम उपलब्धि, मौजूदा बनाम नए शहर, निष्क्रिय रिवाइवल, नियुक्ति'),planBody()));
   put('d360',shell('d360',tt('Distributor 360','डिस्ट्रीब्यूटर 360'),tt('One page per distributor: plan, billing, trend, products, invoices','हर डिस्ट्रीब्यूटर का एक पेज: प्लान, बिलिंग, ट्रेंड, प्रोडक्ट, इनवॉइस'),d360Body()));
-  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?(()=>{const pl='₹'+lakh(sum(NT().map(d=>d.tgt||0)))+' L';return tt('Where the month stands against the '+pl+' plan',pl+' प्लान के मुकाबले माह की स्थिति')})():tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
+  put('score',shell('score',(per==='T'?mon(cur)+tt(' plan vs achievement',' प्लान बनाम उपलब्धि'):per==='ALL'?tt('All months summary','सभी महीनों का सार'):mon(+per)+tt(' achievement',' उपलब्धि')),(per==='T'?(()=>{const pl='₹'+lakh(sum(NT().map(tgtEx)))+' L NSV';return tt('Where the month stands against the '+pl+' plan',pl+' प्लान के मुकाबले माह की स्थिति')})():tt('Closed-month billing (NSV ex-GST); plan is tracked for the current month only','बंद माह की बिलिंग (NSV GST के बिना); प्लान केवल चालू माह का')),stripBody(),false).replace('id="s-score"','id="s-p18strip"'));
   groupTabs();if(typeof applyPage==='function')applyPage();
  }catch(e){console.error('p18',e)}
 }
@@ -3914,12 +3914,16 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.matches||!s.closest('#pbar'))return;const bt=document.createElement('button');bt.hidden=true;if(s.matches('[data-pys]'))bt.dataset.py=s.value;else if(s.matches('[data-pms]'))bt.dataset.pb=s.value;else return;s.closest('#pbar').appendChild(bt);bt.click();bt.remove()});
 function rstD(){if(window.__ORIGD){D=window.__ORIGD;window.__ORIGD=null}}
 function trunc(k){const O=D;window.__ORIGD=O;const ki=O.mkeys.indexOf(k),nd=Object.assign({},O);nd.dist=O.dist.map(d=>Object.assign({},d,{m:d.m.map((v,i)=>i<=ki?v:0)}));nd.tx=(O.tx||[]).filter(x=>String(x.d).slice(0,7)<=k);if(O.ln)nd.ln=O.ln.filter(l=>String(l.d).slice(0,7)<=k);return nd}
-function applyP(){rstD();const O=D,K=O.mkeys,cm=K[cur],MK=window.__MK||cm,BS=window.__BS||'MTD',PY=window.__PY;
+/* month-wise targets (d.tg): show any month against its own target */
+function mview(k){const O=D;window.__ORIGD=O;const i=O.mkeys.indexOf(k),g={};(O.ln||[]).forEach(l=>{if(String(l.d).slice(0,7)===k)g[l.c]=(g[l.c]||0)+(+l.g||0)});
+ return Object.assign({},O,{mstart:k+'-01',dist:O.dist.map(d=>Object.assign({},d,{tgt:(d.tg&&d.tg[k])||0,nsv:d.m[i]||0,ach:+(((d.code&&g[d.code])||0)/1e5).toFixed(4)}))})}
+function applyP(){rstD();derive();const O=D,K=O.mkeys,cm=K[cur],MK=window.__MK||cm,BS=window.__BS||'MTD',PY=window.__PY;
  /* a new year picks that year's latest month */
  let MY=MK;if(PY&&PY!=='ALL'&&MY.slice(0,4)!==PY){const ys=K.filter(k=>k.slice(0,4)===PY);if(ys.length){MY=ys[ys.length-1];window.__MK=MY}}
  const mi=K.indexOf(MY);
  if(PY==='ALL'){per='ALL';window.__BS='MTD';window.__lnSet&&__lnSet({y:'ALL',p:'ALL',t:'MTD'})}
  else if(BS==='YTD'){if(MY!==cm)D=trunc(MY);per='ALL';window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'YTD'})}
+ else if(MY!==cm&&O.dist.some(d=>d.tg&&d.tg[MY]>0)){D=mview(MY);per='T';window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'MTD'})}
  else{per=MY===cm?'T':String(mi);window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'MTD'})}
  render()}
 function sel(){
@@ -4899,7 +4903,7 @@ function planBody(){
  const chipsF=`<div class="abt" role="group"><button type="button" data-dpt="all" aria-pressed="${dpT==='all'}">${tt('All','सभी')} · ${rows0.length}</button><button type="button" data-dpt="E" aria-pressed="${dpT==='E'}">${tt('Existing with plan','मौजूदा (प्लान सहित)')} · ${ex.filter(r=>r.tn>0).length}</button><button type="button" data-dpt="N" aria-pressed="${dpT==='N'}">${tt('New locations','नए लोकेशन')} · ${nw.length}</button><button type="button" data-dpt="Z" aria-pressed="${dpT==='Z'}">${tt('No plan yet','प्लान नहीं')} · ${rows0.filter(r=>r.tn===0).length}</button>${asms.length>1?`<select id="dpA" aria-label="ASM" style="background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 11px;font:600 12.5px Inter,sans-serif"><option value="all">${tt('All ASMs','सभी ASM')}</option>${asms.map(a=>`<option value="${esc(a)}"${dpA===a?' selected':''}>${esc(a)}</option>`).join('')}</select>`:''}</div>`;
  const distT=`<div class="abs"><table><thead><tr><th>ASM</th><th>${tt('Code','कोड')}</th><th>${tt('Distributor / location','डिस्ट्रीब्यूटर / लोकेशन')}</th><th class="n">${tt('Units','यूनिट')}</th><th class="n">${tt('Plan NSV (₹ L)','प्लान NSV (₹ L)')}</th>${cats.map(c=>`<th class="n">${esc(c.replace('SPGS','SPGS'))}</th>`).join('')}<th class="n">${tt('Billed (₹ L)','बिल (₹ L)')}</th><th class="n">${tt('Ach.','उपलब्धि')}</th></tr></thead><tbody>${dr||`<tr><td colspan="${8+cats.length}" class="abe">${tt('No rows for this filter.','इस फ़िल्टर के लिए कोई रो नहीं।')}</td></tr>`}</tbody></table></div>`;
  const fl=(P.flags||[]).length&&scope==='All'?`<div class="abn" style="border-left:3px solid #E0A526;padding-left:10px"><b>${tt('Check in the planning sheet','प्लानिंग शीट में जाँचें')}:</b> ${P.flags.map(f=>esc(f.n)+' – '+esc(f.t)).join(' ')}</div>`:'';
- const note=`<div class="abn">${tt('Source: Dec-26 Planning Sheet (Dealer Wise and ASM Wise Planning). All values are NSV excluding GST. “Billed” fills in automatically once December billing is in the data; ASM names follow the dashboard mapping (the sheet labels the Rajkot territory “Vacant”).','स्रोत: दिसंबर-26 प्लानिंग शीट। सभी मूल्य GST के बिना NSV हैं। दिसंबर बिलिंग डेटा में आते ही “बिल” अपने आप भर जाएगा।')}</div>`;
+ const note=`<div class="abn">${tt('Source: Dec-26 Planning Sheet (Dealer Wise and ASM Wise Planning). All values are NSV excluding GST. “Billed” fills in automatically once December billing is in the data; ASM names follow the dashboard mapping.','स्रोत: दिसंबर-26 प्लानिंग शीट। सभी मूल्य GST के बिना NSV हैं। दिसंबर बिलिंग डेटा में आते ही “बिल” अपने आप भर जाएगा।')}</div>`;
  return `<div class="abw">${k}${fl}<div class="gvh" style="padding:6px 2px 8px">${tt('ASM-wise plan','ASM-वार प्लान')}</div>${asmT}<div class="gvh" style="padding:16px 2px 8px">${tt('Product-wise plan','प्रोडक्ट-वार प्लान')}</div>${prodT}<div class="gvh" style="padding:16px 2px 8px">${tt('Distributor-wise plan and new locations','डिस्ट्रीब्यूटर-वार प्लान और नए लोकेशन')}</div>${chipsF}${distT}${note}</div>`;
 }
 function solBody(){
