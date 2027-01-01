@@ -3914,10 +3914,13 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const s=e.target;if(!s||!s.matches||!s.closest('#pbar'))return;const bt=document.createElement('button');bt.hidden=true;if(s.matches('[data-pys]'))bt.dataset.py=s.value;else if(s.matches('[data-pms]'))bt.dataset.pb=s.value;else return;s.closest('#pbar').appendChild(bt);bt.click();bt.remove()});
 function rstD(){if(window.__ORIGD){D=window.__ORIGD;window.__ORIGD=null}}
 function trunc(k){const O=D;window.__ORIGD=O;const ki=O.mkeys.indexOf(k),nd=Object.assign({},O);nd.dist=O.dist.map(d=>Object.assign({},d,{m:d.m.map((v,i)=>i<=ki?v:0)}));nd.tx=(O.tx||[]).filter(x=>String(x.d).slice(0,7)<=k);if(O.ln)nd.ln=O.ln.filter(l=>String(l.d).slice(0,7)<=k);return nd}
-function applyP(){rstD();const O=D,K=O.mkeys,cm=K[cur],MK=window.__MK||cm,BS=window.__BS||'MTD',PY=window.__PY,mi=K.indexOf(MK);
+function applyP(){rstD();const O=D,K=O.mkeys,cm=K[cur],MK=window.__MK||cm,BS=window.__BS||'MTD',PY=window.__PY;
+ /* a new year picks that year's latest month */
+ let MY=MK;if(PY&&PY!=='ALL'&&MY.slice(0,4)!==PY){const ys=K.filter(k=>k.slice(0,4)===PY);if(ys.length){MY=ys[ys.length-1];window.__MK=MY}}
+ const mi=K.indexOf(MY);
  if(PY==='ALL'){per='ALL';window.__BS='MTD';window.__lnSet&&__lnSet({y:'ALL',p:'ALL',t:'MTD'})}
- else if(BS==='YTD'){if(MK!==cm)D=trunc(MK);per='ALL';window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'YTD'})}
- else{per=MK===cm?'T':String(mi);window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'MTD'})}
+ else if(BS==='YTD'){if(MY!==cm)D=trunc(MY);per='ALL';window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'YTD'})}
+ else{per=MY===cm?'T':String(mi);window.__lnSet&&__lnSet({y:PY,p:String(mi),t:'MTD'})}
  render()}
 function sel(){
  const K=D.mkeys||[];let key='',sub='',all=false;
