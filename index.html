@@ -5113,25 +5113,27 @@ const L2=v=>'₹'+f2(v)+' L';
 function cardData(name){
  const mk=D.mstart.slice(0,7),ds=name==='All'?D.dist:D.dist.filter(d=>d.asm===name);
  const lines=(D.ln||[]).filter(l=>String(l.d).slice(0,7)===mk&&(name==='All'||l.a===name));
- const unit=l=>!l.x&&l.s!=='Package Product';
+ const unit=l=>!l.x&&l.s!=='Package Product'&&!(+l.q<0);
  const T=sum(ds.map(d=>+d.tgt||0))/GST,A=sum(ds.map(d=>+d.nsv||0)),bal=Math.max(0,T-A),left=Math.max(0,dimW-elW);
  const seg={},byC={};
  lines.filter(unit).forEach(l=>{seg[l.s]=(seg[l.s]||0)+(+l.q||0);byC[String(l.c)]=(byC[String(l.c)]||0)+(+l.q||0)});
- const top=ds.filter(d=>(+d.ach||0)>0).sort((a,b)=>b.ach-a.ach).slice(0,5).map(d=>({n:d.name,g:+d.ach,u:d.code?byC[String(d.code)]||0:0}));
+ const top=ds.filter(d=>(+d.nsv||0)>0).sort((a,b)=>b.nsv-a.nsv).slice(0,5).map(d=>({n:d.name,v:+d.nsv,u:d.code?byC[String(d.code)]||0:0}));
+ const period=mk===String(D.asof).slice(0,7)?'Month to date as on '+fmtD(D.asof,{day:'2-digit',month:'short',year:'numeric'}):D.months[D.mkeys.indexOf(mk)]+' · full month';
+ const tot=[{n:'Top '+top.length+' total',v:sum(top.map(t=>t.v)),u:sum(top.map(t=>t.u))},{n:'All distributors total',v:A,u:sum(Object.values(byC))}];
  const segs=Object.entries(seg).filter(z=>z[1]!==0).sort((a,b)=>b[1]-a[1]);
- return {name,title:name==='All'?'GJ & MP Team':name,T,A,bal,left,pct:T>0?A/T*100:null,units:sum(segs.map(z=>z[1])),segs,top,hasLines:!!(D.ln&&D.ln.length),asof:fmtD(D.asof,{day:'2-digit',month:'short',year:'numeric'})};
+ return {name,title:name==='All'?'GJ & MP Team':name,T,A,bal,left,pct:T>0?A/T*100:null,units:sum(segs.map(z=>z[1])),segs,top,tot,period,hasLines:!!(D.ln&&D.ln.length),asof:fmtD(D.asof,{day:'2-digit',month:'short',year:'numeric'})};
 }
 const need=c=>c.T<=0?'–':c.bal<=0?'Target met':c.left>0?L2(c.bal/c.left):'Month closed';
 function cardText(c){
- return [`VION Performance Card | ${c.title} | MTD as on ${c.asof}`,
+ return [`VION Performance Card | ${c.title} | ${c.period}`,
   `Target (NSV): ${L2(c.T)}`,`Achieved (NSV): ${L2(c.A)}${c.pct===null?'':' ('+c.pct.toFixed(1)+'%)'}`,
   `Balance: ${L2(c.bal)}`,`Needed per day: ${need(c)}${c.bal>0&&c.left>0?' ('+c.left+' working days left)':''}`,
   c.hasLines?`Volume billed: ${f0(c.units)} units`:'Volume billed: not available',
-  ...c.segs.map(z=>`  ${z[0]}: ${f0(z[1])}`),'Top distributors (value incl. GST):',
-  ...(c.top.length?c.top.map((t,i)=>`${i+1}. ${t.n}: ${L2(t.g)}${c.hasLines?', '+f0(t.u)+' units':''}`):['No billing yet'])].join('\n');
+  ...c.segs.map(z=>`  ${z[0]}: ${f0(z[1])}`),'Top distributors (NSV ex-GST):',
+  ...(c.top.length?c.top.map((t,i)=>`${i+1}. ${t.n}: ${L2(t.v)}${c.hasLines?', '+f0(t.u)+' units':''}`).concat(c.tot.map(t=>`${t.n}: ${L2(t.v)}${c.hasLines?', '+f0(t.u)+' units':''}`)):['No billing yet'])].join('\n');
 }
 function draw(cv,c){
- const W=1080,sr=Math.max(1,c.segs.length),tr=Math.max(1,c.top.length),H=690+sr*46+tr*58+120;
+ const W=1080,sr=Math.max(1,c.segs.length),tr=Math.max(1,c.top.length),H=690+sr*46+tr*58+120+(c.top.length?116:0);
  cv.width=W;cv.height=H;const g=cv.getContext('2d');
  const F=(w,s)=>g.font=`${w} ${s}px Inter, 'Segoe UI', Arial, sans-serif`;
  const T=(t,x,y,col,al)=>{g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)};
@@ -5141,7 +5143,7 @@ function draw(cv,c){
  R(0,0,W,H,0,'#FFFFFF');R(0,0,W,210,0,'#0B1F3A');
  F(700,28);T('VION · PERFORMANCE CARD',56,64,'#7DD3FC');
  F(800,54);T(fit(c.title,968),56,134,'#FFFFFF');
- F(500,28);T('Month to date as on '+c.asof,56,182,'#CBD5E1');
+ F(500,28);T(c.period,56,182,'#CBD5E1');
  F(800,96);T(c.pct===null?'–':c.pct.toFixed(1)+'%',56,330,GR);
  F(600,28);T('of NSV target achieved',60,372,MUT);
  R(56,398,968,22,11,LINE);if(c.pct>0)R(56,398,Math.max(22,968*Math.min(1,c.pct/100)),22,11,GR);
@@ -5150,11 +5152,12 @@ function draw(cv,c){
  y+=20;const mx=Math.max(1,...c.segs.map(z=>z[1]));
  if(!c.segs.length){F(500,26);T('No units billed yet',56,y+32,MUT)}
  c.segs.forEach((z,i)=>{const yy=y+i*46;F(500,26);T(fit(z[0],240),56,yy+32,INK);R(310,yy+15,590,18,9,LINE);R(310,yy+15,Math.max(18,590*Math.max(0,z[1])/mx),18,9,'#0EA5E9');F(700,26);T(f0(z[1]),1024,yy+32,INK,'right')});
- y+=sr*46+56;F(800,30);T('Top 5 distributors',56,y,INK);F(600,20);T('BILL VALUE (WITH GST)',830,y,MUT,'right');T('UNITS',1024,y,MUT,'right');
+ y+=sr*46+56;F(800,30);T('Top 5 distributors',56,y,INK);F(600,20);T('NSV (EX-GST)',830,y,MUT,'right');T('UNITS',1024,y,MUT,'right');
  y+=18;
  if(!c.top.length){F(500,26);T('No billing yet',56,y+38,MUT)}
- c.top.forEach((t,i)=>{const yy=y+i*58;g.fillStyle=LINE;g.fillRect(56,yy,968,1);F(700,26);T((i+1)+'.',56,yy+38,MUT);F(600,26);T(fit(t.n,500),100,yy+38,INK);F(700,26);T(L2(t.g),830,yy+38,INK,'right');T(c.hasLines?f0(t.u):'–',1024,yy+38,INK,'right')});
- F(500,22);T('Achievement and target are NSV ex-GST. Volume excludes credit notes and packaging.',56,H-36,MUT);
+ c.top.forEach((t,i)=>{const yy=y+i*58;g.fillStyle=LINE;g.fillRect(56,yy,968,1);F(700,26);T((i+1)+'.',56,yy+38,MUT);F(600,26);T(fit(t.n,500),100,yy+38,INK);F(700,26);T(L2(t.v),830,yy+38,INK,'right');T(c.hasLines?f0(t.u):'–',1024,yy+38,INK,'right')});
+ if(c.top.length)c.tot.forEach((t,i)=>{const yy=y+(c.top.length+i)*58;R(56,yy,968,58,0,'#F1F5F9');F(800,26);T(t.n,100,yy+38,INK);T(L2(t.v),830,yy+38,GR,'right');T(c.hasLines?f0(t.u):'–',1024,yy+38,INK,'right')});
+ F(500,22);T('All values are NSV ex-GST. Volume excludes credit notes and packaging.',56,H-36,MUT);
 }
 let cards=[];
 const blobOf=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('no image')),'image/png'));
